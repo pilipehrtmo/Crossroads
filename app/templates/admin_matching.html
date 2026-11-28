@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block body %}<p class="muted"><a href="/admin">← Admin</a></p>
+<h1>Matching model</h1>
+<p class="muted">How the MiniLM skill matching is running right now. Counts only: no names, profile text or skills.</p>
+{% set st = m.status %}{% set b = m.backfill %}
+{% if st == "ready" %}<p class="box ok" role="status">The model is on. Close translations count as the skill, and profile fit breaks ties.</p>
+{% elif st == "loading" %}<p class="box" role="status">The model is still loading. Pages use skill coverage until it is ready.</p>
+{% elif st == "failed" %}<p class="err" role="alert">The model could not be used. Pages use skill coverage only.</p>
+{% else %}<p class="box" role="status">The model is off. Pages use skill coverage only.</p>{% endif %}
+<div class="card">
+<p class="fine"><b>Mode</b> <span>{{ keep(m.mode) }}</span></p>
+<p class="fine"><b>Model status</b> <span>{{ keep(st) }}</span>{% if m.reason %} <span>· {{ keep(m.reason) }}</span>{% endif %}</p>
+<p class="fine"><b>Model</b> <span>{{ keep(m.model) }}</span></p>
+<p class="fine"><b>Load time</b> <span>{{ keep(m.load_s ~ " s") if m.load_s is not none else "—" }}</span></p>
+<p class="fine"><b>CPU self-check</b> <span>{{ keep("cosine %.4f" % m.selfcheck) if m.selfcheck is not none else "—" }}</span> <small class="muted">({{ keep("≥ %.2f" % m.check_t) }})</small></p>
+<p class="fine"><b>Stored vectors</b> <span>{{ m.vectors }}</span> <small class="muted">({{ keep("user %d · role %d · skill %d" % (m.by_kind.get("user", 0), m.by_kind.get("role", 0), m.by_kind.get("skill", 0))) }})</small></p>
+<p class="fine"><b>Still queued</b> <span>{{ m.queued }}</span></p>
+</div>
+<h2>Last automatic backfill</h2>
+<div class="card">
+{% if b.status == "none" %}<p class="fine">Not run since the last restart.</p>
+{% else %}
+<p class="fine"><b>Backfill status</b> <span>{{ keep(b.status) }}</span>{% if b.error %} <span>· {{ keep(b.error) }}</span>{% endif %}</p>
+{% if b.started %}<p class="fine"><b>Started</b> <span>{{ b.started|ago }}</span></p>{% endif %}
+{% if b.seconds is not none and b.seconds is defined %}<p class="fine"><b>Duration</b> <span>{{ keep(b.seconds ~ " s") }}</span></p>{% endif %}
+{% if b.texts is defined %}<p class="fine"><b>Texts to encode</b> <span>{{ b.texts }}</span></p>
+<p class="fine"><b>Vectors written</b> <span>{{ b.written }}</span></p>
+<p class="fine"><b>Deleted rows forgotten</b> <span>{{ b.removed }}</span></p>
+<p class="fine"><b>Errors</b> <span>{{ b.errors }}</span></p>{% endif %}
+{% endif %}
+</div>
+<p class="fine muted">Turn the model off with MATCH_MODE=tags on Render. The backfill also runs by hand: python -m app.semantic backfill (dry run first).</p>
+{% endblock %}
