@@ -212,6 +212,10 @@ PATTERNS += [   # For you and track record (app/foryou.py, app/reputation.py)
     (r"^(.+) was marked completed\. Please confirm your part\.$", "「{0}」已標記為完成，請確認你的部分。"),
     (r"^(.+) disagrees with the completion record of (.+)\. An admin will review it\.$", "{0} 對「{1}」的完成紀錄有異議，管理員會審核。"),
 ]
+PATTERNS += [   # MiniLM matching reasons (app/matching.py, app/foryou.py; normally already built in Chinese)
+    (r"^Your skill (.+) is close to (.+)$", "你的技能「{0}」與「{1}」相近"),
+    (r"^Your profile reads close to what the (.+) seat describes$", "你的個人檔案和「{0}」職位的描述很接近"),
+]
 _ui.setdefault("Your bio", "自我介紹"); _ui.setdefault("The description", "專案說明"); _ui.setdefault("Your note", "留言")
 PATTERNS = [(re.compile(a), b) for a, b in PATTERNS]
 def t(s, lang: str = "en"):
