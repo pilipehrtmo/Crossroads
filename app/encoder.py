@@ -12,7 +12,7 @@ Not the `tokenizers` library: its in-memory form of this 250k-word vocabulary ta
 fit Render's 512 MB next to the app and the model; sentencepiece needs ~70 MB. Same ids on 3,306 of 3,308 test texts
 (the two others: a 600-letter run of one character, and literal "<s>"/"<mask>" typed by a user, which here stay text).
 """
-import hashlib, os, threading, time
+import hashlib, json, os, threading, time
 
 REPO = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 REVISION = "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"   # pinned: a new upload on the hub never changes production silently
@@ -33,6 +33,9 @@ DIM, MAX_TOKENS = 384, 128
 BOS, EOS, UNK, OFFSET = 0, 2, 3, 1   # XLM-R ids: <s>, </s>, <unk>; sentencepiece id + 1 = model id
 MODEL_DIR = os.getenv("MODEL_DIR", os.path.join(os.path.dirname(__file__), "..", "data", "model"))
 
+REFERENCE = os.path.join(os.path.dirname(__file__), "..", "data", "minilm_reference.json")   # fp32 sentence-transformers vector
+CHECK_T = 0.98   # self-check: our vector for the reference text vs the fp32 one (0.995 on a normal x86-64 CPU)
+
 _lock = threading.Lock()
 _sess = _tok = None
 stats = {}   # load_s, error: shown in logs and the admin health line
@@ -45,6 +48,15 @@ def sha256(path):
     return h.hexdigest()
 
 
+def cpu_flags():
+    """CPU feature flags (Linux /proc/cpuinfo), or None when they can't be read (then nothing is assumed)."""
+    try:
+        for line in open("/proc/cpuinfo", encoding="utf-8", errors="ignore"):
+            if line.startswith("flags"): return set(line.split(":", 1)[1].split())
+    except OSError: pass
+    return None
+
+
 def load(verify=False):
     """Load the tokenizer and the ONNX session once. Returns True when ready; never raises."""
     global _sess, _tok
@@ -52,6 +64,9 @@ def load(verify=False):
         if _sess is not None: return True
         t0 = time.perf_counter()
         try:
+            flags = cpu_flags()
+            if flags is not None and "avx2" not in flags:   # the model file is the AVX2 build; checked BEFORE loading, because
+                raise RuntimeError("this CPU has no AVX2")    # an illegal instruction would kill the process, not raise
             import onnxruntime as ort
             import sentencepiece as spm
             mp, tp = os.path.join(MODEL_DIR, "model.onnx"), os.path.join(MODEL_DIR, "sentencepiece.bpe.model")
@@ -74,6 +89,30 @@ def load(verify=False):
 
 
 def ready(): return _sess is not None
+
+
+def unload():
+    """Drop the model (after a failed self-check): its memory goes back."""
+    global _sess, _tok
+    with _lock: _sess = _tok = None
+    import gc; gc.collect()
+
+
+def selfcheck():
+    """(ok, reason, cosine): encode the reference text and compare with the fp32 sentence-transformers vector stored in
+    the repo. Catches a CPU or build on which the int8 model computes something else (or raises)."""
+    import numpy as np
+    try:
+        ref = json.load(open(REFERENCE, encoding="utf-8"))
+        r = np.asarray(ref["vector"], dtype=np.float32)
+        v = encode([ref["text"]])[0]
+        c = float(v @ r / (np.linalg.norm(v) * np.linalg.norm(r)))
+    except Exception as e:
+        return False, f"self-check failed: {type(e).__name__}: {str(e)[:160]}", None
+    stats["selfcheck"] = round(c, 4)
+    if not np.isfinite(c) or c < CHECK_T:
+        return False, f"self-check: cosine {c:.4f} with the fp32 reference, below {CHECK_T} (CPU or model mismatch)", c
+    return True, "", c
 
 
 def token_ids(text):

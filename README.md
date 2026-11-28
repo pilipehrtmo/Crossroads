@@ -56,7 +56,9 @@ With `MATCH_MODE=hybrid` (or `embeddings`, same behaviour) the multilingual Mini
 (`app/semantic.py`):
 
 1. **Very close synonyms and translations count as the skill.** "資料科學" covers "data science", "公眾演說" covers
-   "public speaking". The threshold is strict (cosine ≥ 0.90) and the hand-made list in `app/skills.py` always wins:
+   "public speaking". The threshold is strict: cosine ≥ 0.90 for a translation, ≥ 0.95 for two skills written in the
+   same script (作曲 / 編曲 score 0.91 and are different skills). Translations the model misses (雲端運算, 區塊鏈, ...)
+   are curated aliases in `app/skills.py`. The hand-made list always wins:
    two skills it already knows as different (UI design / UX design, frontend / backend), RELATED pairs (figma / UI
    design), a broader word for a narrower one ("design" for "UI design") and short abbreviations are never merged.
    The "For you" tooltip then says so: "Your skill 公眾演說 is close to public speaking" / 「你的技能「公眾演說」與「public speaking」相近」.
@@ -70,18 +72,32 @@ Someone missing a must-have skill never outranks someone who has it because of t
 **How it runs on Render's free plan (512 MB).** No torch: ONNX Runtime + SentencePiece on one CPU thread. The model is
 the int8 ONNX file published in the model's own Hugging Face repository
 (`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, pinned revision `e8f8c211`, SHA-256 checked).
-Measured with the whole app in a 512 MB cgroup on one CPU: peak RSS 264 MB with the model (144 MB without), model
-ready ~1 s after start, 7 ms to encode a skill name, 24 ms a typical profile, 57 ms the 128-token maximum.
+Measured with the whole app in a 512 MB cgroup on one CPU: peak RSS 272 MB with the model, including the automatic
+backfill of a fresh database (285 MB with 500 extra profiles and 300 seats; 144 MB without the model), model ready
+~1 s after start, 7 ms to encode a skill name, 24 ms a typical profile, 57 ms the 128-token maximum.
 
 **Where the model file lives.** It is *not* in git. `scripts/fetch_model.py` downloads it at build time into
 `data/model/` (git-ignored; `MODEL_DIR` to change), checks every file's SHA-256, and stores the weights as ONNX
 external data so ONNX Runtime memory-maps them (44 MB of RAM instead of ~155 MB). If the download fails the build goes
 on (add `--strict` to fail instead) and the site runs on skill coverage alone.
 
+**CPU self-check.** The model file is the AVX2 build. On a CPU without AVX2 it is never loaded. After loading, it
+encodes a reference text and compares the result with the vector the full fp32 model gives
+(`data/minilm_reference.json`). Below cosine 0.98, or on any error, the model is dropped and the site uses skill
+coverage only.
+
 **Nothing is encoded while a page is shown.** Vectors for profiles, seats and skill names are computed when they are
 saved (one background thread) and stored in the `embedding` table, created automatically and additively by
 `init_db()`. A vector is used only while the text it came from is unchanged. The model loads in the background at
 start-up; until it is ready, pages use plain skill coverage.
+
+**Automatic backfill.** Once the model is ready, the service itself queues every profile, seat and skill that has no
+up-to-date vector and encodes them gently: one text at a time, 50 ms apart, one database connection, backing off on
+errors. It logs `>>> matching: backfill N texts queued` and `... backfill done in Xs`. Nobody has to run anything
+against the production database. Admins see the state at **/admin/matching**: mode, model status and reason, load
+time, self-check, stored and queued vectors, and the last backfill (counts only, no personal data).
+
+For local or manual use:
 
 ```
 python -m app.semantic status              # what is stored, missing or stale

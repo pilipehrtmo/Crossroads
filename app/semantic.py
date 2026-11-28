@@ -2,7 +2,8 @@
 
 What the model is allowed to do (and nothing else):
   1. Count a seat's skill as covered when the person has a VERY close synonym or translation of it
-     ("資料科學" for "data science"). Strict: cosine >= SYN_T, and never for two skills the hand-made list in skills.py
+     ("資料科學" for "data science"). Strict: cosine >= SYN_T (0.90) for a translation, SYN_SAME_T (0.95) for two skills
+     in the same script, and never for two skills the hand-made list in skills.py
      already knows as different (ui design / ux design, frontend / backend), never for RELATED pairs, never a broader
      word for a narrower one ("design" for "ui design"), never for short abbreviations (that is the alias list's job).
   2. Break ties: among people with the same must-have coverage, and to order "For you", the profile that reads
@@ -11,20 +12,27 @@ It never lets anyone missing a must-have skill outrank someone who has it.
 
 Nothing is encoded while a page is shown. Vectors are computed when a profile or seat is saved (SQLAlchemy events ->
 one background worker), stored in the additive `embedding` table, and kept in memory. A vector is used only while the
-text it was made from is unchanged (text_hash). The model loads in the background (warm()); until it is ready, or when
-MATCH_MODE=tags, onnxruntime or the model file is missing, everything is plain skill coverage, exactly as before.
+text it was made from is unchanged (text_hash). The model loads in the background (warm()) and must pass a self-check
+against a stored fp32 vector; then whatever has no up-to-date vector is backfilled automatically and gently by the same
+worker (auto_backfill). Until the model is ready, or when MATCH_MODE=tags, onnxruntime or the model file is missing, or
+the self-check fails, everything is plain skill coverage, exactly as before. Status: /admin/matching (status()).
 
-CLI (dry run unless --apply, like python -m app.academics):
+CLI for local or manual use (dry run unless --apply, like python -m app.academics):
   python -m app.semantic status              what is stored, what is missing or stale
   python -m app.semantic backfill [--apply]  encode every profile, seat and skill that has no up-to-date vector
 """
 import hashlib, os, queue, re, sys, threading, time
 from . import config, encoder as E, skills as SK
 
-SYN_T = 0.90   # skill synonym/translation threshold (int8 model). Calibrated in tests/test_semantic.py and docs in README
+SYN_T = 0.90        # skill translation threshold (int8 model): English <-> Chinese. Calibrated in tests/test_semantic.py
+SYN_SAME_T = 0.95   # two skills written in the same script need more: same-language near-misses score high
+                    # (作曲/編曲 composition/arrangement 0.91, ui設計/ux設計 0.93); same-language synonyms belong in skills.ALIASES
 FIT_T = 0.60   # profile-to-seat similarity that counts as one piece of "For you" evidence (calibrated on data/match_eval.csv)
 
 state = {"status": "off", "reason": "", "vectors": 0}   # off -> loading -> ready | failed | tags
+last_backfill = {"status": "none"}   # the automatic backfill: none | running | done | failed (shown at /admin/matching)
+BACKFILL_PAUSE = 0.05    # seconds between two encodes of the automatic backfill: pages stay fast on a shared CPU
+BACKFILL_TRIES = 3       # an item that keeps failing is skipped after this many tries (waits 1 s, 2 s, ... between)
 _vec = {}                 # (kind, ref) -> (text_hash, vector)
 _lock = threading.Lock()
 _q = queue.Queue()
@@ -75,6 +83,12 @@ def fit(user, role):
 
 
 _WORDS = re.compile(r"[a-z0-9+#.]+")
+_CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
+
+
+def threshold(a, b):
+    """SYN_T for a translation (one side Chinese, the other not), SYN_SAME_T for two skills in the same script."""
+    return SYN_SAME_T if bool(_CJK.search(a)) == bool(_CJK.search(b)) else SYN_T
 
 
 def allowed(need, have):
@@ -100,8 +114,8 @@ def close(needs, have):
     for n in needs:
         nv = skill_vec(n)
         if nv is None: continue
-        best = max(((float(nv @ v), x) for x, v in hv if allowed(n, x)), default=None)
-        if best and best[0] >= SYN_T: out.append((n, best[1], round(best[0], 3)))
+        best = max(((float(nv @ v), x) for x, v in hv if allowed(n, x) and float(nv @ v) >= threshold(n, x)), default=None)
+        if best: out.append((n, best[1], round(best[0], 3)))
     return out
 
 
@@ -131,20 +145,51 @@ def load_now():
     if not E.load():
         state.update(status="failed", reason=E.stats.get("error", "unknown"))
         log(f"MiniLM unavailable, using skill coverage only: {state['reason']}"); return False
+    ok, why, cos = E.selfcheck()   # this CPU computes what the fp32 model computes (data/minilm_reference.json)
+    if not ok:
+        E.unload(); state.update(status="failed", reason=why)
+        log(f"MiniLM unavailable, using skill coverage only: {why}"); return False
     try: n = _load_vectors()
     except Exception as e:
         n = 0; log(f"stored vectors not loaded ({type(e).__name__}); new saves will add them")
-    state.update(status="ready", vectors=n, load_s=round(time.perf_counter() - t0, 2))
-    log(f"MiniLM ready in {state['load_s']}s ({E.MODEL_ID}), {n} stored vectors")
+    state.update(status="ready", vectors=n, load_s=round(time.perf_counter() - t0, 2), selfcheck=round(cos, 4))
+    log(f"MiniLM ready in {state['load_s']}s ({E.MODEL_ID}, self-check {cos:.4f}), {n} stored vectors")
     return True
 
 
 def warm():
-    """Called at startup: hook saves to the worker and load in the background, so no page ever waits."""
+    """Called at startup: hook saves to the worker, then (in the background, so no page ever waits) load the model
+    and queue the automatic backfill of whatever has no up-to-date vector yet."""
     if mode() == "tags":
         load_now(); return
     install()
-    threading.Thread(target=load_now, daemon=True, name="minilm-load").start()
+    def start():
+        if load_now(): auto_backfill()
+    threading.Thread(target=start, daemon=True, name="minilm-load").start()
+
+
+def auto_backfill():
+    """Queue every profile, seat and skill that plan() finds without an up-to-date vector (and vectors of deleted rows)
+    to the worker, marked gentle: one text at a time, BACKFILL_PAUSE between encodes, one database session at a time,
+    backing off on errors. Runs inside the web service, so production needs no manual backfill."""
+    from sqlmodel import Session
+    from .db import engine
+    try:
+        with Session(engine) as s: p = plan(s)
+    except Exception as e:
+        last_backfill.update(status="failed", error=f"{type(e).__name__}: {str(e)[:160]}", finished=time.time())
+        log(f"backfill not started: {last_backfill['error']}"); return 0
+    owners = [(k, int(r)) for k, r, _ in p["todo"] if k in ("user", "role")] + [(k, int(r)) for k, r in p["stale"]]
+    items = owners + [("skill", r) for k, r, _ in p["todo"] if k == "skill"]   # a skill its owner already encoded is skipped
+    by = {k: sum(1 for x in p["todo"] if x[0] == k) for k in ("user", "role", "skill")}
+    last_backfill.clear()
+    last_backfill.update(status="running" if items else "done", texts=len(p["todo"]), items=len(items), done=0, written=0,
+                         errors=0, removed=len(p["stale"]), started=time.time(), finished=None if items else time.time())
+    log(f"backfill {len(p['todo'])} texts queued ({by['user']} profiles, {by['role']} seats, {by['skill']} skills; "
+        f"{len(p['stale'])} deleted rows to forget)")
+    if not items: log("backfill done in 0.0s: nothing to do"); return 0
+    for kind, ref in items: enqueue(kind, ref, gentle=True)
+    return len(items)
 
 
 # ---------- keeping vectors up to date when profiles and seats are saved ----------
@@ -183,10 +228,10 @@ def install():
     _installed = True
 
 
-def enqueue(kind, ref):
+def enqueue(kind, ref, gentle=False):
     global _worker
     if mode() == "tags" or ref is None: return
-    _q.put((kind, ref))
+    _q.put((kind, ref, gentle))
     with _lock:
         if _worker is None or not _worker.is_alive():
             _worker = threading.Thread(target=_run, daemon=True, name="minilm-worker"); _worker.start()
@@ -194,12 +239,44 @@ def enqueue(kind, ref):
 
 def _run():
     while True:
-        item = _q.get()
+        kind, ref, gentle = _q.get()
         while state["status"] in ("off", "loading"): time.sleep(0.2)   # saves made while loading are encoded right after
         if on():
-            try: refresh(*item)
-            except Exception as e: log(f"could not update the vector of {item[0]} {item[1]}: {type(e).__name__}: {str(e)[:120]}")
+            for attempt in range(1, (BACKFILL_TRIES if gentle else 1) + 1):
+                try:
+                    n = refresh(kind, ref, pause=BACKFILL_PAUSE if gentle else 0.0)
+                    if gentle:
+                        last_backfill["written"] = last_backfill.get("written", 0) + n
+                        if n: time.sleep(BACKFILL_PAUSE)   # and between two items
+                    break
+                except Exception as e:
+                    log(f"could not update the vector of {kind} {ref} (try {attempt}): {type(e).__name__}: {str(e)[:120]}")
+                    if gentle and attempt == BACKFILL_TRIES: last_backfill["errors"] = last_backfill.get("errors", 0) + 1
+                    elif gentle: time.sleep(min(30.0, 2.0 ** (attempt - 1)))   # back off: 1 s, 2 s, ...
+        if gentle and last_backfill.get("status") == "running":
+            last_backfill["done"] += 1
+            if last_backfill["done"] >= last_backfill["items"]:
+                last_backfill.update(status="done", finished=time.time())
+                log(f"backfill done in {last_backfill['finished'] - last_backfill['started']:.1f}s: "
+                    f"{last_backfill['written']} vectors written, {last_backfill['errors']} errors")
         _q.task_done()
+
+
+def queued(): return _q.unfinished_tasks
+
+
+def status():
+    """What /admin/matching shows. Counts and model facts only: no names, no profile text, no skill names."""
+    from datetime import datetime
+    kinds = {}
+    for k, _ in list(_vec): kinds[k] = kinds.get(k, 0) + 1
+    b = dict(last_backfill)
+    for key in ("started", "finished"):
+        b[key] = datetime.utcfromtimestamp(b[key]) if b.get(key) else None
+    if b.get("started"): b["seconds"] = round(((b["finished"] or datetime.utcnow()) - b["started"]).total_seconds(), 1)
+    return dict(mode=mode(), status=state.get("status"), reason=state.get("reason", ""), model=E.MODEL_ID,
+                load_s=state.get("load_s"), selfcheck=state.get("selfcheck"), check_t=E.CHECK_T,
+                vectors=sum(kinds.values()), by_kind=kinds, queued=queued(), backfill=b)
 
 
 def drain(timeout=10.0):
@@ -209,15 +286,18 @@ def drain(timeout=10.0):
     return not _q.unfinished_tasks
 
 
-def refresh(kind, ref, s=None):
-    """Bring one profile's or seat's vectors (and its skills') up to date. Encodes only what changed."""
+def refresh(kind, ref, s=None, pause=0.0):
+    """Bring one profile's or seat's vectors (and its skills') up to date, or one skill name's (kind "skill").
+    Encodes only what changed. pause: seconds between two encodes (the automatic backfill)."""
     from sqlmodel import Session, select
     from .db import engine
     from .models import User, Role, Embedding
     own = s is None
     s = s or Session(engine)
     try:
-        o = s.get(User if kind == "user" else Role, ref)
+        if kind == "skill":
+            return _store(s, [("skill", ref, ref)] if skill_vec(ref) is None else [], pause)
+        o = s.get(User if kind == "user" else Role, int(ref))
         if o is None:   # deleted: forget its vector (skill vectors are shared and kept)
             for e in s.exec(select(Embedding).where(Embedding.kind == kind, Embedding.ref == str(ref))).all(): s.delete(e)
             s.commit(); _vec.pop((kind, str(ref)), None); return 0
@@ -225,13 +305,13 @@ def refresh(kind, ref, s=None):
         todo = [(t2, t2, t2) for t2 in _skills_of(kind, o) if skill_vec(t2) is None]
         todo = [("skill", r, t) for _, r, t in todo]
         if text.strip() and _get(kind, ref, text) is None: todo.append((kind, str(ref), text))
-        return _store(s, todo)
+        return _store(s, todo, pause)
     finally:
         if own: s.close()
 
 
-def _store(s, todo):
-    """Encode and upsert [(kind, ref, text)]. Returns how many vectors were written."""
+def _store(s, todo, pause=0.0):
+    """Encode and upsert [(kind, ref, text)], one text at a time (pause seconds between). Returns how many were written."""
     from sqlmodel import select
     from datetime import datetime
     from .models import Embedding
@@ -240,7 +320,10 @@ def _store(s, todo):
     seen, uniq = set(), []
     for k, r, t in todo:
         if (k, r) not in seen: seen.add((k, r)); uniq.append((k, r, t))
-    vecs = E.encode([t for _, _, t in uniq])
+    vecs = []
+    for i, (_, _, t) in enumerate(uniq):
+        if i and pause: time.sleep(pause)
+        vecs.append(E.encode([t])[0])
     for (k, r, t), v in zip(uniq, vecs):
         v = np.ascontiguousarray(v, dtype=np.float32)
         e = s.exec(select(Embedding).where(Embedding.kind == k, Embedding.ref == r, Embedding.model == E.MODEL_ID)).first()
@@ -286,6 +369,8 @@ def backfill(s, apply=False, batch=32, out=print):
     if not apply:
         out("dry run: nothing written (add --apply)"); return dict(p, written=0)
     if not E.load(verify=True): raise SystemExit(f"model not available: {E.stats.get('error')}")
+    ok, why, _ = E.selfcheck()
+    if not ok: raise SystemExit(f"model not used on this computer: {why}")
     from sqlmodel import select
     from .models import Embedding
     state["status"] = "ready"

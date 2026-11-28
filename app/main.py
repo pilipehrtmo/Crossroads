@@ -1544,6 +1544,14 @@ async def save_program(req: Request, user=Depends(me), s: Session = Depends(get_
     s.commit(); return go("/admin#programs")
 
 # ---------- admin: affiliations to check (departments typed by students of other universities, unknown ID formats) ----------
+@app.get("/admin/matching")
+def admin_matching(req: Request, user=Depends(me)):
+    """Read-only state of the MiniLM matching layer (the free plan's logs are hard to read). Admins only; no personal data."""
+    if not (user and user.is_admin): raise HTTPException(403)
+    from . import semantic as SEM
+    return render(req, "admin_matching.html", user, m=SEM.status())
+
+
 @app.get("/admin/affiliations")
 def admin_affiliations(req: Request, user=Depends(me), s: Session = Depends(get_session)):
     if not user or not user.is_admin: raise HTTPException(403)

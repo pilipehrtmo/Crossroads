@@ -53,6 +53,13 @@ ALIASES = {
     "chinese": ["中文", "mandarin", "華語"],
     "english": ["英文", "英語"],
     "japanese": ["日文", "日語"],
+    # translations the MiniLM threshold (semantic.SYN_T) misses: added by hand, reviewed, 2026-11
+    "cloud computing": ["雲端運算", "雲端計算"],
+    "image processing": ["影像處理"],
+    "blockchain": ["區塊鏈"],
+    "network security": ["網路安全"],
+    "iot development": ["物聯網開發"],
+    "interior design": ["室內設計"],
 }
 
 # related but different: shown as a hint, never counted as coverage (both directions)

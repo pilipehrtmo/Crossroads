@@ -1,3 +1,5 @@
+# Reference copy of the Render settings. The service is NOT synced to a Blueprint: changes here do nothing on their own;
+# apply them in the Render dashboard (Settings / Environment) and keep this file in step.
 # Render Blueprint for Crossroads. (The service name and the onrender.com address stay "nthu-matchmaker": Render cannot rename a live address.)
 # New service: New -> Blueprint -> pick this repo -> fill in the values Render asks for -> Apply.
 # Values marked "sync: false" are set (and later changed) only in the Render dashboard, so a deploy never overwrites them.

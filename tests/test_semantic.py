@@ -119,7 +119,15 @@ FALSE_PAIRS = [("ui design", "ux design"), ("frontend", "backend"), ("javascript
                ("frontend", "react"), ("deep learning", "machine learning"), ("c++", "c"), ("data analysis", "data"), ("azure", "aws"),
                ("android development", "ios development"), ("化學", "物理"), ("hardware engineering", "software engineering"),
                ("市場行銷", "市場調查"), ("後端開發", "前端開發"), ("web design", "graphic design"), ("平面設計", "室內設計"),
-               ("financial modeling", "financial analysis")]
+               ("financial modeling", "financial analysis"),
+               # second held-out set (2026-11-28): every one must stay false
+               ("cloud computing", "edge computing"), ("image processing", "signal processing"), ("blockchain", "cryptocurrency trading"),
+               ("network security", "network engineering"), ("interior design", "architecture"), ("mechanical design", "mechanical engineering"),
+               ("e-commerce", "marketing"), ("bioinformatics", "biology"), ("speech recognition", "speech writing"), ("news writing", "copywriting"),
+               ("animation", "illustration"), ("civil engineering", "architecture"), ("supply chain management", "logistics"),
+               ("量子計算", "量子物理"), ("作曲", "編曲"), ("會計", "審計"), ("前端開發", "全端開發"), ("資料工程", "資料分析"),
+               ("photo editing", "video editing"), ("unity", "unreal engine"), ("public relations", "public speaking"),
+               ("recommender systems", "search engines")]
 
 
 @needs_model
@@ -293,3 +301,100 @@ def test_backfill_is_a_dry_run_unless_applied(db):
         assert any(k == "skill" and r == "資料科學" for k, r, _ in p["todo"])
         assert SEM.backfill(s, apply=True, out=lines.append)["written"] == len(p["todo"])
         assert SEM.plan(s)["todo"] == []   # a second run has nothing left to do
+
+
+# ---------- curated translations and the same-script threshold ----------
+@pytest.mark.parametrize("zh,en", [("雲端運算", "cloud computing"), ("影像處理", "image processing"), ("區塊鏈", "blockchain"),
+                                   ("網路安全", "network security"), ("物聯網開發", "iot development"), ("室內設計", "interior design")])
+def test_translations_the_model_missed_are_curated_aliases(zh, en):
+    """Below the 0.90 threshold on the first held-out set, so added to skills.ALIASES by hand: covered with or without the model."""
+    c = coverage(zh, seat(en))
+    assert c["must_have"] == [en] and c["close"] == [] and label(c) == "100% match"
+
+
+def test_same_script_pairs_need_the_higher_threshold():
+    fake_ready()
+    a = unit(11); b = unit(12); b = b - (a @ b) * a; b /= np.linalg.norm(b)                    # b orthogonal to a
+    mix = (0.93 * a + np.sqrt(1 - 0.93 ** 2) * b).astype(np.float32); assert abs(float(a @ mix) - 0.93) < 1e-5
+    for x, y in [("作曲", "編曲"), ("music composition", "music arranging")]:
+        put("skill", x, x, a); put("skill", y, y, mix)
+        assert SEM.close([x], [y]) == [], (x, y)                       # same script: needs 0.95
+    put("skill", "music composition", "music composition", a); put("skill", "作曲", "作曲", mix)
+    assert SEM.close(["music composition"], ["作曲"])[0][:2] == ("music composition", "作曲")   # translation: 0.90 is enough
+    assert SEM.threshold("作曲", "編曲") == SEM.SYN_SAME_T and SEM.threshold("作曲", "composition") == SEM.SYN_T == 0.90
+
+
+# ---------- CPU self-check ----------
+@needs_model
+def test_selfcheck_passes_on_this_cpu():
+    assert E.load(); ok, why, cos = E.selfcheck()
+    assert ok and cos >= E.CHECK_T, why
+
+
+@needs_model
+def test_selfcheck_mismatch_falls_back(monkeypatch, tmp_path, capsys):
+    import json
+    ref = json.load(open(E.REFERENCE, encoding="utf-8")); ref["vector"] = [-x for x in ref["vector"]]   # a CPU that computes nonsense
+    p = tmp_path / "ref.json"; p.write_text(json.dumps(ref), encoding="utf-8")
+    monkeypatch.setattr(E, "REFERENCE", str(p))
+    assert SEM.load_now() is False and SEM.state["status"] == "failed" and "self-check" in SEM.state["reason"]
+    assert not E.ready() and "skill coverage only" in capsys.readouterr().out   # the model was dropped again
+    assert coverage("公眾演說", seat("public speaking"))["must_have"] == []      # plain coverage
+
+
+@needs_model
+def test_selfcheck_error_falls_back(monkeypatch):
+    assert E.load()
+    def boom(texts): raise RuntimeError("Illegal instruction in MatMulInteger")
+    monkeypatch.setattr(E, "encode", boom)
+    assert SEM.load_now() is False and SEM.state["status"] == "failed" and "Illegal instruction" in SEM.state["reason"]
+
+
+def test_cpu_without_avx2_never_loads_the_model(monkeypatch):
+    monkeypatch.setattr(E, "_sess", None); monkeypatch.setattr(E, "cpu_flags", lambda: {"sse2", "sse4_2"})
+    assert SEM.load_now() is False and SEM.state["status"] == "failed" and "AVX2" in SEM.state["reason"]
+
+
+# ---------- the automatic backfill and the admin status page ----------
+@needs_model
+def test_startup_backfill_encodes_everything_without_a_manual_step(db, monkeypatch, capsys):
+    monkeypatch.setattr(SEM, "BACKFILL_PAUSE", 0.0)
+    SEM.state["status"] = "tags"; email = board_setup()      # rows saved before the model exists: no vectors yet
+    with Session(engine) as s:
+        users = [u.id for u in s.exec(select(User)).all()]; roles = [r.id for r in s.exec(select(Role)).all()]
+        assert not s.exec(select(Embedding)).all()
+    SEM.state["status"] = "off"; SEM.last_backfill.clear(); SEM.last_backfill["status"] = "none"
+    SEM.warm()                                               # what start-up does in hybrid mode
+    import time
+    t = time.time() + 30
+    while SEM.last_backfill.get("status") not in ("done", "failed") and time.time() < t: time.sleep(0.05)
+    assert SEM.last_backfill["status"] == "done" and SEM.last_backfill["errors"] == 0 and SEM.drain()
+    with Session(engine) as s:
+        have = {(e.kind, e.ref) for e in s.exec(select(Embedding))}
+        for u in s.exec(select(User)).all():
+            if SEM.user_text(u).strip(): assert ("user", str(u.id)) in have
+    assert all(("role", str(r)) in have for r in roles) and ("skill", "公眾演說") in have and ("skill", "public speaking") in have
+    out = capsys.readouterr().out
+    assert re.search(r">>> matching: backfill \d+ texts queued", out) and re.search(r">>> matching: backfill done in [0-9.]+s", out)
+    r = login(email).get("/")
+    assert "<b>100%</b> match" in r.text and "Your skill 公眾演說 is close to public speaking" in r.text
+    with Session(engine) as s: assert SEM.plan(s)["todo"] == []   # nothing left; a restart queues nothing
+    SEM.last_backfill.clear(); SEM.last_backfill["status"] = "none"; SEM.auto_backfill()
+    assert SEM.last_backfill["status"] == "done" and SEM.last_backfill["texts"] == 0
+
+
+def test_admin_matching_status_is_for_admins_only(db):
+    with Session(engine) as s:
+        mk(s, "plain", skills="zymurgy-skill-777"); mk(s, "boss", is_admin=True, bio="secret bio 12345")
+    assert TestClient(app).get("/admin/matching", follow_redirects=False).status_code == 403
+    assert login("sem-plain@x.tw").get("/admin/matching").status_code == 403
+    SEM.state.update(status="failed", reason="self-check: cosine 0.5000 with the fp32 reference, below 0.98 (CPU or model mismatch)")
+    SEM.last_backfill.clear(); SEM.last_backfill.update(status="done", texts=60, written=60, errors=0, removed=0, items=60, done=60,
+                                                        started=1.0e9, finished=1.0e9 + 4.1)
+    c = login("sem-boss@x.tw"); r = c.get("/admin/matching")
+    assert r.status_code == 200 and "Matching model" in r.text and "self-check: cosine 0.5000" in r.text
+    assert "Vectors written" in r.text and ">60<" in r.text and "4.1 s" in r.text
+    for private in ("sem-plain@x.tw", "secret bio 12345", "Plain", "zymurgy-skill-777"):
+        assert private not in r.text.split("<main")[-1], private    # counts only, nothing about people
+    c.cookies.set("lang", "zh"); r = c.get("/admin/matching")
+    assert r.status_code == 200 and "配對模型" in r.text and "已寫入的向量" in r.text
