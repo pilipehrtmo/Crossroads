@@ -16,6 +16,10 @@ pypdf==7.1.0
 psycopg2-binary==2.9.13
 pillow==13.0.0
 qrcode==8.2
+# MiniLM matching (app/encoder.py, app/semantic.py): CPU-only inference, no torch. Tested on Python 3.11, Linux x86_64, 2026-11-28.
+onnxruntime==1.32.0
+sentencepiece==0.2.0     # the model's own tokenizer file; ~70 MB of RAM (the `tokenizers` library needs ~300 MB for this vocabulary)
+onnx==1.23.2             # build time only: scripts/fetch_model.py stores the weights as external data; the app never imports it
 # pulled in by the packages above
 annotated-doc==0.0.6
 annotated-types==0.8.0
@@ -23,12 +27,16 @@ anyio==4.16.0
 certifi==2026.10.23
 click==8.5.1
 cloudpickle==3.1.2
+flatbuffers==25.12.19
 h11==0.16.0
 httpcore==1.0.9
 idna==3.20
+ml_dtypes==0.7.0
 MarkupSafe==3.0.4
 narwhals==2.28.0
 opentelemetry-api==1.45.2
+packaging==26.4
+protobuf==7.36.2
 pydantic==2.14.3
 pydantic_core==2.50.4
 scipy==1.17.1

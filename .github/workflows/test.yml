@@ -24,6 +24,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11", cache: pip }
       - run: pip install -r requirements.txt pytest
+      - uses: actions/cache@v4       # the MiniLM model (~123 MB), so the model tests in tests/test_semantic.py run too
+        with: { path: data/model, key: "minilm-${{ hashFiles('app/encoder.py') }}" }
+      - run: python scripts/fetch_model.py --strict
       - name: Unit tests
         run: python -m pytest -q
       - name: Start a test server

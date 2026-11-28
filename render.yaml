@@ -8,7 +8,7 @@ services:
     runtime: python
     plan: free
     region: virginia            # close to the Supabase database (us-east-1)
-    buildCommand: pip install -r requirements.txt   # exact versions, tested on the Python version below
+    buildCommand: pip install -r requirements.txt && python scripts/fetch_model.py   # exact versions, tested on the Python version below; then the MiniLM model (pinned, checksummed, ~123 MB; see README)
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
     healthCheckPath: /healthz   # tiny page: no database, no login, no cookie
     envVars:
@@ -30,7 +30,7 @@ services:
         sync: false
       - key: CONTACT_EMAIL      # shown on the admin's public page for reports and complaints
         sync: false
-      - key: MATCH_MODE         # tags (live) | hybrid | embeddings; anything but tags falls back to tags if the model can't load
+      - key: MATCH_MODE         # tags (skill coverage only) | hybrid (MiniLM helps: README, Matching); hybrid falls back to tags, with a log line, if the model can't load
         sync: false
 # Optional settings the app understands (leave unset for the defaults):
 #   REQUIRE_EMAIL_VERIFY=auto (verify when email can be sent) | 1 | 0
