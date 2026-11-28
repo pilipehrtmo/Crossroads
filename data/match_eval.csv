@@ -1,0 +1,559 @@
+group,person_skills,person_interests,person_roles,person_bio,seat_id,seat_name,seat_skills,seat_nice,seat_about,seat_source,label,note
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,1,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,1,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,EN profile vs ZH seat (translations)
+p01,"data science, statistical analysis, python",,,I like turning messy survey data into charts.,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,EN profile vs ZH seat (translations)
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,1,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,ZH profile vs EN seat
+p02,"自然語言處理, 機器學習, python",人工智慧,,研究中文文本分類。,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,ZH profile vs EN seat
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,1,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,1,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,ZH speaker
+p03,"公眾演說, 說故事",創業,,辯論社社長，喜歡上台。,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,ZH speaker
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,1,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,1,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,ZH finance
+p04,"財務分析, excel",創業,,會計系，幫社團做過預算。,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,ZH finance
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,1,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,1,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,1,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,EN web vs ZH seat
+p05,"web development, react, javascript",,frontend developer,I build small web tools for campus.,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,EN web vs ZH seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,1,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,ZH mobile vs EN seat
+p06,"手機應用程式開發, flutter",,,做過宿舍點餐的手機 App。,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,ZH mobile vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,1,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,ZH game vs EN seat
+p07,"遊戲開發, unity, c#",,,大學遊戲社，做過兩款小遊戲。,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,ZH game vs EN seat
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,1,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,1,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,aliases + EN/ZH
+p08,"video editing, premiere pro, photography",film,,I shoot and cut short films for my department.,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,aliases + EN/ZH
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,1,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,UI (must not cover UX)
+p09,"ui design, figma",,designer,I design app screens and small design systems.,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,UI (must not cover UX)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,1,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,1,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,UX (must not count as UI)
+p10,"ux design, user research, interviews",,,I run interviews and usability tests.,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,UX (must not count as UI)
+p11,"javascript, html, css",,,Front-end hobbyist.,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,1,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,java != javascript trap
+p11,"javascript, html, css",,,Front-end hobbyist.,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,java != javascript trap
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,1,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,1,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,ZH/EN mix
+p12,"event planning, 社群經營, english",,,社團幹部，辦過三場跨系活動。,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,ZH/EN mix
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,1,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,ZH hardware
+p13,"電路設計, arduino, 感測器",環境,,電機系，喜歡做小型硬體。,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,ZH hardware
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,1,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,1,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,1,EN vs ZH seat
+p14,"psychology, research, interviews",,,Psychology major interested in how teams work.,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,EN vs ZH seat
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,1,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,aliases
+p15,"translation, copywriting, chinese, english",,,I translate club posts between Chinese and English.,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,aliases
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,EN vs ZH seat
+p16,"cybersecurity, linux",,,"CTF player, I like breaking things.",hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,1,EN vs ZH seat
+p17,design,,,I like making things look nice.,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,1,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,broad word must not cover 'ui design'
+p17,design,,,I like making things look nice.,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,broad word must not cover 'ui design'
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo1,Full-stack developer,"react, python, sql",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo2,Growth marketer,"social media, branding, copywriting",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo3,UI designer,"figma, ui design",,ShelfSwap: second-hand textbooks between NTHU students,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo4,Business lead,"financial modeling, pitching, market research",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo5,Content writer (中/EN),"translation, copywriting, chinese, english",,StudyBuddy TW: bilingual tutoring matches for international students,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo6,Data analyst,"python, pandas, data visualization",,Low-cost air quality sensors around Hsinchu,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo7,Hardware builder,"arduino, iot, circuit design",,Low-cost air quality sensors around Hsinchu,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo8,Grant writer,"research, writing",,Low-cost air quality sensors around Hsinchu,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo9,Interviewer,"psychology, research, chinese",,Why student teams fall apart: an interview study,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo10,Survey designer,"statistics, spss, research",,Why student teams fall apart: an interview study,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo11,Frontend developer,"react, css, html",,Open-source course review site for NTHU,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo12,Backend developer,"python, fastapi, sql",,Open-source course review site for NTHU,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo13,Community moderator,"social media, writing",,Open-source course review site for NTHU,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo14,Event planner,"event planning, leadership",,Cross-faculty demo night in December,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo15,Video editor,"premiere pro, video editing",,Cross-faculty demo night in December,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo16,Designer for posters,"illustrator, graphic design",,Cross-faculty demo night in December,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo17,Financial analyst,"excel, financial modeling",,Hult Prize team: clean water for rural schools,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo18,Pitcher,"public speaking, storytelling",,Hult Prize team: clean water for rural schools,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,demo19,Field researcher,"research, market research",,Hult Prize team: clean water for rural schools,demo,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,hw20,資料分析師,"資料科學, 統計分析, python",,整理問卷資料、做統計檢定並畫成圖表給團隊看,hand,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,hw21,前端工程師,"react, 網頁開發",typescript,做出活動報名網站的前端頁面,hand,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,hw22,影音剪輯,"影片剪輯, 攝影",,拍攝並剪輯成果發表會的宣傳影片,hand,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,hw23,財務分析,"財務分析, excel",,估算三年的營收與成本，準備創業競賽的財務預測,hand,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,hw24,簡報與上台報告,"公眾演說, 簡報設計",,比賽決賽負責上台簡報與回答評審問題,hand,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,hw25,ML engineer,"machine learning, natural language processing, python",,Train a model that sorts student questions by topic,hand,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,hw26,Mobile developer,"mobile app development, flutter",,Build the iOS and Android app for our campus map,hand,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,hw27,Game developer,"game development, unity",,Make a short educational game for high-school students,hand,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,hw28,Backend engineer (Java),"java, spring",sql,Keep the booking API running,hand,1,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,hw29,UX researcher,"user research, interviews",,Talk to 15 students and turn what they say into design changes,hand,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,hw30,心理學研究助理,"心理學, 研究",spss,協助設計問卷並進行訪談,hand,0,java backend
+p18,"java, spring, sql",,backend developer,I wrote a booking API in Spring Boot.,hw31,資安顧問,"資訊安全, 網路",,檢查網站的安全性並提出修正建議,hand,0,java backend
