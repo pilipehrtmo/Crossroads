@@ -22,7 +22,7 @@ from .db import get_session
 from .models import User, Project, Role, Application, Invitation, Block, Report
 from . import departments as DEP
 from . import validate as V
-from .matching import coverage, explain, label as cov_label, team_gap
+from .matching import coverage, explain, order_key, label as cov_label, team_gap
 from .main import app, render, me, go, limited, days_left, team_info, take_seat, pick_lang
 
 INVITES_PER_DAY = 10
@@ -82,13 +82,13 @@ def candidates(s, pr, r, lead, college="", degree="", other_college=False):
         if degree and (u.degree or "") != degree: continue
         other = bool(lead_cols and cols and not (lead_cols & cols))
         if other_college and not other: continue
-        c = coverage(u.skills, r, have)
+        c = coverage(u.skills, r, have, person=u)
         if not (c["must_have"] or c["nice_have"]): continue          # nothing in common with this seat: not a candidate
         ui = inst_of(u); other_uni = bool(lead_inst and ui and ui != lead_inst)
         out.append(dict(u=u, cov=c, other=other or other_uni, other_uni=other_uni, invited=invited.get(u.id), applied=u.id in applied,
                         hours_ok=(u.hours or 0) >= (pr.hours_per_week or 0)))
     out.sort(key=lambda x: (-(x["cov"]["rank"] if x["cov"]["rank"] is not None else len(x["cov"]["nice_have"])),
-                            not x["other"], not x["hours_ok"], x["u"].id))
+                            x["cov"]["syn"], not x["other"], not x["hours_ok"], -(x["cov"]["fit"] or 0.0), x["u"].id))   # MiniLM fit: last tie-break
     return out[:SHOW]
 
 

@@ -1,12 +1,15 @@
-"""Embedding similarity + a small ML ranker. Falls back to plain tag overlap if the libraries are missing."""
+"""Live matching: skill coverage (the must-have rule), optionally helped by MiniLM (semantic.py).
+Also kept for offline evaluation in train.py: similarity(), features() and the small ranker. They now use the same
+ONNX encoder as production (encoder.py), so torch and sentence-transformers are never needed."""
 import os, functools
 import numpy as np
 from .config import MATCH_MODE
-MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"   # multilingual, ~120 MB, runs on CPU
+from . import semantic as SEM
+MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"   # multilingual; int8 ONNX, ~118 MB, CPU only (encoder.py)
 RANKER_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "ranker.joblib")
 
 import threading
-_lock = threading.Lock(); _model = None; _cache = {}
+_cache = {}
 
 def _cross(user, owner):
     """1.0 when the two people come from different departments (the linked department when there is one, else the typed text)."""
@@ -15,23 +18,18 @@ def _cross(user, owner):
     return 1.0 if key(user) != key(owner) else 0.0
 
 def load_now():
-    """Load the embedding model (slow the first time). Returns True if it is available."""
-    global _model
-    with _lock:
-        if _model is None:
-            try:
-                from sentence_transformers import SentenceTransformer
-                try: _model = SentenceTransformer(MODEL_NAME, local_files_only=True)   # cached copy: no network wait
-                except Exception: _model = SentenceTransformer(MODEL_NAME)
-            except Exception as e: print("Embedding model unavailable, using tag overlap only:", e)
-    return _model is not None
+    """Load the encoder for offline use (train.py). Returns True if it is available."""
+    from . import encoder
+    return encoder.load()
 
-def warm(): threading.Thread(target=load_now, daemon=True).start()   # load in the background so pages never hang
+def warm(): SEM.warm()   # startup: hooks saves and loads MiniLM in the background, so pages never wait
 
 def embed(text):
-    if _model is None: return None    # not loaded yet: callers fall back to tag overlap instead of blocking
+    """Offline only (train.py): encode one text on demand. Live pages use the stored vectors in semantic.py."""
+    from . import encoder
+    if not encoder.ready(): return None
     v = _cache.get(text)
-    if v is None: v = _cache[text] = _model.encode(text, normalize_embeddings=True)
+    if v is None: v = _cache[text] = encoder.encode(text)[0]
     return v
 
 def tagset(t): return {x.strip().lower() for x in t.split(",") if x.strip()}
@@ -75,30 +73,44 @@ COV_T = {   # explanation lines, in both site languages
     "complement": {"en": "Adds {x}, which no one on the team has yet", "zh": "帶來團隊目前沒有的技能：{x}"},
     "nomust": {"en": "This seat lists no must-have skills", "zh": "這個職位沒有列出必備技能"},
     "label": {"en": "{p}% match", "zh": "{p}% 符合"},
+    "close": {"en": "Your skill {have} is close to {need}", "zh": "你的技能「{have}」與「{need}」相近"},
 }
 def _say(k, lang, **kw): return COV_T[k]["zh" if lang == "zh" else "en"].format(**kw)
 
 
-def coverage(person_skills, role, team_skills=None):
+def coverage(person_skills, role, team_skills=None, person=None):
     """How one person's skills cover one seat. Must-have = the seat's skills; nice-to-have = its nice_skills.
 
     rank = 1000 * (share of must-have skills covered) + (nice-to-have skills covered): optional skills only break ties,
     so they can never make up for a missing must-have. A seat with no must-have skills gives no ranking claim (rank None).
     team_skills: skills the accepted members already bring; used only to say what this person would add.
+    With MiniLM ready (semantic.py), a skill also counts as covered when the person has a very close synonym or
+    translation of it (close: [(needed, theirs, similarity)]), and person (a User) adds fit: how close the whole profile
+    reads to the seat, used only to break ties (order_key). Without the model this is exactly the tag rule.
     """
     have = SK.tags(person_skills) if isinstance(person_skills, str) else list(person_skills)
     must = SK.tags(role.skills)
     nice = [t for t in SK.tags(getattr(role, "nice_skills", "") or "") if t not in must]
     hs = set(have)
-    must_have = [t for t in must if t in hs]; must_missing = [t for t in must if t not in hs]
-    nice_have = [t for t in nice if t in hs]; nice_missing = [t for t in nice if t not in hs]
+    close = SEM.close([t for t in must + nice if t not in hs], have) if SEM.on() else []
+    via = {need: theirs for need, theirs, _ in close}
+    must_have = [t for t in must if t in hs or t in via]; must_missing = [t for t in must if t not in hs and t not in via]
+    nice_have = [t for t in nice if t in hs or t in via]; nice_missing = [t for t in nice if t not in hs and t not in via]
     rel = [(t, SK.related_to(t, hs)) for t in must_missing + nice_missing]
     rel = [(t, r) for t, r in rel if r]
     team = set(SK.tags(team_skills)) if isinstance(team_skills, str) else set(team_skills or [])
     adds = [t for t in must_have + nice_have if t not in team] if team_skills is not None else []
     rank = None if not must else 1000 * len(must_have) // len(must) + len(nice_have)
     return dict(must=must, nice=nice, must_have=must_have, must_missing=must_missing, nice_have=nice_have,
-                nice_missing=nice_missing, related=rel, adds=adds, rank=rank)
+                nice_missing=nice_missing, related=rel, adds=adds, rank=rank, close=close,
+                syn=sum(1 for t in must if t not in hs and t in via), fit=SEM.fit(person, role) if person is not None else None)
+
+
+def order_key(c):
+    """Sort key, larger is better: must-have coverage first (the backbone; nothing outranks it), then fewer skills
+    covered only through a synonym, then how closely the profile reads to the seat. Without the model the last two
+    are always 0, so the order is exactly the old one."""
+    return (c["rank"] if c["rank"] is not None else -1, -c.get("syn", 0), c.get("fit") or 0.0)
 
 
 def explain(c, lang="en"):
@@ -108,6 +120,7 @@ def explain(c, lang="en"):
     else: out = [_say("covers0", lang, m=len(c["must"]))]
     if c["must"] and c["must_missing"]: out.append(_say("missing", lang, x=", ".join(c["must_missing"])))
     if c["nice_have"]: out.append(_say("nice", lang, x=", ".join(c["nice_have"])))
+    for need, theirs, _ in c.get("close", [])[:2]: out.append(_say("close", lang, have=theirs, need=need))   # only when the model counted it
     for need, have in c["related"][:2]: out.append(_say("related", lang, have=", ".join(have), need=need))
     if c["adds"]: out.append(_say("complement", lang, x=", ".join(c["adds"])))
     return out

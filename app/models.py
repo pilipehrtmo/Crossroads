@@ -532,3 +532,13 @@ class Affiliation(SQLModel, table=True):   # a person's academic home; past ones
     current: bool = True
     review: str = ""           # "" ok / "id_format" no documented rule for this school / "unit" department typed, not checked
     created: NaiveDatetime = Field(default_factory=datetime.utcnow)
+
+class Embedding(SQLModel, table=True):   # MiniLM vectors for matching (semantic.py): seats, profiles, skill names. Derived data only:
+    # it can be emptied at any time and rebuilt with `python -m app.semantic backfill --apply`; nothing else depends on it.
+    id: Optional[int] = Field(default=None, primary_key=True)
+    kind: str = Field(index=True)       # "user" | "role" | "skill"
+    ref: str = Field(index=True)        # user id, role id, or the canonical skill name
+    model: str = ""                     # encoder.MODEL_ID: vectors of another model are ignored, never mixed
+    text_hash: str = ""                 # sha1 of the text that was encoded: a changed profile or seat is never matched on an old vector
+    vec: bytes = Field(sa_column=Column(LargeBinary, nullable=False))   # 384 float32, L2-normalised
+    updated: NaiveDatetime = Field(default_factory=datetime.utcnow)

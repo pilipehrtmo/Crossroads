@@ -7,6 +7,7 @@ something the student posted, applied to or joined.
 """
 import re
 from . import departments as DEP
+from . import semantic as SEM   # MiniLM: very close synonyms count as shared skills; profile-to-seat fit is one more piece of evidence
 
 GENERIC = {"developer", "engineer", "member", "lead", "assistant", "dev", "the", "and", "of", "a", "an", "for", "team", "student"}
 CATEGORY_WORDS = {   # competition categories -> words in interests or skills that point to them
@@ -28,6 +29,8 @@ T = {   # reasons, in both site languages
     "college": {"en": "From another college: {x}", "zh": "來自其他學院：{x}"},
     "category": {"en": "{x}, which fits your interests and skills", "zh": "「{x}」類別，符合你的興趣和技能"},
     "closing": {"en": "Closes in {n} days", "zh": "{n} 天後截止"},
+    "close": {"en": "Your skill {have} is close to {need}", "zh": "你的技能「{have}」與「{need}」相近"},
+    "fit": {"en": "Your profile reads close to what the {x} seat describes", "zh": "你的個人檔案和「{x}」職位的描述很接近"},
 }
 CAT_ZH = {"Tech & Data": "科技與資料", "Business": "商業", "Design & Arts": "設計與藝術", "Law & Policy": "法律與政策",
           "Science & Health": "科學與健康", "Social Impact": "社會影響力"}
@@ -80,29 +83,44 @@ def _other_college(me, owner, lang):
     return DEP.label(f"c:{sorted(theirs)[0]}", "", lang, short=True)
 
 
+def fit_of(me, seat):
+    """How closely the person's whole profile reads to one seat (MiniLM), or None without the model."""
+    return SEM.fit(me.user, seat) if me.user is not None else None
+
+
 def project(me, pr, seats, owner, lang="en"):
-    """(for_you, reasons, other_college) for one project card. seats: its open seats the person could take."""
+    """(for_you, reasons, other_college) for one project card. seats: its open seats the person could take.
+    With MiniLM ready: a very close synonym of a seat skill counts like the skill itself (and says so), and a profile
+    that reads close to a seat (fit >= semantic.FIT_T) counts as one piece of evidence. Without the model: unchanged."""
     if not me.ready or not seats: return False, [], ""
     text = " ".join([pr.title, pr.description, pr.category, pr.kind, pr.tags.replace(":", " "), pr.needs,
                      " ".join(f"{r.name} {r.skills}" for r in seats)]).lower()
     best = None
     for r in seats:
-        shared = sorted(me.skills & set(tags(r.skills)))
+        need = tags(r.skills)
+        shared = sorted(me.skills & set(need))
+        close = SEM.close([t for t in need if t not in me.skills], sorted(me.skills)) if SEM.on() else []
         rw = _words(r.name)
         role = next((x for x in me.roles if _words(x) & rw or hit(x, r.name.lower())), "")
-        strength = 2 * min(len(shared), 3) + (2 if role else 0)
-        if best is None or strength > best[0]: best = (strength, shared, role, r)
-    strength, shared, role, seat = best
+        strength = 2 * min(len(shared) + len(close), 3) + (2 if role else 0)
+        if best is None or strength > best[0]: best = (strength, shared, role, r, close)
+    strength, shared, role, seat, close = best
     ints = [x for x in me.interests if hit(x, text)][:2]
     strength += 2 * len(ints)
+    fits = [(f, r) for f, r in ((fit_of(me, r), r) for r in seats) if f is not None and f >= SEM.FIT_T]
+    fit_seat = max(fits, key=lambda x: x[0])[1] if fits else None
+    if fit_seat is not None: strength += 2
     hours_ok = not me.hours or (pr.hours_per_week or 0) <= me.hours + 1
     other = _other_college(me, owner, lang)
     why = []
     if len(shared) >= 2: why.append(_say("skills", lang, n=len(shared), x=", ".join(shared[:4])))
     elif shared: why.append(_say("skill", lang, x=shared[0]))
+    for need, theirs, _ in close[:2]: why.append(_say("close", lang, have=theirs, need=need))   # the model counted these
     if role: why.append(_say("role", lang, x=seat.name))
     for x in ints: why.append(_say("interest", lang, x=x))
     picked = strength >= 4 and hours_ok
+    if picked and fit_seat is not None and strength - 2 < 4:   # said only when the fit is what made it a pick
+        why.append(_say("fit", lang, x=fit_seat.name))
     if picked and me.hours: why.append(_say("hours", lang, n=me.hours))
     if picked and other: why.append(_say("college", lang, x=other))
     return picked, why if picked else [], other

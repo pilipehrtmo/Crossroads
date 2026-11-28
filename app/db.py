@@ -50,6 +50,7 @@ def init_db():
                 """CREATE UNIQUE INDEX IF NOT EXISTS user_email_lower_uniq ON "user" (lower(email))""",
                 # one CURRENT account per student ID within each institution (the same number at two schools is fine)
                 """CREATE UNIQUE INDEX IF NOT EXISTS academicunit_code_uniq ON academicunit (institution_id, unit_code)""",
+                """CREATE UNIQUE INDEX IF NOT EXISTS embedding_key_uniq ON embedding (kind, ref, model)""",   # one vector per seat/profile/skill and model (semantic.py)
                 f"""CREATE UNIQUE INDEX IF NOT EXISTS affiliation_sid_uniq ON affiliation (institution_id, sid_norm) WHERE sid_norm <> '' AND current = {'1' if DB_URL.startswith('sqlite') else 'true'}"""):
         try:
             with engine.begin() as c: c.execute(text(ddl))
