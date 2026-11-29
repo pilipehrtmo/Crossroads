@@ -1306,3 +1306,33 @@ select:not([multiple]):focus-visible{outline:none;border-color:var(--pri);box-sh
 .pmeta .powner{align-items:flex-start}.pmeta .powner .av.xs{margin-top:-.1rem}
 .pmeta .pfacts{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.35rem .55rem;margin-left:auto}
 .oc-prof .idtags{margin:.35rem 0 .3rem}
+/* ---- polish: quiet chrome, purple only where it means something, the seat as the one signature, no idle motion ---- */
+/* color: solid brand surfaces instead of hue washes, glows and gradient fills */
+.hero{background:var(--hero1);background-size:auto;animation:none}
+.blob,:root[data-mode=dark] .hero::before{display:none}
+.logo{background:var(--pri);border-radius:8px}
+:root[data-mode=dark] .logo{background:var(--gold);border-radius:8px}
+:root[data-mode=dark] .nme .nav-i{background:var(--gold)}
+.bar i,.t-prog i,.vprog i{background:var(--pri)}
+.fytag{background:var(--pri)}
+.wn-art{background:var(--hero1)}
+/* type: hierarchy from size, weights 400-600, sentence case, no italic */
+h1,h2,h3{font-weight:600}
+:root[data-mode=dark] h1,:root[data-mode=dark] h2,:root[data-mode=dark] h3{font-weight:600;letter-spacing:-.01em}
+.hero h1,:root[data-mode=dark] .hero h1{font-weight:600;letter-spacing:-.01em;line-height:1.08}
+.brand,:root[data-mode=dark] .brand{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:600;letter-spacing:0}
+.vchk,.nbadge,.checks .ic,.advtag,.nme .nav-i,.li,.req.nice li::before,.sdet>summary::before,.rdet>summary::before,.dbic,.dbdone,.t-pv-tag,.t-mock-tag,.badge{font-weight:600}
+.hero .eyebrow,.eyebrow,.apps-h,:root[data-mode=dark] .kindb,.pitch h3,.pr-kind,.fsel,.xp h3,.req-h,.th-kind,.dbeye,.dbth,.t-pv-tag,.deptpick .dqg{text-transform:none;letter-spacing:0}
+.hero .eyebrow{font-size:.95rem;font-weight:500}
+.idtags .idt-none{font-style:normal;opacity:1;color:var(--mut);background:none;border-color:transparent;padding-left:0;padding-right:0}
+/* seats: an empty seat is an outline, a filled seat is solid; the open badge carries the amber, the card stays calm */
+.seat:not(.filled){animation:none}
+.seatcard{border:1px solid var(--line)}
+.seatcard.is-filled{border:1px solid color-mix(in srgb,var(--pri) 40%,var(--line))}
+/* motion: nothing loops, nothing lifts or tilts; hover is a color change, press is a small scale */
+.ftext span,.float{animation:none}
+.js .rv{opacity:1;translate:none;transition:none}
+.bar i{transform:none;transition:none}
+.tilt,.card.link.tilt:hover{transform:none}.tilt::before{display:none}.tilt:hover{box-shadow:none}
+.card.link:hover,.chip:hover,nav>a:hover,.lk:hover,.links>a:hover,.glink:hover,.na .npost:hover,.prow:hover,.plink:hover{transform:none}
+.savebtn.pop{animation:none}

@@ -214,22 +214,8 @@
   function setup(root) {
     root.querySelectorAll("[data-counter]").forEach(counter);
     addEyes(root); restoreFolds(root);
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
-    root.querySelectorAll(".card,.seatcard,.steps li,.chip,.reveal,.hero").forEach((el, i) => {
-      if (el.classList.contains("rv")) return;
-      el.classList.add("rv"); el.style.setProperty("--d", Math.min(i % 8, 7) * 60 + "ms"); io.observe(el);
-    });
+    // content is visible as soon as it loads: no scroll reveal and no card tilt
     if (calm) return;
-    if (matchMedia("(hover: hover)").matches) root.querySelectorAll(".card.link,.card.comp,.seatcard").forEach(el => {
-      if (el.classList.contains("tilt")) return;
-      el.classList.add("tilt");
-      el.addEventListener("pointermove", e => {
-        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        el.style.setProperty("--ry", ((x - .5) * 6).toFixed(2) + "deg"); el.style.setProperty("--rx", ((.5 - y) * 6).toFixed(2) + "deg");
-        el.style.setProperty("--mx", x * 100 + "%"); el.style.setProperty("--my", y * 100 + "%");
-      });
-      el.addEventListener("pointerleave", () => { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); });
-    });
     root.querySelectorAll("[data-count]:not([data-counted])").forEach(el => {
       el.dataset.counted = "1"; const n = +el.dataset.count, t0 = performance.now();
       (function tick(t) { const p = Math.min((t - t0) / 900, 1); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); })(t0);
