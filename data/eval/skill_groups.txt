@@ -1,0 +1,643 @@
+# Crossroads skill groups: the source of every labelled pair in data/eval/ (scripts/build_dataset.py).
+#
+# One line = one GROUP: surface forms of ONE skill, so any two forms on a line are "the same skill" (a positive pair).
+# "## name" starts a FAMILY: groups that are related but DIFFERENT skills. Two forms from different groups of the same
+# family are a HARD negative; forms from different families are an EASY negative. A family marked "(loose)" only
+# groups topics for splitting (basketball / cooking): its negatives count as EASY. Whole families go to one split
+# (train / dev / test), so no skill or alias is ever in two splits.
+#
+# Form types:  en = English   es = English synonym   zh = Traditional Chinese   zs = Chinese synonym
+#              ab = abbreviation   va = spelling/format variant   sc = Simplified Chinese (normalization must handle it)
+# Rules used when writing: a pair is "same" only if a seat asking for one is fully satisfied by a person listing the
+# other. Broader/narrower terms (design / UI design), tools vs. the skill (Git / version control), parts vs. wholes
+# (statistics / data science) and ambiguous abbreviations (PM, CV, PR, tf) are never in the same group.
+# Sources: app/skills.py (ALIASES, RELATED, suggestion list), NTHU / Taiwan university course names, common tools.
+# Drafted by Claude (LLM), reviewed line by line in a second pass; see data/eval/README.md for verification.
+
+## prog_core
+en=python | es=python programming | zh=Python程式設計 | ab=py | va=python3 | va=Python 3
+en=java | es=java programming | zh=Java程式設計 | va=Java SE
+en=javascript | ab=js | es=ecmascript | va=java script | va=JavaScript (ES6)
+en=typescript | ab=ts | va=type script
+en=c | es=c language | zh=C語言 | va=ANSI C
+en=c++ | va=cpp | va=c plus plus | zh=C++程式設計 | va=C++11
+en=c# | va=csharp | va=c sharp | zh=C#程式設計
+en=go | es=golang | va=go language | zh=Go語言
+en=rust | es=rust programming | zh=Rust語言
+en=kotlin | es=kotlin programming | zh=Kotlin程式設計
+en=swift | es=swift programming | zh=Swift程式設計 | va=Swift 5
+
+## prog_more
+en=php | es=php programming | zh=PHP程式設計
+en=ruby | es=ruby programming | zh=Ruby程式設計
+en=r programming | es=r language | zh=R語言 | va=R lang
+en=matlab | zh=MATLAB程式設計 | va=Matlab programming
+en=scala | es=scala programming
+en=objective-c | va=objc | va=objective c
+en=dart | es=dart language | zh=Dart語言
+en=assembly language | es=assembly programming | zh=組合語言 | va=asm
+en=shell scripting | zh=Shell腳本 | zs=Shell指令碼
+en=haskell | es=haskell programming
+en=lua | es=lua scripting
+en=fortran | es=fortran programming
+
+## web_layers
+en=frontend development | es=front-end development | zh=前端開發 | zs=前端工程 | va=front end development | sc=前端开发 | es=frontend engineering
+en=backend development | es=back-end development | zh=後端開發 | zs=後端工程 | va=back end development | sc=后端开发 | es=server-side development
+en=full-stack development | es=full stack development | zh=全端開發 | zs=全端工程 | va=fullstack development | sc=全栈开发
+en=web design | zh=網頁設計 | va=web-design | sc=网页设计
+en=web development | es=website development | zh=網頁開發 | zs=網站開發 | va=webdev | sc=网站开发
+en=html | va=html5 | es=hypertext markup language
+en=css | va=css3 | es=cascading style sheets
+en=responsive web design | zh=響應式網頁設計 | ab=RWD | zs=RWD網頁設計
+
+## web_frameworks_js
+en=react | va=react.js | va=reactjs | zh=React框架
+en=react native | va=react-native | va=reactnative
+en=vue | va=vue.js | va=vuejs | va=Vue 3
+en=angular
+en=node.js | va=nodejs | va=node js | va=node
+en=next.js | va=nextjs | va=next js
+en=express | va=express.js | va=expressjs
+en=jquery | va=jQuery
+en=svelte
+
+## web_frameworks_other
+en=django | es=django framework
+en=flask | es=flask framework | va=python flask
+en=fastapi | va=fast api | va=FastAPI framework
+en=spring boot | va=springboot | va=spring-boot
+en=laravel | es=laravel framework | va=Laravel PHP
+en=ruby on rails | va=rails | va=RoR
+en=.net | va=dotnet | va=dot net | va=.NET Core
+en=tailwind css | va=tailwind | va=tailwindcss
+en=bootstrap | va=bootstrap 5 | va=twitter bootstrap
+
+## mobile
+en=mobile app development | zh=手機App開發 | zs=行動應用程式開發 | zs=App開發 | sc=移动应用开发
+en=ios development | zh=iOS開發 | es=iphone app development | zs=iOS App開發
+en=android development | zh=Android開發 | es=android app development | zs=安卓開發 | zs=Android App開發
+en=flutter | es=flutter development | zh=Flutter開發
+en=cross-platform app development | es=cross platform development | zh=跨平台App開發
+en=mini program development | zh=小程式開發 | sc=小程序开发
+
+## data_core
+en=data analysis | es=data analytics | zh=資料分析 | zs=數據分析 | sc=数据分析 | va=data-analysis | es=analyzing data
+en=data science | zh=資料科學 | zs=數據科學 | sc=数据科学 | va=data-science
+en=data visualization | es=data visualisation | zh=資料視覺化 | zs=數據視覺化 | sc=数据可视化 | va=data viz | ab=dataviz
+en=statistics | es=statistical analysis | zh=統計 | zs=統計分析 | zs=統計學 | sc=统计学
+en=data engineering | zh=資料工程 | zs=數據工程 | sc=数据工程
+en=data mining | zh=資料探勘 | zs=數據挖掘 | sc=数据挖掘
+en=big data | zh=大數據 | zs=巨量資料 | sc=大数据 | va=big-data
+en=business intelligence | ab=BI | zh=商業智慧 | sc=商业智能
+en=data cleaning | es=data cleansing | zh=資料清理 | zs=資料清洗 | sc=数据清洗
+
+## ai_core
+en=machine learning | ab=ML | zh=機器學習 | va=machine-learning | sc=机器学习
+en=deep learning | ab=DL | zh=深度學習 | va=deep-learning | sc=深度学习
+en=artificial intelligence | ab=AI | zh=人工智慧 | zs=人工智能 | sc=人工智能
+en=reinforcement learning | ab=RL | zh=強化學習 | zs=增強式學習 | sc=强化学习
+en=neural networks | es=artificial neural networks | zh=類神經網路 | zs=神經網路 | ab=ANN | sc=神经网络
+en=generative ai | es=generative artificial intelligence | zh=生成式AI | zs=生成式人工智慧 | ab=GenAI | sc=生成式人工智能
+en=large language models | ab=LLM | zh=大型語言模型 | sc=大语言模型 | va=large-language models
+en=prompt engineering | zh=提示工程 | zs=提示詞工程 | sc=提示词工程 | va=prompt-engineering
+
+## ai_apps
+en=natural language processing | ab=NLP | zh=自然語言處理 | sc=自然语言处理
+en=computer vision | zh=電腦視覺 | zs=計算機視覺 | sc=计算机视觉
+en=speech recognition | es=automatic speech recognition | ab=ASR | zh=語音辨識 | zs=語音識別 | sc=语音识别
+en=recommender systems | es=recommendation systems | zh=推薦系統 | sc=推荐系统
+en=image processing | zh=影像處理 | zs=圖像處理 | sc=图像处理
+en=signal processing | zh=訊號處理 | zs=信號處理 | sc=信号处理
+en=digital signal processing | ab=DSP | zh=數位訊號處理 | sc=数字信号处理
+en=time series analysis | zh=時間序列分析 | es=time-series analysis | sc=时间序列分析
+en=anomaly detection | es=outlier detection | zh=異常偵測 | zs=異常檢測 | sc=异常检测
+en=object detection | zh=物件偵測 | zs=目標檢測 | sc=目标检测
+
+## ml_libs
+en=tensorflow | va=tensor flow | va=TensorFlow 2
+en=pytorch | va=py torch | va=PyTorch framework
+en=scikit-learn | va=sklearn | va=scikit learn
+en=pandas | va=python pandas | va=pandas library
+en=numpy | va=num py | va=NumPy library
+en=opencv | va=open cv | va=opencv-python
+en=keras | va=keras api | va=tf.keras
+en=hugging face transformers | va=huggingface transformers | va=HF transformers
+en=matplotlib | va=matplot lib | va=pyplot
+
+## data_tools
+en=excel | es=microsoft excel | zh=Excel試算表 | va=MS Excel
+en=google sheets | es=google spreadsheets | zh=Google試算表
+en=tableau | es=tableau desktop | va=Tableau software
+en=power bi | va=powerbi | va=Microsoft Power BI
+en=spss | es=ibm spss | va=SPSS Statistics
+en=sas | es=sas programming | va=SAS software
+en=stata | es=stata software
+en=jupyter notebook | va=jupyter | va=jupyter notebooks | va=ipython notebook
+en=google analytics | ab=GA4 | zh=Google分析
+en=r studio | va=rstudio | va=R-Studio
+
+## databases
+en=sql | es=structured query language | zh=SQL語法 | va=SQL queries
+en=nosql | es=non-relational databases | zh=非關聯式資料庫 | va=no-sql
+en=mysql | va=my sql | va=MySQL database
+en=postgresql | va=postgres | va=postgre sql
+en=mongodb | va=mongo db | va=mongo
+en=database design | zh=資料庫設計 | sc=数据库设计 | es=database modeling
+en=database management | zh=資料庫管理 | sc=数据库管理 | es=database administration
+en=redis | va=redis cache
+en=sqlite | va=sqlite3 | va=SQL Lite
+
+## infra
+en=cloud computing | zh=雲端運算 | zs=雲端計算 | sc=云计算
+en=aws | es=amazon web services | zh=AWS雲端服務 | va=Amazon AWS
+en=google cloud | es=google cloud platform | ab=GCP | zh=Google雲端平台
+en=microsoft azure | es=azure | va=Azure cloud
+en=docker | es=docker containers | zh=Docker容器 | va=containerization with docker
+en=kubernetes | ab=k8s | va=kube | zh=Kubernetes容器管理
+en=devops | va=dev ops | zh=DevOps工程 | va=dev-ops
+en=ci/cd | es=continuous integration and continuous delivery | zh=持續整合與持續部署 | va=CI CD
+en=linux | zh=Linux系統 | va=GNU/Linux
+en=serverless computing | zh=無伺服器運算 | va=serverless
+
+## dev_tools
+en=git | es=git version control | va=git scm
+en=github | va=git hub | va=GitHub platform
+en=gitlab | va=git lab
+en=vs code | es=visual studio code | va=vscode
+en=jira | es=atlassian jira | va=JIRA software
+en=notion | es=notion app | zh=Notion筆記
+en=figma | es=figma design | va=Figma app
+en=postman | es=postman api testing
+
+## software_eng
+en=software engineering | zh=軟體工程 | sc=软件工程
+en=software testing | zh=軟體測試 | sc=软件测试 | es=software qa testing
+en=object-oriented programming | ab=OOP | zh=物件導向程式設計 | zs=物件導向 | sc=面向对象编程
+en=api development | zh=API開發
+en=system design | zh=系統設計 | sc=系统设计 | es=software system design
+en=agile development | es=agile methodology | zh=敏捷開發 | sc=敏捷开发
+en=scrum | es=scrum framework | zh=Scrum開發流程
+en=unit testing | zh=單元測試 | sc=单元测试
+en=code review | zh=程式碼審查 | zs=Code Review | sc=代码审查
+
+## security
+en=cybersecurity | es=information security | zh=資訊安全 | zs=資安 | sc=信息安全 | va=cyber security | ab=infosec
+en=network security | zh=網路安全 | sc=网络安全
+en=penetration testing | es=pentesting | zh=滲透測試 | sc=渗透测试 | va=pen testing
+en=cryptography | zh=密碼學 | sc=密码学
+en=digital forensics | zh=數位鑑識 | sc=数字取证 | es=computer forensics
+en=web security | zh=網頁安全 | zs=Web安全 | es=web application security
+en=reverse engineering | zh=逆向工程 | sc=逆向工程
+en=capture the flag | ab=CTF | zh=CTF資安競賽 | zs=奪旗賽
+
+## cs_systems
+en=operating systems | ab=OS | zh=作業系統 | sc=操作系统
+en=computer networks | es=computer networking | zh=計算機網路 | zs=電腦網路 | sc=计算机网络
+en=distributed systems | zh=分散式系統 | sc=分布式系统
+en=compilers | es=compiler design | zh=編譯器 | zs=編譯器設計 | sc=编译原理
+en=computer architecture | zh=計算機結構 | sc=计算机体系结构
+en=parallel programming | zh=平行程式設計
+en=system programming | es=systems programming | zh=系統程式 | zs=系統程式設計 | sc=系统编程
+en=embedded systems | zh=嵌入式系統 | sc=嵌入式系统
+
+## cs_theory
+en=data structures | zh=資料結構 | sc=数据结构 | va=data-structures
+en=algorithms | es=algorithm design | zh=演算法 | sc=算法 | zs=演算法設計
+en=discrete mathematics | zh=離散數學 | sc=离散数学 | zs=離散 | va=discrete math
+en=theory of computation | zh=計算理論 | sc=计算理论
+en=competitive programming | zh=程式競賽 | zs=演算法競賽 | sc=算法竞赛 | es=programming contests
+en=automata theory | zh=自動機理論 | sc=自动机理论 | es=formal languages and automata
+
+## hardware_ee
+en=circuit design | zh=電路設計 | sc=电路设计 | es=electronic circuit design
+en=pcb design | es=printed circuit board design | zh=PCB設計 | zs=電路板設計 | sc=电路板设计
+en=ic design | es=integrated circuit design | zh=IC設計 | zs=積體電路設計 | sc=集成电路设计
+en=fpga | es=fpga design | zh=FPGA設計 | va=FPGA development
+en=verilog | es=verilog hdl | va=verilog programming
+en=vhdl | es=vhdl programming | va=VHDL design
+en=analog circuit design | zh=類比電路設計 | sc=模拟电路设计
+en=digital logic design | zh=數位邏輯設計 | zs=數位邏輯 | sc=数字逻辑设计 | es=digital logic
+en=microprocessors | es=microprocessor systems | zh=微處理機 | zs=微處理器 | sc=微处理器
+
+## ee_courses
+en=electronics | zh=電子學 | sc=电子学
+en=circuit theory | es=electric circuits | zh=電路學 | sc=电路分析 | zs=電路分析
+en=signals and systems | zh=訊號與系統 | zs=信號與系統 | sc=信号与系统 | va=signals & systems
+en=control systems | es=control engineering | zh=控制系統 | zs=自動控制 | sc=自动控制
+en=power electronics | zh=電力電子 | sc=电力电子 | zs=電力電子學
+en=semiconductor devices | zh=半導體元件 | sc=半导体器件 | es=semiconductor device physics
+en=electromagnetics | es=electromagnetic theory | zh=電磁學 | sc=电磁学 | va=electro-magnetics
+en=communication systems | zh=通訊系統 | sc=通信系统
+en=optoelectronics | zh=光電 | zs=光電工程 | sc=光电子学
+
+## iot_robotics
+en=arduino | es=arduino programming | zh=Arduino開發 | va=Arduino UNO
+en=raspberry pi | va=raspberrypi | ab=RPi | zh=樹莓派
+en=internet of things | ab=IoT | zh=物聯網 | sc=物联网
+en=robotics | zh=機器人學 | sc=机器人学
+en=sensors | es=sensor integration | zh=感測器 | zs=感測器應用 | sc=传感器
+en=drone development | es=uav development | zh=無人機開發 | sc=无人机开发
+en=ros | es=robot operating system | va=ROS2
+
+## mech_civil
+en=mechanical design | zh=機械設計 | sc=机械设计 | es=machine design
+en=computer-aided design | ab=CAD | zh=電腦輔助設計 | sc=计算机辅助设计 | va=computer aided design
+en=autocad | va=auto cad | va=AutoCAD software
+en=solidworks | va=solid works | va=SolidWorks CAD
+en=thermodynamics | zh=熱力學 | sc=热力学 | va=thermo-dynamics
+en=fluid mechanics | zh=流體力學 | sc=流体力学
+en=mechanics of materials | es=strength of materials | zh=材料力學 | sc=材料力学
+en=statics | es=engineering statics | zh=靜力學 | sc=静力学
+en=dynamics | es=engineering dynamics | zh=動力學 | sc=动力学
+en=finite element analysis | ab=FEA | zh=有限元素分析 | sc=有限元分析 | es=finite element method
+en=civil engineering | zh=土木工程 | sc=土木工程 | zs=土木
+en=structural analysis | zh=結構分析 | sc=结构分析 | zs=結構學
+
+## materials_chem_eng
+en=materials science | es=material science | zh=材料科學 | sc=材料科学
+en=chemical engineering | zh=化學工程 | zs=化工 | sc=化学工程
+en=nuclear engineering | zh=核子工程 | zs=核工 | sc=核工程
+en=environmental engineering | zh=環境工程 | zs=環工 | sc=环境工程
+en=process engineering | zh=製程工程 | sc=工艺工程
+en=semiconductor manufacturing | zh=半導體製程 | sc=半导体制造 | es=semiconductor fabrication
+
+## math
+en=calculus | zh=微積分 | sc=微积分
+en=linear algebra | zh=線性代數 | zs=線代 | sc=线性代数
+en=probability | es=probability theory | zh=機率 | zs=機率論 | sc=概率论
+en=differential equations | zh=微分方程 | sc=微分方程
+en=numerical analysis | es=numerical methods | zh=數值分析 | zs=數值方法 | sc=数值分析
+en=real analysis | zh=實變函數論 | zs=實分析 | sc=实分析
+en=abstract algebra | zh=抽象代數 | zs=近世代數 | sc=抽象代数
+en=optimization | es=mathematical optimization | zh=最佳化 | zs=最佳化理論 | sc=最优化
+en=mathematical modeling | es=mathematical modelling | zh=數學建模 | sc=数学建模 | zs=數學模型
+en=complex analysis | zh=複變函數論 | zs=複變 | sc=复变函数
+
+## physics
+en=general physics | zh=普通物理 | zs=普物 | sc=普通物理
+en=quantum mechanics | zh=量子力學 | zs=量力 | sc=量子力学
+en=classical mechanics | zh=古典力學 | sc=经典力学
+en=statistical mechanics | zh=統計力學 | sc=统计力学 | es=statistical physics
+en=optics | zh=光學 | sc=光学
+en=solid state physics | zh=固態物理 | sc=固体物理
+en=astrophysics | zh=天文物理 | zs=天體物理 | sc=天体物理
+
+## chemistry
+en=general chemistry | zh=普通化學 | zs=普化 | sc=普通化学
+en=organic chemistry | zh=有機化學 | zs=有機 | sc=有机化学
+en=analytical chemistry | zh=分析化學 | sc=分析化学
+en=physical chemistry | zh=物理化學 | zs=物化 | sc=物理化学
+en=inorganic chemistry | zh=無機化學 | sc=无机化学
+en=biochemistry | zh=生物化學 | zs=生化 | sc=生物化学
+
+## biology
+en=molecular biology | zh=分子生物學 | zs=分生 | sc=分子生物学
+en=cell biology | zh=細胞生物學 | zs=細胞生物 | sc=细胞生物学
+en=genetics | zh=遺傳學 | sc=遗传学
+en=bioinformatics | zh=生物資訊 | zs=生物資訊學 | sc=生物信息学
+en=neuroscience | zh=神經科學 | sc=神经科学
+en=ecology | zh=生態學 | sc=生态学
+en=microbiology | zh=微生物學 | sc=微生物学
+en=immunology | zh=免疫學 | sc=免疫学
+en=pcr | es=polymerase chain reaction | zh=聚合酶連鎖反應 | sc=聚合酶链式反应
+en=cell culture | zh=細胞培養 | sc=细胞培养
+
+## social_science
+en=psychology | zh=心理學 | sc=心理学
+en=sociology | zh=社會學 | sc=社会学
+en=economics | zh=經濟學 | sc=经济学 | zs=經濟
+en=microeconomics | zh=個體經濟學 | zs=個經 | sc=微观经济学
+en=macroeconomics | zh=總體經濟學 | zs=總經 | sc=宏观经济学
+en=econometrics | zh=計量經濟學 | zs=計量經濟 | sc=计量经济学
+en=game theory | zh=賽局理論 | zs=博弈論 | sc=博弈论
+en=political science | zh=政治學 | sc=政治学
+en=public policy | zh=公共政策 | sc=公共政策
+en=anthropology | zh=人類學 | sc=人类学
+
+## humanities (loose)
+en=history | zh=歷史 | zs=歷史學 | sc=历史学
+en=philosophy | zh=哲學 | sc=哲学
+en=linguistics | zh=語言學 | sc=语言学
+en=literature | zh=文學 | sc=文学
+en=law | zh=法律 | zs=法學 | sc=法学
+en=education | zh=教育學 | sc=教育学
+en=art history | zh=藝術史 | sc=艺术史
+
+## languages_east_asia
+en=english | zh=英文 | zs=英語 | sc=英语 | es=english language
+en=mandarin chinese | es=chinese | zh=中文 | zs=華語 | sc=汉语 | es=mandarin
+en=japanese | zh=日文 | zs=日語 | sc=日语 | es=japanese language
+en=korean | zh=韓文 | zs=韓語 | sc=韩语 | es=korean language
+en=taiwanese hokkien | es=taiwanese | zh=台語 | zs=閩南語 | zs=台灣閩南語
+en=hakka | zh=客語 | zs=客家話 | sc=客家话
+en=cantonese | zh=粵語 | zs=廣東話 | sc=粤语
+
+## languages_other
+en=french | zh=法文 | zs=法語 | sc=法语 | es=french language
+en=german | zh=德文 | zs=德語 | sc=德语 | es=german language
+en=spanish | zh=西班牙文 | zs=西班牙語 | sc=西班牙语 | es=spanish language
+en=vietnamese | zh=越南文 | zs=越南語 | sc=越南语
+en=indonesian | es=bahasa indonesia | zh=印尼文 | zs=印尼語 | sc=印尼语
+en=thai | zh=泰文 | zs=泰語 | sc=泰语
+en=russian | zh=俄文 | zs=俄語 | sc=俄语
+en=italian | zh=義大利文 | zs=義大利語 | sc=意大利语
+
+## language_work
+en=translation | es=written translation | zh=翻譯 | zs=筆譯 | sc=翻译
+en=interpretation | es=interpreting | zh=口譯 | sc=口译
+en=subtitling | es=subtitle translation | zh=字幕翻譯 | sc=字幕翻译
+en=proofreading | zh=校對 | sc=校对
+en=copyediting | es=copy editing | zh=文字編輯 | zs=文稿編輯 | sc=文字编辑
+en=localization | es=localisation | ab=l10n | zh=在地化 | sc=本地化
+
+## writing
+en=copywriting | zh=文案寫作 | zs=文案撰寫 | sc=文案写作 | va=copy writing
+en=academic writing | zh=學術寫作 | zs=論文寫作 | sc=学术写作
+en=creative writing | zh=創意寫作 | sc=创意写作
+en=technical writing | zh=技術寫作 | sc=技术写作 | zs=技術文件撰寫
+en=news writing | zh=新聞寫作 | sc=新闻写作 | es=journalistic writing
+en=screenwriting | es=scriptwriting | zh=編劇 | zs=劇本寫作 | sc=编剧
+en=blogging | es=blog writing | zh=部落格寫作 | sc=博客写作
+en=proposal writing | zh=計畫書撰寫 | sc=项目申请书写作 | es=project proposal writing
+
+## research_skills
+en=research | zh=研究
+en=literature review | zh=文獻回顧 | zs=文獻探討 | sc=文献综述
+en=survey design | es=questionnaire design | zh=問卷設計 | sc=问卷设计
+en=interviews | es=interviewing | zh=訪談 | sc=访谈
+en=user research | es=ux research | zh=使用者研究 | zs=用戶研究 | sc=用户研究
+en=qualitative research | zh=質性研究 | sc=质性研究 | es=qualitative methods
+en=quantitative research | zh=量化研究 | sc=定量研究 | es=quantitative methods
+en=usability testing | zh=易用性測試 | zs=可用性測試 | sc=可用性测试
+en=a/b testing | es=split testing | zh=A/B測試 | va=AB testing | sc=A/B测试
+
+## design_digital
+en=ui design | es=user interface design | zh=使用者介面設計 | zs=UI設計 | zs=介面設計 | sc=用户界面设计
+en=ux design | es=user experience design | zh=使用者體驗設計 | zs=UX設計 | sc=用户体验设计
+en=interaction design | ab=IxD | zh=互動設計 | sc=交互设计
+en=prototyping | zh=原型設計 | sc=原型设计
+en=design systems | zh=設計系統 | sc=设计系统 | es=ui design systems
+en=information architecture | zh=資訊架構 | sc=信息架构
+
+## design_visual
+en=graphic design | zh=平面設計 | sc=平面设计 | va=graphics design
+en=illustration | zh=插畫 | zs=插圖繪製 | sc=插画
+en=logo design | zh=Logo設計 | zs=標誌設計 | sc=标志设计
+en=typography | zh=字體排印 | sc=字体排印
+en=poster design | zh=海報設計 | sc=海报设计
+en=packaging design | zh=包裝設計 | sc=包装设计
+en=layout design | es=page layout | zh=版面設計 | zs=排版設計 | sc=版面设计
+en=infographic design | es=infographics | zh=資訊圖表設計 | sc=信息图设计
+
+## design_spatial
+en=interior design | zh=室內設計 | sc=室内设计
+en=architectural design | zh=建築設計 | sc=建筑设计 | es=architecture design
+en=landscape design | zh=景觀設計 | sc=景观设计
+en=fashion design | zh=服裝設計 | sc=服装设计 | es=apparel design
+en=product design | zh=產品設計 | sc=产品设计 | es=physical product design
+en=urban planning | zh=都市計畫 | zs=都市規劃 | sc=城市规划
+
+## design_tools
+en=photoshop | es=adobe photoshop | va=PS | zh=Photoshop修圖
+en=illustrator | es=adobe illustrator
+en=indesign | es=adobe indesign | va=in design
+en=lightroom | es=adobe lightroom | va=LR
+en=canva | es=canva design | zh=Canva設計
+en=procreate | es=procreate app
+en=sketch | es=sketch app | va=Sketch design tool
+en=adobe xd | va=xd | va=Adobe Experience Design
+
+## three_d
+en=3d modeling | es=3d modelling | zh=3D建模 | zs=3D模型製作 | sc=3D建模 | va=3-d modeling
+en=3d animation | zh=3D動畫 | sc=3D动画 | es=3d animation production
+en=2d animation | zh=2D動畫 | sc=2D动画 | es=2d animation production
+en=motion graphics | zh=動態圖像 | zs=動態設計 | sc=动态图形 | ab=MG動畫
+en=character design | zh=角色設計 | sc=角色设计 | es=character concept design
+en=3d rendering | zh=3D渲染 | sc=3D渲染 | es=3d visualization
+en=texturing | es=3d texturing | zh=材質貼圖 | sc=材质贴图
+
+## three_d_tools
+en=blender | es=blender 3d | va=Blender3D
+en=maya | es=autodesk maya | va=Maya 3D
+en=3ds max | va=3dsmax | es=autodesk 3ds max
+en=cinema 4d | ab=c4d | va=cinema4d
+en=zbrush | va=z brush
+en=sketchup | va=sketch up | es=google sketchup
+en=rhino | es=rhinoceros 3d | va=Rhino 3D
+
+## av_production
+en=video editing | zh=影片剪輯 | zs=剪片 | zs=影音剪輯 | sc=视频剪辑 | va=video-editing
+en=photo editing | es=photo retouching | zh=修圖 | zs=照片編輯 | sc=修图
+en=videography | es=video shooting | zh=影片拍攝 | zs=錄影 | sc=视频拍摄
+en=photography | zh=攝影 | sc=摄影 | es=photo shooting
+en=audio editing | zh=音訊剪輯 | zs=音訊編輯 | sc=音频剪辑
+en=color grading | zh=調色 | sc=调色
+en=film directing | es=directing | zh=導演 | sc=导演
+en=cinematography | zh=電影攝影 | sc=电影摄影
+en=live streaming | zh=直播 | sc=直播 | va=live-streaming
+en=podcast production | zh=Podcast製作 | zs=播客製作 | sc=播客制作
+
+## av_tools
+en=premiere pro | es=adobe premiere | va=premiere | va=Pr
+en=after effects | es=adobe after effects | va=AE | va=aftereffects
+en=final cut pro | va=final cut | va=FCPX
+en=davinci resolve | va=davinci | va=da vinci resolve
+en=capcut | va=cap cut | zh=剪映
+en=audition | es=adobe audition
+en=obs | es=obs studio | va=open broadcaster software
+
+## music
+en=music composition | es=composing | zh=作曲 | sc=作曲
+en=music arrangement | es=arranging | zh=編曲 | sc=编曲
+en=mixing | es=audio mixing | zh=混音 | sc=混音
+en=mastering | es=audio mastering | zh=母帶後製 | sc=母带处理
+en=sound design | zh=音效設計 | sc=音效设计
+en=music production | zh=音樂製作 | sc=音乐制作
+en=lyric writing | es=lyrics writing | zh=作詞 | sc=作词
+en=singing | es=vocals | zh=唱歌 | zs=歌唱 | sc=唱歌
+en=piano | es=piano playing | zh=鋼琴 | zs=彈鋼琴 | sc=钢琴
+en=guitar | es=guitar playing | zh=吉他 | zs=彈吉他 | sc=吉他
+en=violin | es=violin playing | zh=小提琴 | sc=小提琴
+en=music theory | zh=樂理 | zs=音樂理論 | sc=乐理
+
+## music_tools
+en=fl studio | va=fruity loops | va=flstudio
+en=ableton live | va=ableton | va=Ableton Live 11
+en=logic pro | va=logic pro x | va=Apple Logic Pro
+en=pro tools | va=protools | va=Avid Pro Tools
+en=cubase | es=steinberg cubase
+
+## marketing
+en=marketing | zh=行銷 | sc=营销 | zs=市場行銷
+en=digital marketing | es=online marketing | zh=數位行銷 | zs=網路行銷 | sc=数字营销
+en=social media marketing | ab=SMM | zh=社群行銷 | zs=社群媒體行銷 | sc=社交媒体营销
+en=content marketing | zh=內容行銷 | sc=内容营销
+en=seo | es=search engine optimization | zh=搜尋引擎最佳化 | zs=SEO優化 | sc=搜索引擎优化
+en=sem | es=search engine marketing | zh=搜尋引擎行銷 | sc=搜索引擎营销
+en=email marketing | es=e-mail marketing | zh=電子郵件行銷 | zs=EDM行銷 | sc=邮件营销
+en=influencer marketing | zh=網紅行銷 | zs=KOL行銷 | sc=网红营销
+en=performance marketing | zh=成效行銷 | sc=效果营销
+en=growth hacking | zh=成長駭客 | sc=增长黑客
+
+## brand_comm
+en=branding | zh=品牌經營
+en=public relations | zh=公關 | zs=公共關係 | sc=公共关系
+en=market research | zh=市場調查 | zs=市場研究 | sc=市场调研 | va=market-research
+en=consumer behavior | zh=消費者行為 | sc=消费者行为 | va=consumer behaviour
+en=advertising | zh=廣告 | sc=广告
+en=event planning | es=event management | zh=活動企劃 | zs=活動規劃 | sc=活动策划
+en=community management | es=online community management | zh=社群經營 | zs=社群管理 | sc=社群运营
+en=social media management | zh=社群媒體管理 | zs=社群小編 | sc=社交媒体管理
+
+## business
+en=business development | ab=BD | zh=業務開發 | zs=商務開發 | sc=商务拓展
+en=sales | es=selling | zh=業務 | zs=銷售 | sc=销售
+en=customer service | es=customer support | zh=客服 | zs=顧客服務 | sc=客户服务
+en=e-commerce | va=ecommerce | zh=電子商務 | zs=電商 | sc=电子商务
+en=business plan writing | zh=商業計畫書撰寫 | zs=營運計畫書 | sc=商业计划书
+en=entrepreneurship | es=startup founding | zh=創業 | sc=创业
+en=negotiation | zh=談判 | zs=協商 | sc=谈判 | es=negotiating
+en=pitching | es=pitch presentation | zh=提案簡報 | sc=路演
+en=consulting | zh=管理顧問 | sc=管理咨询
+en=strategic planning | es=business strategy | zh=策略規劃 | zs=經營策略 | sc=战略规划
+
+## management
+en=project management | zh=專案管理 | sc=项目管理 | va=project-management
+en=product management | zh=產品管理 | sc=产品管理
+en=operations management | zh=營運管理 | zs=作業管理 | sc=运营管理
+en=supply chain management | ab=SCM | zh=供應鏈管理 | sc=供应链管理
+en=logistics | zh=物流 | zs=物流管理 | sc=物流管理
+en=human resources | ab=HR | zh=人力資源 | zs=人資 | sc=人力资源
+en=recruiting | es=recruitment | zh=招募 | zs=人才招募 | sc=招聘
+en=quality management | zh=品質管理 | zs=品管 | sc=质量管理
+en=procurement | es=purchasing | zh=採購 | sc=采购
+
+## finance
+en=financial analysis | zh=財務分析 | sc=财务分析
+en=financial modeling | es=financial modelling | zh=財務建模 | zs=財務模型 | sc=财务建模
+en=accounting | zh=會計 | sc=会计
+en=auditing | zh=審計 | zs=查核 | sc=审计
+en=taxation | es=tax | zh=稅務 | sc=税务
+en=investment analysis | zh=投資分析 | sc=投资分析 | es=investment research
+en=corporate finance | zh=公司理財 | zs=財務管理 | sc=公司金融
+en=risk management | zh=風險管理 | zs=風控 | sc=风险管理
+en=valuation | es=company valuation | zh=企業評價 | zs=估值 | sc=估值
+en=fintech | es=financial technology | zh=金融科技 | sc=金融科技
+en=quantitative trading | zh=量化交易 | sc=量化交易
+en=actuarial science | zh=精算 | zs=精算學 | sc=精算学
+
+## soft_comm
+en=public speaking | zh=公眾演說 | zs=演講 | sc=公众演讲 | es=speech giving
+en=presentation skills | es=presenting | zh=簡報技巧 | zs=簡報能力 | sc=演示技巧
+en=communication | es=communication skills | zh=溝通 | zs=溝通能力 | sc=沟通能力
+en=storytelling | zh=說故事 | sc=讲故事
+en=debate | es=debating | zh=辯論 | sc=辩论
+en=hosting | es=mc hosting | zh=主持 | zs=活動主持 | sc=主持
+en=active listening | zh=傾聽 | zs=積極傾聽 | sc=积极倾听
+
+## soft_work
+en=teamwork | es=collaboration | zh=團隊合作 | zs=團隊協作 | sc=团队合作
+en=leadership | zh=領導力 | zs=領導能力 | sc=领导力
+en=time management | zh=時間管理 | sc=时间管理
+en=problem solving | zh=問題解決 | zs=解決問題能力 | sc=解决问题
+en=critical thinking | zh=批判性思考 | zs=批判思考 | sc=批判性思维
+en=creative thinking | es=creativity | zh=創意思考 | zs=創造力 | sc=创造性思维
+en=adaptability | es=flexibility at work | zh=適應力 | zs=應變能力 | sc=适应能力
+en=attention to detail | zh=細心 | zs=注重細節 | sc=注重细节
+en=self-learning | es=self-directed learning | zh=自學能力 | zs=自主學習 | sc=自学能力
+
+## education_work
+en=tutoring | zh=家教 | zs=課業輔導 | sc=家教
+en=teaching | es=instruction | zh=教學 | sc=教学
+en=curriculum design | zh=課程設計 | sc=课程设计 | es=course design
+en=teaching assistant | ab=TA | zh=助教 | sc=助教
+en=mentoring | es=mentorship
+en=volunteering | es=volunteer work | zh=志工 | zs=志願服務 | sc=志愿服务
+en=workshop facilitation | zh=工作坊引導 | sc=工作坊引导
+
+## game
+en=game development | zh=遊戲開發 | sc=游戏开发 | va=gamedev
+en=game design | zh=遊戲設計 | sc=游戏设计
+en=level design | zh=關卡設計 | sc=关卡设计
+en=unity | es=unity3d | va=unity engine | zh=Unity遊戲引擎
+en=unreal engine | ab=UE | va=unreal | va=UE5
+en=game art | zh=遊戲美術 | sc=游戏美术 | es=game artwork
+en=esports | es=competitive gaming | zh=電競 | zs=電子競技 | sc=电子竞技
+
+## xr
+en=augmented reality | ab=AR | zh=擴增實境 | sc=增强现实
+en=virtual reality | ab=VR | zh=虛擬實境 | sc=虚拟现实
+en=mixed reality | ab=MR | zh=混合實境 | sc=混合现实
+en=metaverse | zh=元宇宙 | sc=元宇宙
+en=webgl | es=web graphics library | va=web gl
+
+## blockchain_web3
+en=blockchain | zh=區塊鏈 | sc=区块链 | es=blockchain technology
+en=smart contracts | zh=智能合約 | zs=智慧合約 | sc=智能合约
+en=solidity | es=solidity programming
+en=cryptocurrency | zh=加密貨幣 | zs=虛擬貨幣 | sc=加密货币
+en=nft | es=non-fungible tokens | zh=非同質化代幣 | sc=非同质化代币
+en=web3 | va=web 3.0 | va=web 3
+
+## health_life (loose)
+en=nursing | zh=護理 | sc=护理
+en=first aid | zh=急救 | sc=急救 | es=emergency first aid
+en=nutrition | zh=營養學 | sc=营养学
+en=public health | zh=公共衛生 | zs=公衛 | sc=公共卫生
+en=pharmacology | zh=藥理學 | sc=药理学
+en=epidemiology | zh=流行病學 | sc=流行病学
+en=sports coaching | zh=運動教練 | sc=运动教练 | es=athletic coaching
+en=fitness training | es=personal training | zh=健身指導 | sc=健身指导
+
+## lab_skills (loose)
+en=lab techniques | es=laboratory skills | zh=實驗技術 | zs=實驗操作 | sc=实验技术
+en=microscopy | zh=顯微鏡技術 | sc=显微镜技术
+en=chromatography | zh=層析 | zs=層析法 | sc=色谱法
+en=spectroscopy | zh=光譜學 | zs=光譜分析 | sc=光谱学
+en=western blot | es=western blotting | zh=西方墨點法 | sc=蛋白质印迹法
+en=gel electrophoresis | zh=凝膠電泳 | sc=凝胶电泳
+en=gis | es=geographic information systems | zh=地理資訊系統 | sc=地理信息系统
+
+## office (loose)
+en=microsoft word | va=MS Word | zh=Word文書處理
+en=powerpoint | es=microsoft powerpoint | va=PPT | zh=PowerPoint簡報
+en=microsoft office | ab=MS Office | zh=Office軟體 | va=Office 365
+en=google docs | zh=Google文件 | va=gdocs
+en=latex | es=latex typesetting | va=LaTeX | zh=LaTeX排版
+en=typing | es=touch typing | zh=打字 | sc=打字
+en=data entry | zh=資料輸入 | zs=資料登打 | sc=数据录入
+
+## media_social (loose)
+en=youtube content creation | zh=YouTube經營 | zs=YouTube影片製作 | sc=油管内容创作
+en=instagram marketing | es=ig marketing | zh=IG經營 | zs=Instagram經營
+en=tiktok content creation | zh=抖音經營 | zs=TikTok短影音
+en=short-form video | es=short video production | zh=短影音製作 | sc=短视频制作
+en=journalism | zh=新聞採訪 | zs=新聞學 | sc=新闻学 | es=reporting
+en=radio hosting | zh=廣播主持 | sc=电台主持
+
+## sport_arts_hobby (loose)
+en=basketball | zh=籃球 | sc=篮球
+en=badminton | zh=羽球 | zs=羽毛球 | sc=羽毛球
+en=swimming | zh=游泳 | sc=游泳
+en=dance | es=dancing | zh=舞蹈 | zs=跳舞 | sc=舞蹈
+en=painting | zh=繪畫 | sc=绘画
+en=calligraphy | zh=書法 | sc=书法
+en=drama | es=acting | zh=戲劇表演 | zs=演戲 | sc=戏剧表演
+en=cooking | zh=烹飪 | zs=料理 | sc=烹饪
+en=hiking | zh=登山 | zs=健行 | sc=徒步
+
+## legal_policy (loose)
+en=contract drafting | zh=合約撰寫 | zs=契約撰擬 | sc=合同起草
+en=intellectual property | ab=IP law | zh=智慧財產權 | zs=智財 | sc=知识产权
+en=legal research | zh=法律研究 | sc=法律研究
+en=compliance | es=regulatory compliance | zh=法規遵循 | zs=法遵 | sc=合规
+en=patent analysis | zh=專利分析 | sc=专利分析
+
+## sustainability (loose)
+en=sustainability | zh=永續發展 | zs=永續 | sc=可持续发展 | es=sustainable development
+en=esg | es=esg reporting | zh=ESG報告 | sc=ESG报告
+en=renewable energy | zh=再生能源 | zs=綠能 | sc=可再生能源
+en=carbon accounting | zh=碳盤查 | sc=碳核算
+en=climate science | zh=氣候科學 | sc=气候科学
+en=energy engineering | zh=能源工程 | sc=能源工程

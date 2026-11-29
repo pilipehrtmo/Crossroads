@@ -1,0 +1,67 @@
+[
+ {
+  "split": "dev",
+  "method": "baseline",
+  "when": "2026-11-29T07:15:55Z",
+  "overall": {
+   "precision": {
+    "value": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "recall": {
+    "value": 0.2204,
+    "ci95": [
+     0.169,
+     0.268
+    ]
+   },
+   "f1": {
+    "value": 0.3612,
+    "ci95": [
+     0.2892,
+     0.4227
+    ]
+   },
+   "accuracy": {
+    "value": 0.7401,
+    "ci95": [
+     0.7157,
+     0.7623
+    ]
+   },
+   "tp": 160,
+   "fp": 0,
+   "fn": 566,
+   "n": 2178
+  },
+  "by_category": {
+   "translation": {
+    "n": 225,
+    "recall": 0.2533
+   },
+   "abbreviation": {
+    "n": 25,
+    "recall": 0.28
+   },
+   "variant": {
+    "n": 403,
+    "recall": 0.2134
+   },
+   "synonym": {
+    "n": 73,
+    "recall": 0.137
+   },
+   "hard_negative": {
+    "n": 871,
+    "false_match_rate": 0.0
+   },
+   "easy_negative": {
+    "n": 581,
+    "false_match_rate": 0.0
+   }
+  }
+ }
+]
