@@ -1136,7 +1136,7 @@ def project(req: Request, pid: int, user=Depends(me), s: Session = Depends(get_s
         cov = coverage(user.skills, r, team_have, person=user) if user and user.skills.strip() and not r.filled and not is_owner and not r.advisor else None
         lang = pick_lang(req)
         out.append(dict(r=r, apps=apps, mine=any(u.id == (user.id if user else 0) for _, u in apps),
-                        cov=cov, cov_label=cov_text(cov, lang) if cov and cov_pct(cov) else None,   # no "0% match" pill: it helps nobody why=explain(cov, lang) if cov else [],
+                        cov=cov, cov_label=cov_text(cov, lang) if cov and cov_pct(cov) else None, why=explain(cov, lang) if cov else [],   # no "0% match" pill: it helps nobody
                         app_cov={a.id: cov_text(coverage(u.skills, r), lang) for a, u in apps if u and not r.advisor and (is_owner or (user and user.is_admin))},
                         inv_pending=len(s.exec(select(Invitation.id).where(Invitation.role_id == r.id, Invitation.status == "pending")).all()) if is_owner else 0))
     from .eligibility import for_project, project_inst, reason_text, team_universities

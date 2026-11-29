@@ -266,6 +266,14 @@ def test_pages_render_when_the_model_failed(db):
     assert r.status_code == 200 and "<b>50%</b> match" in r.text
 
 
+def test_project_page_explains_each_seat(db):
+    SEM.state["status"] = "tags"
+    c = login(board_setup())
+    with Session(engine) as s: pid = s.exec(select(Project)).first().id
+    r = c.get(f"/projects/{pid}")
+    assert r.status_code == 200 and 'class="covwhy"' in r.text and "Covers 1 of 2 must-have skills: python" in r.text
+
+
 @needs_model
 def test_board_uses_the_synonym_once_ready_and_saves_keep_vectors_fresh(db):
     assert E.load(); SEM.install(); fake_ready()
