@@ -2,7 +2,7 @@
  {
   "split": "dev",
   "method": "baseline",
-  "when": "2026-11-29T07:15:55Z",
+  "when": "2026-11-30T06:37:30Z",
   "overall": {
    "precision": {
     "value": 1.0,
@@ -12,54 +12,54 @@
     ]
    },
    "recall": {
-    "value": 0.2204,
+    "value": 0.2856,
     "ci95": [
-     0.169,
-     0.268
+     0.2301,
+     0.3413
     ]
    },
    "f1": {
-    "value": 0.3612,
+    "value": 0.4443,
     "ci95": [
-     0.2892,
-     0.4227
+     0.3742,
+     0.5089
     ]
    },
    "accuracy": {
-    "value": 0.7401,
+    "value": 0.7619,
     "ci95": [
-     0.7157,
-     0.7623
+     0.7342,
+     0.7867
     ]
    },
-   "tp": 160,
+   "tp": 257,
    "fp": 0,
-   "fn": 566,
-   "n": 2178
+   "fn": 643,
+   "n": 2700
   },
   "by_category": {
    "translation": {
-    "n": 225,
-    "recall": 0.2533
+    "n": 460,
+    "recall": 0.3152
    },
    "abbreviation": {
-    "n": 25,
-    "recall": 0.28
+    "n": 29,
+    "recall": 0.0
    },
    "variant": {
-    "n": 403,
-    "recall": 0.2134
+    "n": 309,
+    "recall": 0.3204
    },
    "synonym": {
-    "n": 73,
-    "recall": 0.137
+    "n": 102,
+    "recall": 0.1275
    },
    "hard_negative": {
-    "n": 871,
+    "n": 1080,
     "false_match_rate": 0.0
    },
    "easy_negative": {
-    "n": 581,
+    "n": 720,
     "false_match_rate": 0.0
    }
   }

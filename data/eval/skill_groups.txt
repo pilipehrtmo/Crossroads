@@ -395,14 +395,15 @@ en=interior design | zh=室內設計 | sc=室内设计
 en=architectural design | zh=建築設計 | sc=建筑设计 | es=architecture design
 en=landscape design | zh=景觀設計 | sc=景观设计
 en=fashion design | zh=服裝設計 | sc=服装设计 | es=apparel design
-en=product design | zh=產品設計 | sc=产品设计 | es=physical product design
+en=product design | zh=產品設計 | sc=产品设计
+en=industrial design | zh=工業設計 | es=physical product design | sc=工业设计
 en=urban planning | zh=都市計畫 | zs=都市規劃 | sc=城市规划
 
 ## design_tools
 en=photoshop | es=adobe photoshop | va=PS | zh=Photoshop修圖
 en=illustrator | es=adobe illustrator
 en=indesign | es=adobe indesign | va=in design
-en=lightroom | es=adobe lightroom | va=LR
+en=lightroom | es=adobe lightroom
 en=canva | es=canva design | zh=Canva設計
 en=procreate | es=procreate app
 en=sketch | es=sketch app | va=Sketch design tool
@@ -487,8 +488,7 @@ en=market research | zh=市場調查 | zs=市場研究 | sc=市场调研 | va=ma
 en=consumer behavior | zh=消費者行為 | sc=消费者行为 | va=consumer behaviour
 en=advertising | zh=廣告 | sc=广告
 en=event planning | es=event management | zh=活動企劃 | zs=活動規劃 | sc=活动策划
-en=community management | es=online community management | zh=社群經營 | zs=社群管理 | sc=社群运营
-en=social media management | zh=社群媒體管理 | zs=社群小編 | sc=社交媒体管理
+en=social media management | es=community management | es=online community management | zh=社群經營 | zs=社群媒體管理 | zs=社群管理 | zs=社群小編 | sc=社群运营 | sc=社交媒体管理
 
 ## business
 en=business development | ab=BD | zh=業務開發 | zs=商務開發 | sc=商务拓展
@@ -613,7 +613,7 @@ en=youtube content creation | zh=YouTube經營 | zs=YouTube影片製作 | sc=油
 en=instagram marketing | es=ig marketing | zh=IG經營 | zs=Instagram經營
 en=tiktok content creation | zh=抖音經營 | zs=TikTok短影音
 en=short-form video | es=short video production | zh=短影音製作 | sc=短视频制作
-en=journalism | zh=新聞採訪 | zs=新聞學 | sc=新闻学 | es=reporting
+en=journalism | zh=新聞採訪 | zs=新聞學 | sc=新闻学
 en=radio hosting | zh=廣播主持 | sc=电台主持
 
 ## sport_arts_hobby (loose)
