@@ -1,0 +1,157 @@
+{
+ "families": 54,
+ "groups": 505,
+ "written_forms": 1744,
+ "all_forms": 5517,
+ "pairs": 65860,
+ "positives": 25331,
+ "negatives": 40529,
+ "triplets": 18223,
+ "categories": {
+  "translation": 12052,
+  "variant": 12358,
+  "hard_negative": 12187,
+  "mined_negative": 18210,
+  "easy_negative": 10132,
+  "abbreviation": 456,
+  "synonym": 465
+ },
+ "leak_t": 0.92,
+ "dropped": [
+  {
+   "form": "Go語言",
+   "why": "close to dev/test form '台語'",
+   "sim": 0.924
+  },
+  {
+   "form": "kotlin",
+   "why": "close to dev/test form '層析'",
+   "sim": 0.925
+  },
+  {
+   "form": "fastapi",
+   "why": "close to dev/test form 'hakka'",
+   "sim": 0.932
+  },
+  {
+   "form": "統計",
+   "why": "close to dev/test form '統計力學'",
+   "sim": 0.936
+  },
+  {
+   "form": "統計分析",
+   "why": "close to dev/test form '統計力學'",
+   "sim": 0.924
+  },
+  {
+   "form": "統計學",
+   "why": "close to dev/test form '統計力學'",
+   "sim": 0.989
+  },
+  {
+   "form": "统计学",
+   "why": "close to dev/test form '統計力學'",
+   "sim": 0.979
+  },
+  {
+   "form": "git",
+   "why": "close to dev/test form '健行'",
+   "sim": 0.934
+  },
+  {
+   "form": "gitlab",
+   "why": "close to dev/test form 'hakka'",
+   "sim": 0.945
+  },
+  {
+   "form": "半导体制造",
+   "why": "close to dev/test form '半导体器件'",
+   "sim": 0.944
+  },
+  {
+   "form": "總經",
+   "why": "close to dev/test form '修圖'",
+   "sim": 0.936
+  },
+  {
+   "form": "文学",
+   "why": "close to dev/test form '书法'",
+   "sim": 0.926
+  },
+  {
+   "form": "筆譯",
+   "why": "close to dev/test form '编曲'",
+   "sim": 0.935
+  },
+  {
+   "form": "翻译",
+   "why": "close to dev/test form '客語'",
+   "sim": 0.928
+  },
+  {
+   "form": "字幕翻譯",
+   "why": "close to dev/test form '导演'",
+   "sim": 0.977
+  },
+  {
+   "form": "字幕翻译",
+   "why": "close to dev/test form '导演'",
+   "sim": 0.985
+  },
+  {
+   "form": "AE",
+   "why": "close to dev/test form 'AR'",
+   "sim": 0.926
+  },
+  {
+   "form": "剪映",
+   "why": "close to dev/test form '剪片'",
+   "sim": 0.96
+  },
+  {
+   "form": "sem",
+   "why": "close to dev/test form 'objc'",
+   "sim": 0.922
+  },
+  {
+   "form": "精算",
+   "why": "close to dev/test form '合规'",
+   "sim": 0.95
+  },
+  {
+   "form": "knime",
+   "why": "close to dev/test form 'objc'",
+   "sim": 0.952
+  },
+  {
+   "form": "gradio",
+   "why": "close to dev/test form '層析'",
+   "sim": 0.935
+  },
+  {
+   "form": "質譜",
+   "why": "close to dev/test form '層析'",
+   "sim": 0.922
+  },
+  {
+   "form": "hvac",
+   "why": "close to dev/test form 'objc'",
+   "sim": 0.953
+  },
+  {
+   "form": "模聯",
+   "why": "close to dev/test form '層析'",
+   "sim": 0.94
+  },
+  {
+   "form": "普物實驗",
+   "why": "close to dev/test form '實驗操作'",
+   "sim": 0.942
+  },
+  {
+   "form": "經原",
+   "why": "close to dev/test form '修圖'",
+   "sim": 0.92
+  }
+ ]
+}

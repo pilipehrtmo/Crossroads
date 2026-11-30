@@ -1,0 +1,335 @@
+# Extra TRAINING groups (2026-11-30): same format and rules as skill_groups.txt.
+# Only train families (data/eval/FROZEN.json) or new train-only families. Never dev/test topics.
+# scripts/build_train.py drops any form that equals, or is very close to (base MiniLM), a dev/test form.
+# Drafted by Claude, reviewed line by line with the rule: same = a seat asking for one is fully satisfied by the other.
+
+## ai_core
+en=transfer learning | zh=遷移學習 | zs=轉移學習 | es=transfer-learning methods
+en=fine-tuning | es=model fine-tuning | zh=模型微調
+en=retrieval-augmented generation | ab=RAG | zh=檢索增強生成 | zs=RAG系統
+en=generative adversarial networks | ab=GAN | zh=生成對抗網路 | zs=對抗生成網路
+en=transformer models | es=transformer architecture | zh=Transformer模型 | zs=Transformer架構
+en=ai agents | es=llm agents | zh=AI代理 | zs=AI Agent開發
+en=federated learning | zh=聯邦學習 | es=federated machine learning
+en=self-supervised learning | zh=自監督學習 | es=self supervised learning
+en=explainable ai | ab=XAI | zh=可解釋人工智慧 | zs=可解釋AI
+en=model deployment | es=ml model deployment | zh=模型部署 | zs=模型上線
+en=mlops | es=machine learning operations | zh=MLOps流程 | va=ML Ops
+
+## ai_apps
+en=sentiment analysis | es=opinion mining | zh=情感分析 | zs=情緒分析
+en=text mining | es=text analytics | zh=文字探勘 | zs=文本探勘
+en=optical character recognition | ab=OCR | zh=光學字元辨識 | zs=文字辨識
+en=face recognition | es=facial recognition | zh=人臉辨識 | zs=臉部辨識
+en=image segmentation | zh=影像分割 | zs=圖像分割
+en=image classification | zh=影像分類 | zs=圖像分類
+en=machine translation | zh=機器翻譯 | es=automatic translation
+en=chatbot development | es=chatbot building | zh=聊天機器人開發 | zs=Chatbot開發
+en=knowledge graphs | zh=知識圖譜 | es=knowledge graph construction
+en=pose estimation | zh=姿態估計 | zs=姿勢辨識 | es=human pose estimation
+en=text-to-speech | ab=TTS | zh=語音合成 | es=speech synthesis
+en=named entity recognition | ab=NER | zh=命名實體辨識 | zs=命名實體識別
+
+## data_core
+en=feature engineering | zh=特徵工程 | es=feature extraction and engineering
+en=data warehousing | es=data warehouse design | zh=資料倉儲 | zs=數據倉庫
+en=data governance | zh=資料治理 | zs=數據治理
+en=data pipelines | es=data pipeline development | zh=資料管線 | zs=資料流程建置
+en=etl | es=extract transform load | zh=ETL流程 | va=ETL processes
+en=data labeling | es=data annotation | zh=資料標註 | zs=數據標註
+en=web scraping | zh=網路爬蟲 | zs=爬蟲
+en=hypothesis testing | zh=假設檢定 | es=statistical hypothesis testing
+en=regression analysis | zh=迴歸分析 | zs=回歸分析 | es=regression modeling
+en=bayesian statistics | zh=貝氏統計
+en=causal inference | zh=因果推論 | es=causal analysis
+en=survival analysis | zh=存活分析 | zs=生存分析
+en=cluster analysis | es=clustering | zh=分群分析 | zs=集群分析
+en=dimensionality reduction | zh=降維 | zs=維度縮減
+en=experimental design | es=design of experiments | ab=DOE | zh=實驗設計
+en=multivariate analysis | zh=多變量分析 | es=multivariate statistics
+en=sampling methods | es=sampling techniques | zh=抽樣方法 | zs=抽樣技術
+
+## data_tools
+en=looker studio | es=google data studio | zh=Looker Studio報表 | va=lookerstudio
+en=qlik | es=qlik sense
+en=minitab | es=minitab statistical software
+en=eviews | va=e-views | es=EViews econometrics
+en=jmp | es=jmp statistical software | va=JMP Pro
+en=knime | es=knime analytics platform
+en=alteryx | es=alteryx designer
+en=google bigquery | es=bigquery | va=big query
+en=apache spark | es=spark | ab=pyspark | va=Spark framework
+en=hadoop | es=apache hadoop
+en=apache airflow | es=airflow | va=Airflow DAGs
+en=dbt | es=data build tool | va=dbt core
+en=r shiny | es=shiny | va=Shiny apps
+
+## ml_libs
+en=xgboost | va=xg boost | va=XGBoost library
+en=lightgbm | va=light gbm | va=LightGBM library
+en=catboost | va=cat boost
+en=statsmodels | va=stats models | va=python statsmodels
+en=seaborn | va=python seaborn | va=sns plotting
+en=plotly | va=plot.ly
+en=langchain | va=lang chain | va=LangChain framework
+en=spacy | va=spaCy NLP | va=space y
+en=nltk | es=natural language toolkit | va=NLTK library
+en=gensim | va=gensim library
+en=jax | va=google jax | va=JAX library
+en=onnx runtime | va=onnxruntime | va=ONNX Runtime inference
+en=llama.cpp | va=llamacpp | va=llama cpp
+
+## databases
+en=oracle database | es=oracle db | va=Oracle SQL | zh=Oracle資料庫
+en=microsoft sql server | es=sql server | ab=MSSQL | va=MS SQL Server
+en=mariadb | va=maria db | va=MariaDB server
+en=elasticsearch | va=elastic search | va=ES search engine
+en=cassandra | es=apache cassandra
+en=neo4j | va=neo 4j | es=neo4j graph database
+en=dynamodb | va=dynamo db | es=amazon dynamodb
+en=firebase | es=google firebase | va=fire base
+en=supabase | va=supa base
+en=vector databases | zh=向量資料庫 | es=vector db | zs=向量數據庫
+en=database indexing | zh=資料庫索引 | es=index optimization
+en=query optimization | zh=查詢最佳化 | zs=SQL效能調校 | es=sql performance tuning
+
+## dev_tools
+en=vim | es=vim editor | va=neovim
+en=intellij idea | va=intellij | va=IntelliJ IDEA
+en=pycharm | va=py charm | va=PyCharm IDE
+en=eclipse ide | va=eclipse | va=Eclipse IDE
+en=slack | es=slack app | zh=Slack協作
+en=trello | es=trello boards | zh=Trello看板
+en=confluence | es=atlassian confluence | zh=Confluence文件
+en=miro | es=miro board | zh=Miro白板
+en=overleaf | es=overleaf latex editor | va=over leaf
+en=zotero | es=zotero reference manager | zh=Zotero文獻管理
+en=endnote | va=end note | zh=EndNote文獻管理
+en=markdown | va=md | zh=Markdown語法
+en=regular expressions | ab=regex | zh=正規表示式 | zs=正則表達式 | va=reg ex
+en=command line | es=command-line interface | ab=CLI | zh=命令列 | zs=終端機操作
+
+## prog_core
+en=julia | es=julia language | zh=Julia語言
+en=perl | es=perl programming | zh=Perl語言
+en=visual basic | ab=VB | va=vb.net | zh=Visual Basic程式設計
+en=vba | es=visual basic for applications | zh=Excel VBA | va=VBA macros
+en=elixir | es=elixir programming
+en=clojure | es=clojure programming
+en=ocaml | es=ocaml programming | va=O Caml
+en=f# | va=fsharp | va=f sharp
+en=cobol | es=cobol programming
+en=zig | es=zig programming language
+en=groovy | es=apache groovy
+
+## web_frameworks_other
+en=spring framework | va=spring | va=Spring MVC
+en=asp.net | va=asp net | va=ASP.NET Core
+en=django rest framework | ab=DRF | va=django-rest-framework
+en=symfony | va=Symfony PHP framework
+en=gin | es=gin web framework | va=gin-gonic
+en=phoenix framework | va=phoenix | va=Elixir Phoenix
+en=streamlit | va=stream lit | va=Streamlit apps
+en=gradio | va=gradio apps | va=Gradio UI
+
+## cs_systems
+en=virtualization | zh=虛擬化 | zs=虛擬化技術
+en=concurrent programming | es=concurrency | zh=並行程式設計 | zs=並行處理
+en=socket programming | zh=Socket程式設計 | es=network socket programming
+en=tcp/ip | es=tcp ip protocols | zh=TCP/IP協定 | va=TCPIP
+en=kernel development | es=os kernel development | zh=核心開發 | zs=Kernel開發
+en=file systems | zh=檔案系統 | es=filesystem design
+en=real-time systems | zh=即時系統 | es=real time systems
+en=database systems | zh=資料庫系統 | es=dbms internals
+en=multithreading | es=multi-threaded programming | zh=多執行緒 | zs=多執行緒程式設計
+
+## marketing
+en=affiliate marketing | zh=聯盟行銷 | es=affiliate programs
+en=crm | es=customer relationship management | zh=顧客關係管理 | zs=客戶關係管理
+en=marketing analytics | zh=行銷分析 | es=marketing data analysis
+en=google ads | es=google adwords | zh=Google關鍵字廣告 | va=GoogleAds
+en=facebook ads | es=meta ads | zh=臉書廣告 | zs=FB廣告 | ab=FB ads
+en=line official account | es=line oa | zh=LINE官方帳號經營 | zs=LINE@經營
+en=crowdfunding | zh=群眾募資 | zs=募資平台經營 | es=crowdfunding campaigns
+en=pricing strategy | zh=定價策略 | es=price strategy
+en=product launch | zh=產品上市 | es=go-to-market launch
+en=customer journey mapping | es=customer journey | zh=顧客旅程 | zs=顧客旅程地圖
+en=user acquisition | zh=用戶獲取 | es=customer acquisition | zs=獲客
+en=customer retention | zh=顧客留存 | zs=用戶留存 | es=retention marketing
+en=merchandising | zh=商品企劃 | es=retail merchandising
+en=marketing plan | es=marketing planning | zh=行銷企劃書 | zs=行銷計畫
+
+## brand_comm
+en=press release writing | zh=新聞稿撰寫 | es=press releases
+en=media relations | zh=媒體關係 | zs=媒體公關
+en=crisis communication | zh=危機溝通 | es=crisis communications
+en=internal communication | zh=內部溝通 | es=employee communications
+en=sponsorship | es=sponsorship sales | zh=贊助洽談 | zs=尋求贊助
+en=exhibition planning | zh=展覽策劃
+en=brand storytelling | zh=品牌故事 | es=brand narrative
+en=corporate social responsibility | ab=CSR | zh=企業社會責任
+
+## finance
+en=financial statement analysis | zh=財報分析 | zs=財務報表分析 | es=financial statements analysis
+en=budgeting | es=budget planning | zh=預算編列 | zs=預算規劃
+en=cost accounting | zh=成本會計
+en=managerial accounting | es=management accounting | zh=管理會計
+en=portfolio management | zh=投資組合管理 | es=portfolio construction
+en=derivatives | es=financial derivatives | zh=衍生性金融商品 | zs=衍生性商品
+en=credit analysis | zh=信用分析 | es=credit risk analysis
+en=insurance | zh=保險 | es=insurance planning
+en=personal finance | zh=個人理財 | zs=理財規劃
+en=bloomberg terminal | es=bloomberg | va=Bloomberg Professional
+en=cfa | es=chartered financial analyst | zh=CFA特許金融分析師
+en=ifrs | es=international financial reporting standards | zh=國際財務報導準則
+
+## chemistry
+en=polymer chemistry | zh=高分子化學 | es=macromolecular chemistry
+en=electrochemistry | zh=電化學
+en=nmr spectroscopy | ab=NMR | zh=核磁共振光譜 | zs=核磁共振
+en=mass spectrometry | zh=質譜分析 | zs=質譜
+en=titration | zh=滴定 | es=acid-base titration
+en=organic synthesis | zh=有機合成 | es=synthetic organic chemistry
+en=crystallography | zh=晶體學
+en=computational chemistry | zh=計算化學
+
+## materials_chem_eng
+en=thin film deposition | zh=薄膜沉積 | es=thin-film deposition
+en=corrosion engineering | zh=腐蝕工程 | es=corrosion control
+en=polymer processing | zh=高分子加工 | es=plastics processing
+en=water treatment | zh=水處理 | es=water treatment engineering
+en=catalysis | zh=催化 | zs=觸媒 | es=catalysis research
+en=unit operations | zh=單元操作 | es=chemical unit operations
+
+## mech_civil
+en=cnc machining | es=cnc | zh=CNC加工 | zs=數控加工
+en=3d printing | es=additive manufacturing | zh=3D列印 | zs=積層製造
+en=injection molding | zh=射出成型 | zs=注塑成型
+en=welding | zh=焊接 | es=welding techniques
+en=hvac | es=heating ventilation and air conditioning | zh=空調工程 | zs=暖通空調
+en=surveying | es=land surveying | zh=測量學 | zs=土木測量
+en=bim | es=building information modeling | zh=建築資訊模型 | zs=BIM建模
+en=geotechnical engineering | zh=大地工程 | es=soil mechanics engineering
+en=hydraulic engineering | zh=水利工程
+en=transportation engineering | zh=交通工程
+en=ansys | es=ansys simulation | va=ANSYS Workbench
+en=comsol | es=comsol multiphysics
+en=labview | va=lab view | es=NI LabVIEW
+en=plc programming | ab=PLC | zh=PLC程式設計 | zs=可程式邏輯控制器
+en=mechatronics | zh=機電整合 | es=mechatronic engineering
+en=heat transfer | zh=熱傳學 | zs=熱傳遞
+en=mechanical vibrations | es=vibrations | zh=振動學
+en=machining | zh=機械加工
+
+## social_science
+en=international relations | zh=國際關係
+en=criminology | zh=犯罪學
+en=demography | zh=人口學 | es=population studies
+en=communication studies | zh=傳播學 | es=communication theory
+en=geography | zh=地理學
+en=gender studies | zh=性別研究 | es=women and gender studies
+en=behavioral economics | zh=行為經濟學 | es=behavioural economics
+en=development economics | zh=發展經濟學
+en=urban sociology | zh=都市社會學
+
+## humanities (loose)
+en=religious studies | zh=宗教學 | es=study of religion
+en=archaeology | zh=考古學
+en=cultural studies | zh=文化研究
+en=taiwan studies | zh=台灣研究 | zs=台灣學
+en=classics | es=classical studies | zh=古典學
+en=ethics | es=moral philosophy | zh=倫理學
+
+## research_skills
+en=focus groups | es=focus group research | zh=焦點團體 | zs=焦點團體訪談
+en=ethnography | es=ethnographic research | zh=民族誌
+en=content analysis | zh=內容分析 | zs=內容分析法
+en=case study research | es=case study method | zh=個案研究 | zs=案例研究
+en=structural equation modeling | zh=結構方程模型 | zs=結構方程式
+en=meta-analysis | es=meta analysis | zh=統合分析 | zs=後設分析
+en=grounded theory | zh=紮根理論
+en=systematic review | zh=系統性回顧 | es=systematic literature review
+en=research ethics | zh=研究倫理 | es=irb ethics
+
+## soft_comm
+en=cross-cultural communication | es=intercultural communication | zh=跨文化溝通
+en=persuasion | es=persuasive communication | zh=說服力 | zs=說服能力
+en=interpersonal skills | es=people skills | zh=人際關係 | zs=人際溝通能力
+en=conflict resolution | es=conflict management | zh=衝突管理 | zs=衝突處理
+en=written communication | es=writing communication skills | zh=書面溝通 | zs=文字溝通
+
+## soft_work
+en=emotional intelligence | ab=EQ | zh=情緒智商 | zs=情商
+en=stress management | zh=壓力管理 | es=managing stress
+en=decision making | es=decision-making | zh=決策能力 | zs=做決策
+en=multitasking | es=multi-tasking | zh=多工處理 | zs=多工能力
+en=organizational skills | es=organization skills | zh=組織能力 | zs=統籌能力
+en=logical thinking | zh=邏輯思考 | zs=邏輯思維 | es=logical reasoning
+en=systems thinking | zh=系統思考 | zs=系統思維
+en=design thinking | zh=設計思考 | zs=設計思維
+en=responsibility | es=sense of responsibility | zh=責任感 | zs=負責任
+en=initiative | es=proactiveness | zh=主動積極 | zs=積極主動
+
+## language_work
+en=transcription | es=audio transcription | zh=逐字稿 | zs=聽打
+en=simultaneous interpretation | zh=同步口譯 | zs=同口譯 | es=simultaneous interpreting
+en=consecutive interpretation | zh=逐步口譯 | zs=逐口譯 | es=consecutive interpreting
+en=literary translation | zh=文學翻譯 | es=translation of literature
+en=technical translation | zh=技術翻譯 | es=technical document translation
+en=terminology management | zh=術語管理 | es=termbase management
+
+## health_life (loose)
+en=cpr | es=cardiopulmonary resuscitation | zh=心肺復甦術 | zs=CPR急救
+en=caregiving | zh=照護 | zs=照顧服務 | es=care giving
+en=physical therapy | es=physiotherapy | zh=物理治療
+en=occupational therapy | zh=職能治療
+en=psychological counseling | es=counseling | zh=心理諮商 | zs=心理諮詢
+en=sports science | zh=運動科學 | es=exercise science
+en=yoga | zh=瑜伽 | es=yoga practice
+en=meditation | zh=冥想 | zs=靜坐
+en=dietary planning | es=meal planning | zh=飲食規劃
+
+## office (loose)
+en=microsoft outlook | es=outlook | va=MS Outlook | zh=Outlook郵件
+en=google forms | zh=Google表單 | va=gforms
+en=keynote | es=apple keynote | zh=Keynote簡報
+en=microsoft visio | es=visio | va=MS Visio
+en=onenote | es=microsoft onenote | va=one note
+en=pivot tables | es=excel pivot tables | zh=樞紐分析表 | zs=樞紐分析
+en=mind mapping | zh=心智圖 | es=mind maps | va=mind-mapping
+en=mail merge | zh=合併列印 | es=word mail merge
+en=google drive | zh=Google雲端硬碟 | va=gdrive
+
+## sustainability (loose)
+en=circular economy | zh=循環經濟
+en=life cycle assessment | ab=LCA | zh=生命週期評估 | zs=生命週期評估分析
+en=carbon neutrality | zh=碳中和
+en=green building | zh=綠建築 | es=sustainable building design
+en=environmental impact assessment | ab=EIA | zh=環境影響評估 | zs=環評
+en=waste management | zh=廢棄物管理 | es=solid waste management
+
+## campus_activities
+en=hackathon | es=hackathons | zh=黑客松 | zs=駭客松
+en=model united nations | ab=MUN | zh=模擬聯合國 | zs=模聯
+en=case competition | es=business case competition | zh=個案競賽 | zs=商業個案競賽
+en=student council | es=student government | zh=學生會 | zs=學生自治會
+en=club officer | es=student club officer | zh=社團幹部 | zs=社幹
+en=orientation leader | zs=迎新幹部
+en=dormitory assistant | es=residence assistant | ab=RA | zh=宿舍輔導員 | zs=宿舍幹部
+en=campus ambassador | es=student ambassador | zh=校園大使
+en=exchange student | zh=交換學生 | zs=出國交換
+en=internship | es=intern experience | zh=實習 | zs=實習經驗
+
+## nthu_courses_more
+en=general education courses | zh=通識課程 | zs=通識 | es=gen ed
+en=introduction to programming | ab=I2P | zh=計算機程式設計 | zs=程式設計概論 | es=intro to programming
+en=engineering mathematics | zh=工程數學 | zs=工數
+en=engineering drawing | zh=工程圖學 | zs=工圖 | es=technical drawing
+en=materials laboratory | zh=材料實驗 | es=materials lab
+en=chemistry laboratory | zh=化學實驗 | zs=化學實驗課 | es=chemistry lab
+en=physics laboratory | zh=普物實驗 | zs=物理實驗 | es=physics lab
+en=accounting principles | es=principles of accounting | zh=會計學原理 | zs=初會
+en=principles of economics | es=introductory economics | zh=經濟學原理 | zs=經原
+en=principles of management | zh=管理學 | es=management principles
+en=organizational behavior | ab=OB | zh=組織行為 | zs=組織行為學
+en=business statistics | zh=商用統計 | zs=商統
