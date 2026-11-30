@@ -20,7 +20,7 @@ PROJECTS = [  # owner, kind, title, description, hours, days to deadline, compet
     ("yuchen-w", "Startup", "ShelfSwap: second-hand textbooks between NTHU students",
      "Students buy and sell last semester's textbooks on campus, no shipping. We already have 40 people on a waiting list from a Google Form. "
      "Next step is a simple web app and a launch before final exams.",
-     6, 30, None, [("Full-stack developer", "react, python, sql"), ("Growth marketer", "social media, branding, copywriting"), ("UI designer", "figma, ui design")]),
+     6, 30, None, [("Full-stack developer", "react, python, sql"), ("Growth marketer", "social media marketing, branding, copywriting"), ("UI designer", "figma, ui design")]),
     ("hsu-builds", "Startup", "StudyBuddy TW: bilingual tutoring matches for international students",
      "International students need help with Mandarin coursework; local students want English practice. We match them for paid or swap sessions. "
      "Looking for co-founders to test it with two dorms this semester.",

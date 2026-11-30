@@ -19,7 +19,7 @@ ALIASES = {
     "c#": ["csharp", "c sharp"],
     "go": ["golang"],
     "sql": ["sql database"],
-    "html/css": ["html", "css", "html css", "html and css"],
+    "html": [], "css": [],   # different skills (2026-11 review); "html/css" written together expands to both (EXPAND)
     "machine learning": ["ml", "機器學習"],
     "deep learning": ["dl", "深度學習"],
     "data analysis": ["資料分析", "數據分析", "data analytics"],
@@ -39,7 +39,8 @@ ALIASES = {
     "public speaking": ["演講", "公開演講"],
     "pitching": ["pitch", "簡報提案"],
     "marketing": ["行銷"],
-    "social media": ["社群媒體", "社群經營", "social media marketing"],
+    "social media management": ["social media", "社群媒體", "社群經營", "community management"],   # running accounts / a community
+    "social media marketing": [],   # a different skill: marketing through social media (2026-11 review)
     "branding": ["品牌", "品牌設計"],
     "financial modeling": ["financial modelling", "財務模型", "財務建模"],
     "excel": ["microsoft excel", "ms excel"],
@@ -67,8 +68,8 @@ RELATED = [
     ("figma", "ui design"), ("ui design", "ux design"), ("ux design", "user research"), ("user research", "interviews"),
     ("python", "machine learning"), ("machine learning", "deep learning"), ("python", "data analysis"),
     ("data analysis", "data visualization"), ("data analysis", "statistics"), ("javascript", "typescript"),
-    ("javascript", "react"), ("react", "frontend"), ("html/css", "frontend"), ("node.js", "backend"),
-    ("graphic design", "illustration"), ("graphic design", "branding"), ("marketing", "social media"),
+    ("javascript", "react"), ("react", "frontend"), ("html", "frontend"), ("css", "frontend"), ("html", "css"), ("node.js", "backend"),
+    ("graphic design", "illustration"), ("graphic design", "branding"), ("marketing", "social media marketing"), ("social media management", "social media marketing"),
     ("marketing", "copywriting"), ("financial modeling", "excel"), ("pitching", "public speaking"),
     ("photography", "video editing"), ("arduino", "embedded systems"), ("c", "embedded systems"),
 ]
@@ -96,12 +97,17 @@ def normalize(tag):
     return _INDEX.get(t, t)
 
 
+EXPAND = {_clean(k): v for k, v in {   # one written entry that names several skills
+    "html/css": ["html", "css"], "html css": ["html", "css"], "html and css": ["html", "css"], "html & css": ["html", "css"],
+    "html+css": ["html", "css"], "html、css": ["html", "css"]}.items()}
+
+
 def tags(text):
     """Canonical skills from a comma list (English or Chinese commas), duplicates removed, order kept."""
     out = []
     for part in SPLIT.split(text or ""):
-        t = normalize(part)
-        if t and t not in out: out.append(t)
+        for t in EXPAND.get(_clean(part), [normalize(part)]):
+            if t and t not in out: out.append(t)
     return out
 
 
