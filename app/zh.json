@@ -2120,6 +2120,7 @@
     "Vectors written": "已寫入的向量",
     "Deleted rows forgotten": "已移除（資料已刪除）",
     "Errors": "錯誤",
-    "Turn the model off with MATCH_MODE=tags on Render. The backfill also runs by hand: python -m app.semantic backfill (dry run first).": "在 Render 設定 MATCH_MODE=tags 即可關閉模型。也可以手動補建：python -m app.semantic backfill（先試跑）。"
+    "Turn the model off with MATCH_MODE=tags on Render. The backfill also runs by hand: python -m app.semantic backfill (dry run first).": "在 Render 設定 MATCH_MODE=tags 即可關閉模型。也可以手動補建：python -m app.semantic backfill（先試跑）。",
+    "Vectors of other models removed": "已移除的其他模型向量"
   }
 }

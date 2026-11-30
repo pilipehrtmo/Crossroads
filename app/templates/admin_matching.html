@@ -25,6 +25,7 @@
 {% if b.texts is defined %}<p class="fine"><b>Texts to encode</b> <span>{{ b.texts }}</span></p>
 <p class="fine"><b>Vectors written</b> <span>{{ b.written }}</span></p>
 <p class="fine"><b>Deleted rows forgotten</b> <span>{{ b.removed }}</span></p>
+{% if b.old_removed is defined %}<p class="fine"><b>Vectors of other models removed</b> <span>{{ b.old_removed }}</span></p>{% endif %}
 <p class="fine"><b>Errors</b> <span>{{ b.errors }}</span></p>{% endif %}
 {% endif %}
 </div>
