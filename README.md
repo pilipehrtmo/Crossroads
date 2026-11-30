@@ -106,6 +106,35 @@ python -m app.semantic backfill --apply    # encode it (also creates the embeddi
 python -m app.train compare                # tags-only vs MiniLM on data/match_eval.csv (EN + 繁中, 18 people x 31 seats)
 ```
 
-**Turning it off.** `MATCH_MODE=tags` (what production runs today): the model is never loaded and matching is exactly
+**Turning it off.** `MATCH_MODE=tags`: the model is never loaded and matching is exactly
 the old rule. The same happens automatically, with a log line, when onnxruntime or the model file is missing or fails
 to load. The `embedding` table is derived data: it can be ignored, emptied or dropped at any time.
+
+### Skill-matching accuracy (2026-11, branch `minilm-tuning`)
+
+**Normalization.** Before the model compares two skills, both go through a matching key (`app/skills.key`):
+- full-width text, case, `-` and `_` are normalized
+- Simplified Chinese becomes Traditional with Taiwan words (软件工程 → 軟體工程), and only text with a Simplified-only
+  character is converted, so 干涉, 皇后 and 程序正義 stay as they are
+- a trailing "skills" / "能力" / "技能" / "技巧" is dropped, except in names such as "soft skills"
+
+Two skills with the same key match. Plain coverage and `MATCH_MODE=tags` do not use the key.
+
+**Models.** `MATCH_MODEL` picks the model:
+- `base` (default): the published model.
+- `tuned`: fine-tuned on Crossroads skill pairs. **Not the default:** on the frozen test set its dev-chosen thresholds
+  gave precision 0.956, below the 0.99 floor.
+
+Each model has its own pinned files, self-check vector, id and thresholds (`app/encoder.py`, VARIANTS). Changing the
+model re-encodes everything automatically and gently, then removes the old vectors.
+
+**Measured on a frozen held-out test set** (4,026 pairs, EN / 繁中): precision 0.992, recall 0.382 with this branch's
+default; precision 0.997, recall 0.290 before. Everything is in `data/eval/README.md`.
+
+| Script | What it does |
+|---|---|
+| `scripts/build_dataset.py` | test, dev and spot-check sample; frozen |
+| `scripts/build_train.py` | training pairs from train families, with a leak guard and mined hard negatives |
+| `scripts/train.py` | fine-tuning (CPU, fixed seeds) |
+| `scripts/export_onnx.py` | int8 export plus fp32-vs-int8 check |
+| `scripts/evaluate.py` | metrics with confidence intervals; `--ranking` for the ranking check; `--split test --final` only once |
