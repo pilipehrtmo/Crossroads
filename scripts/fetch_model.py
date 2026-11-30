@@ -4,17 +4,18 @@
     python scripts/fetch_model.py --strict   # exit with an error if the download fails (default: warn, the app then
                                              # runs on plain skill coverage, exactly as with MATCH_MODE=tags)
 
-Files come from the model's own Hugging Face repository at one fixed revision (app/encoder.py: REPO, REVISION, FILES),
-each checked by SHA-256, and are written to data/model/ (MODEL_DIR), which is git-ignored: no model binary is committed.
-The ONNX file is then rewritten with its weights in a separate file (model.onnx + model.onnx.data, the `onnx`
-package, reproducible: both outputs are checked against encoder.RUNTIME) so that ONNX Runtime memory-maps them.
-The downloaded original is deleted afterwards. Total on disk: ~123 MB.
+MATCH_MODEL picks the model (app/encoder.py, VARIANTS): "base" (default: the model's own Hugging Face repository at one
+fixed revision, rewritten here with its weights as ONNX external data, reproducibly, so ONNX Runtime memory-maps them) or
+"tuned" (the fine-tuned model, GitHub release assets of this repository, already in the runtime format; not the default). Every file is
+checked by SHA-256 and written to data/model/<variant>/ (MODEL_DIR), which is git-ignored: no model binary is
+committed. Total on disk: ~123 MB.
 """
 import hashlib, os, sys, time, urllib.request
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
-from app.encoder import REPO, REVISION, FILES, RUNTIME, MODEL_DIR   # encoder.py imports nothing heavy at module level
+from app.encoder import VARIANTS, VARIANT, MODEL_DIR   # encoder.py imports nothing heavy at module level
+_V = VARIANTS[VARIANT]; FILES, RUNTIME = _V["files"], _V["runtime"]
 
 
 def sha256(path):
@@ -27,7 +28,7 @@ def sha256(path):
 def fetch(src, dst, digest, tries=3):
     if os.path.exists(dst) and sha256(dst) == digest:
         print(f"ok (already there)  {os.path.basename(dst)}"); return
-    url = f"https://huggingface.co/{REPO}/resolve/{REVISION}/{src}"
+    url = _V["url"] + src
     for i in range(1, tries + 1):
         tmp = dst + ".part"
         try:
@@ -62,21 +63,25 @@ def externalize(src, dst):
 
 
 def main():
+    """Fetch the model chosen by MATCH_MODEL (default base = the published model; tuned = the fine-tuned one, not the default)."""
     strict = "--strict" in sys.argv
     os.makedirs(MODEL_DIR, exist_ok=True)
     try:
-        if ready(): print(f"ok (already there)  {', '.join(RUNTIME)}")
+        if any(d is None for d in RUNTIME.values()): raise RuntimeError(f"model '{VARIANT}' has no pinned checksums in app/encoder.py yet")
+        if ready(): print(f"ok (already there)  {VARIANT}: {', '.join(RUNTIME)}")
         else:
             for src, (local, digest) in FILES.items():
-                if local in RUNTIME and os.path.exists(os.path.join(MODEL_DIR, local)) and sha256(os.path.join(MODEL_DIR, local)) == RUNTIME[local]: continue
-                fetch(src, os.path.join(MODEL_DIR, local), digest)
-            externalize(os.path.join(MODEL_DIR, "source.onnx"), os.path.join(MODEL_DIR, "model.onnx"))
-            os.remove(os.path.join(MODEL_DIR, "source.onnx"))
+                p = os.path.join(MODEL_DIR, local)
+                if local in RUNTIME and os.path.exists(p) and sha256(p) == RUNTIME[local]: continue
+                fetch(src, p, digest)
+            if _V["convert"]:
+                externalize(os.path.join(MODEL_DIR, "source.onnx"), os.path.join(MODEL_DIR, "model.onnx"))
+                os.remove(os.path.join(MODEL_DIR, "source.onnx"))
         for old in ("tokenizer.json",):   # left by earlier versions of this script
             if os.path.exists(os.path.join(MODEL_DIR, old)): os.remove(os.path.join(MODEL_DIR, old))
-        print(f"model ready in {os.path.normpath(MODEL_DIR)} ({REPO}@{REVISION[:8]})")
+        print(f"model '{VARIANT}' ready in {os.path.normpath(MODEL_DIR)} ({_V['model_id']})")
     except Exception as e:
-        print(f"WARNING: matching model not downloaded ({e}). The app will use skill coverage only.")
+        print(f"WARNING: matching model '{VARIANT}' not downloaded ({e}). The app will use skill coverage only.")
         if strict: sys.exit(1)
 
 

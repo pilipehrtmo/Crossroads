@@ -1,7 +1,8 @@
 """MiniLM sentence embeddings without torch: ONNX Runtime + SentencePiece, CPU only.
 
-Model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2, the int8 (quint8, AVX2) ONNX file the model's
-own Hugging Face repository publishes, pinned to one revision and checked by SHA-256 (scripts/fetch_model.py).
+Model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 as int8 ONNX, either as published by its Hugging Face
+repository ("base") or fine-tuned on Crossroads skill pairs ("tuned"); MATCH_MODEL picks one (VARIANTS below). Files
+are pinned and checked by SHA-256 (scripts/fetch_model.py).
 Output is identical in method to sentence-transformers: mean pooling over real tokens (attention mask), then L2
 normalisation, max 128 tokens. Every import is lazy, so the app runs without onnxruntime or the model file
 (matching.py then falls back to plain skill coverage).
@@ -16,24 +17,45 @@ import hashlib, json, os, threading, time
 
 REPO = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 REVISION = "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"   # pinned: a new upload on the hub never changes production silently
-FILES = {   # file in the repo -> (local name, SHA-256 of the download)
-    "onnx/model_quint8_avx2.onnx": ("source.onnx", "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f"),
-    "sentencepiece.bpe.model": ("sentencepiece.bpe.model", "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"),
+_DATA = os.path.join(os.path.dirname(__file__), "..", "data")
+SPM_SHA = "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+# Two models with the same architecture, tokenizer, pooling and memory profile. MATCH_MODEL picks one (default base). Each has its own files, checksums, self-check vector,
+# id (stored next to every vector, so vectors of two models are never mixed) and decision rule (semantic.py).
+VARIANTS = {
+    "base": dict(
+        # the int8 file the model's own Hugging Face repository publishes; scripts/fetch_model.py rewrites it with its weights
+        # as ONNX external data (onnx==1.23.2, byte-for-byte reproducible) so ONNX Runtime memory-maps them (~44 MB of RAM)
+        url=f"https://huggingface.co/{REPO}/resolve/{REVISION}/",
+        files={"onnx/model_quint8_avx2.onnx": ("source.onnx", "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f"),
+               "sentencepiece.bpe.model": ("sentencepiece.bpe.model", SPM_SHA)},
+        runtime={"model.onnx": "1fab11813d5d7f1531898d12621c7681da63dcbb8869a80a1e0ea63b4142495f",
+                 "model.onnx.data": "05d6021399207c3cb9acfa45cb39131730d20e98e47ecd75a6815716c2304894",
+                 "sentencepiece.bpe.model": SPM_SHA},
+        convert=True, model_id="minilm-l12-multi-q8@" + REVISION[:8], reference=os.path.join(_DATA, "minilm_reference.json"),
+        t_cross=0.90, t_same=0.95, guards="all", fit_t=0.60),
+    "tuned": dict(
+        # fine-tuned on Crossroads skill pairs (scripts/train.py, data/eval/README.md), exported by scripts/export_onnx.py
+        # already in the runtime format. Hosted as assets of a GitHub release of this repository (created by the team).
+        url="https://github.com/pilipehrtmo/Crossroads/releases/download/minilm-skills-v1/",
+        files={"model.onnx": ("model.onnx", "2b91f81e88568d76f0660107106e59b43ea0381686ee6ef0d42d10f9d87800d8"), "model.onnx.data": ("model.onnx.data", "378b42a218d1158b5691a747930945e9883c53b8020b7d41240a9b372b0f6be1"),
+               "sentencepiece.bpe.model": ("sentencepiece.bpe.model", SPM_SHA)},
+        runtime={"model.onnx": "2b91f81e88568d76f0660107106e59b43ea0381686ee6ef0d42d10f9d87800d8", "model.onnx.data": "378b42a218d1158b5691a747930945e9883c53b8020b7d41240a9b372b0f6be1", "sentencepiece.bpe.model": SPM_SHA},
+        convert=False, model_id="crossroads-skills-minilm-v1-q8", reference=os.path.join(_DATA, "minilm_reference_tuned.json"),
+        # chosen on dev only (data/eval/final_model.json): the 2k-pair checkpoint, minimal guards, dev precision >= 0.995.
+        # NOT the default: on the frozen test set this rule gave precision 0.956 (floor 0.99), recall 0.686.
+        t_cross=0.715, t_same=0.73, guards="min", fit_t=0.47),
 }
-# scripts/fetch_model.py rewrites source.onnx with its weights in a separate file (ONNX "external data", onnx==1.23.2,
-# byte-for-byte reproducible; same outputs). ONNX Runtime then memory-maps the weights instead of copying them: ~44 MB
-# of RAM for the model instead of ~155 MB (~244 MB while loading); only the vocabulary rows in use become resident.
-RUNTIME = {   # what the app loads -> SHA-256
-    "model.onnx": "1fab11813d5d7f1531898d12621c7681da63dcbb8869a80a1e0ea63b4142495f",
-    "model.onnx.data": "05d6021399207c3cb9acfa45cb39131730d20e98e47ecd75a6815716c2304894",
-    "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
-}
-MODEL_ID = "minilm-l12-multi-q8@" + REVISION[:8]   # stored next to every vector: vectors from another model are never mixed
+# Default: base. The tuned model is better at every precision level on the frozen test set, but with the thresholds
+# chosen on dev its test precision was 0.956, below the 0.99 floor (data/eval/README.md, Results). It is kept for the next
+# round (a new test set is needed before it can be used); it is not used unless MATCH_MODEL=tuned.
+VARIANT = os.getenv("MATCH_MODEL", "base").strip().lower()
+if VARIANT not in VARIANTS: VARIANT = "base"
+_V = VARIANTS[VARIANT]
+FILES, RUNTIME, MODEL_ID, REFERENCE = _V["files"], _V["runtime"], _V["model_id"], _V["reference"]
 DIM, MAX_TOKENS = 384, 128
 BOS, EOS, UNK, OFFSET = 0, 2, 3, 1   # XLM-R ids: <s>, </s>, <unk>; sentencepiece id + 1 = model id
-MODEL_DIR = os.getenv("MODEL_DIR", os.path.join(os.path.dirname(__file__), "..", "data", "model"))
+MODEL_DIR = os.getenv("MODEL_DIR", os.path.join(_DATA, "model", VARIANT))
 
-REFERENCE = os.path.join(os.path.dirname(__file__), "..", "data", "minilm_reference.json")   # fp32 sentence-transformers vector
 CHECK_T = 0.98   # self-check: our vector for the reference text vs the fp32 one (0.995 on a normal x86-64 CPU)
 
 _lock = threading.Lock()

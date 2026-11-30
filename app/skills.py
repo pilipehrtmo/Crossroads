@@ -5,6 +5,7 @@ the two words name the same skill. Related skills ("figma" and "ui design", "pyt
 separately: they are mentioned in explanations ("related: you have figma") but never counted as covering each other.
 Keep this list short and reviewed by hand; a wrong alias silently merges different skills (java is not javascript).
 """
+import functools
 import re
 import unicodedata
 
@@ -91,6 +92,49 @@ for _a, _b in RELATED:
     _REL.setdefault(_a, set()).add(_b); _REL.setdefault(_b, set()).add(_a)
 
 
+_S2T = None
+
+
+def _longest(text, table, single=None):
+    out, i = [], 0
+    while i < len(text):
+        for n in (4, 3, 2):
+            if text[i:i + n] in table: out.append(table[text[i:i + n]]); i += n; break
+        else:
+            out.append(single.get(text[i], text[i]) if single else text[i]); i += 1
+    return "".join(out)
+
+
+def s2t(text):
+    """Simplified -> Traditional Chinese with Taiwan words (软件工程 -> 軟體工程), only for text that has at least one
+    character never used in Traditional Chinese, so Taiwan text (干涉, 皇后, 程序正義) is never touched.
+    Table: app/s2t.json, from OpenCC; longest phrase first, then per character; 台 stays 台."""
+    global _S2T
+    if _S2T is None:
+        import json, os
+        d = json.load(open(os.path.join(os.path.dirname(__file__), "s2t.json"), encoding="utf-8"))
+        _S2T = (d["chars"], set(d["pure"]), d["phrases"], d["tw"])
+    chars, pure, phrases, tw = _S2T
+    if not any(c in pure for c in text): return text
+    return _longest(_longest(text, phrases, chars), tw)
+
+
+_KEEP_SUFFIX = {"soft", "hard", "people", "life", "social", "basic", "core", "technical", "transferable", "interpersonal", "language"}   # "soft skills" is a name
+_SUFFIX = re.compile(r"(?:\s+skills?|\s+abilit(?:y|ies)|能力|技能|技巧)$")
+
+
+@functools.lru_cache(maxsize=16384)   # a pure function of the string; the board calls it for every seat on every page
+def key(tag):
+    """Matching key for the semantic layer only (never displayed; plain coverage and MATCH_MODE=tags don't use it):
+    cleaned, Simplified -> Traditional, '-'/'_' as spaces, a trailing "skills" / "能力" / "技能" / "技巧" dropped,
+    then the canonical name if that is a known alias. So 機器學習能力, 机器学习 and Machine-Learning skills share a key."""
+    t = re.sub(r"[\s_\-\u2013\u2014]+", " ", s2t(_clean(tag)).replace("臺", "台")).strip(" .,;:")
+    k = _SUFFIX.sub("", t).strip()
+    k = k if len(k) >= 2 and k not in _KEEP_SUFFIX else t
+    return _INDEX.get(k, k)
+
+
+@functools.lru_cache(maxsize=16384)   # pure; the board normalizes the same strings on every page
 def normalize(tag):
     """One canonical spelling for a skill; unknown skills keep their cleaned spelling."""
     t = _clean(tag)
@@ -104,11 +148,17 @@ EXPAND = {_clean(k): v for k, v in {   # one written entry that names several sk
 
 def tags(text):
     """Canonical skills from a comma list (English or Chinese commas), duplicates removed, order kept."""
+    return list(_tags(text or ""))   # a fresh list: callers may change it without touching the cache
+
+
+@functools.lru_cache(maxsize=8192)
+def _tags(text):
     out = []
-    for part in SPLIT.split(text or ""):
-        for t in EXPAND.get(_clean(part), [normalize(part)]):
+    for part in SPLIT.split(text):
+        c = _clean(part)
+        for t in EXPAND.get(c) or [_INDEX.get(c, c)]:
             if t and t not in out: out.append(t)
-    return out
+    return tuple(out)
 
 
 def related(a, b):

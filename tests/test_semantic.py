@@ -147,9 +147,9 @@ def test_different_skills_never_count(need, have):
     assert c["must_have"] == [] and c["close"] == []
 
 
-def test_guards_hold_even_for_identical_vectors():
-    """The hand-made skill list wins over the model, whatever the similarity."""
-    fake_ready()
+def test_guards_hold_even_for_identical_vectors(monkeypatch):
+    """The hand-made skill list wins over the model, whatever the similarity (the base model's rule: all guards)."""
+    monkeypatch.setattr(SEM, "GUARDS", "all"); fake_ready()
     for a, b in [("ui design", "ux design"), ("frontend", "backend"), ("figma", "ui design"), ("ui design", "design"), ("c++", "c"), ("介面設計", "設計")]:
         put("skill", a, a, unit(1)); put("skill", b, b, unit(1))
         assert SEM.close([a], [b]) == [], (a, b)
@@ -320,8 +320,8 @@ def test_translations_the_model_missed_are_curated_aliases(zh, en):
     assert c["must_have"] == [en] and c["close"] == [] and label(c) == "100% match"
 
 
-def test_same_script_pairs_need_the_higher_threshold():
-    fake_ready()
+def test_same_script_pairs_need_the_higher_threshold(monkeypatch):
+    monkeypatch.setattr(SEM, "SYN_T", 0.90); monkeypatch.setattr(SEM, "SYN_SAME_T", 0.95); fake_ready()   # the base model's rule
     a = unit(11); b = unit(12); b = b - (a @ b) * a; b /= np.linalg.norm(b)                    # b orthogonal to a
     mix = (0.93 * a + np.sqrt(1 - 0.93 ** 2) * b).astype(np.float32); assert abs(float(a @ mix) - 0.93) < 1e-5
     for x, y in [("作曲", "編曲"), ("music composition", "music arranging")]:
@@ -406,3 +406,84 @@ def test_admin_matching_status_is_for_admins_only(db):
         assert private not in r.text.split("<main")[-1], private    # counts only, nothing about people
     c.cookies.set("lang", "zh"); r = c.get("/admin/matching")
     assert r.status_code == 200 and "配對模型" in r.text and "已寫入的向量" in r.text
+
+
+# ---------- matching key: normalization before the model (semantic layer only) ----------
+from app import skills as SK
+
+
+@pytest.mark.parametrize("text,key", [
+    ("机器学习", "machine learning"), ("機器學習能力", "machine learning"), ("Machine-Learning skills", "machine learning"),
+    ("ＭＡＣＨＩＮＥ　ＬＥＡＲＮＩＮＧ", "machine learning"), ("后端开发", "後端開發"), ("软件工程", "軟體工程"), ("数据分析", "data analysis"),
+    ("网络安全", "network security"), ("台湾大学", "台灣大學"), ("臺灣大學", "台灣大學"), ("头发", "頭髮"),
+    ("干涉", "干涉"), ("皇后", "皇后"), ("程序正義", "程序正義"),          # valid Traditional text is never converted
+    ("soft skills", "soft skills"), ("people skills", "people skills"), ("python skills", "python"), ("簡報技巧", "簡報"),
+    ("front_end development", "front end development"), ("c++", "c++"), ("a/b testing", "a/b testing")])
+def test_matching_key(text, key):
+    assert SK.key(text) == key
+
+
+def test_same_key_counts_without_the_model_vectors():
+    fake_ready()   # no vectors at all: the key alone decides
+    c = coverage("机器学习, 數據分析能力", seat("machine learning, data analysis"))
+    assert c["must_have"] == ["machine learning", "data analysis"] and {x[0] for x in c["close"]} == {"machine learning", "data analysis"}
+
+
+def test_tags_mode_ignores_the_key(monkeypatch):
+    monkeypatch.setattr(config, "MATCH_MODE", "tags"); SEM.load_now()
+    c = coverage("机器学习", seat("machine learning"))
+    assert c["must_have"] == [] and c["close"] == []   # exactly the old rule: plain names and aliases only
+
+
+# ---------- the decision rule follows the model ----------
+def test_every_model_has_a_complete_rule():
+    for name, v in E.VARIANTS.items():
+        assert v["url"].startswith("https://") and v["model_id"] and v["reference"], name
+        assert set(v["runtime"]) >= {"model.onnx", "model.onnx.data", "sentencepiece.bpe.model"}, name
+    b = E.VARIANTS["base"]; assert (b["t_cross"], b["t_same"], b["guards"]) == (0.90, 0.95, "all")
+
+
+def test_base_model_rule_after_a_rollback():
+    import importlib
+    before = os.environ.get("MATCH_MODEL")
+    os.environ["MATCH_MODEL"] = "base"
+    try:
+        importlib.reload(E); importlib.reload(SEM)
+        assert E.VARIANT == "base" and E.MODEL_ID.startswith("minilm-l12-multi-q8") and E.MODEL_DIR.endswith("base")
+        assert (SEM.SYN_T, SEM.SYN_SAME_T, SEM.GUARDS) == (0.90, 0.95, "all")
+    finally:   # back to whatever this test run uses
+        if before is None: os.environ.pop("MATCH_MODEL", None)
+        else: os.environ["MATCH_MODEL"] = before
+        importlib.reload(E); importlib.reload(SEM)
+
+
+@pytest.mark.parametrize("guards,blocked", [
+    ("all", {("ui design", "design"), ("c++", "cpp"), ("介面設計", "設計")}),
+    ("nosubset", {("c++", "cpp")}),
+    ("min", set())])
+def test_guard_levels(monkeypatch, guards, blocked):
+    monkeypatch.setattr(SEM, "GUARDS", guards)
+    for a, b in [("ui design", "design"), ("c++", "cpp"), ("介面設計", "設計")]:
+        assert SEM.allowed(a, b) == ((a, b) not in blocked), (guards, a, b)
+    assert not SEM.allowed("html", "css") and not SEM.allowed("figma", "ui design")   # reviewed lists hold at every level
+
+
+# ---------- a model change re-encodes everything by itself, gently ----------
+@needs_model
+def test_model_change_reencodes_and_forgets_the_old_vectors(db, monkeypatch):
+    monkeypatch.setattr(SEM, "BACKFILL_PAUSE", 0.0)
+    assert E.load(); SEM.state["status"] = "tags"; board_setup()
+    with Session(engine) as s:   # vectors of a previous model, as after an upgrade
+        for u in s.exec(select(User)).all():
+            if SEM.user_text(u).strip(): s.add(Embedding(kind="user", ref=str(u.id), model="old-model@v0", text_hash=SEM.th(SEM.user_text(u)), vec=unit(1).tobytes()))
+        s.commit()
+        old = len(s.exec(select(Embedding).where(Embedding.model == "old-model@v0")).all()); assert old >= 1
+    SEM.state["status"] = "off"; SEM.last_backfill.clear(); SEM.last_backfill["status"] = "none"; SEM._vec.clear()
+    SEM.warm()
+    import time
+    t = time.time() + 30
+    while SEM.last_backfill.get("status") not in ("done", "failed") and time.time() < t: time.sleep(0.05)
+    assert SEM.last_backfill["status"] == "done" and SEM.last_backfill["old_removed"] == old and SEM.drain()
+    with Session(engine) as s:
+        assert {e.model for e in s.exec(select(Embedding))} == {E.MODEL_ID}
+        assert SEM.plan(s)["todo"] == []

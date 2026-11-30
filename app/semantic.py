@@ -21,13 +21,19 @@ CLI for local or manual use (dry run unless --apply, like python -m app.academic
   python -m app.semantic status              what is stored, what is missing or stale
   python -m app.semantic backfill [--apply]  encode every profile, seat and skill that has no up-to-date vector
 """
-import hashlib, os, queue, re, sys, threading, time
+import functools, hashlib, os, queue, re, sys, threading, time
 from . import config, encoder as E, skills as SK
 
-SYN_T = 0.90        # skill translation threshold (int8 model): English <-> Chinese. Calibrated in tests/test_semantic.py
-SYN_SAME_T = 0.95   # two skills written in the same script need more: same-language near-misses score high
-                    # (作曲/編曲 composition/arrangement 0.91, ui設計/ux設計 0.93); same-language synonyms belong in skills.ALIASES
-FIT_T = 0.60   # profile-to-seat similarity that counts as one piece of "For you" evidence (calibrated on data/match_eval.csv)
+# Decision rule of the active model (encoder.VARIANTS, chosen on data/eval/dev.tsv at precision >= 0.995):
+#   base:  0.90 for a translation (one side Chinese, the other not), 0.95 for two skills in the same script
+#          (作曲/編曲 composition/arrangement score 0.91 there); all guards (allowed())
+#   tuned: thresholds and guards calibrated for the fine-tuned model
+_RULE = E.VARIANTS[E.VARIANT]
+SYN_T = _RULE["t_cross"] if _RULE["t_cross"] is not None else 0.90
+SYN_SAME_T = _RULE["t_same"] if _RULE["t_same"] is not None else 0.95
+GUARDS = _RULE["guards"] or "all"
+FIT_T = _RULE.get("fit_t") or 0.60   # profile-to-seat similarity that counts as one piece of "For you" evidence, per model:
+# the lowest value that at most 2 of the 530 bad person-seat pairs of data/match_eval.csv reach (python -m app.train compare)
 
 state = {"status": "off", "reason": "", "vectors": 0}   # off -> loading -> ready | failed | tags
 last_backfill = {"status": "none"}   # the automatic backfill: none | running | done | failed (shown at /admin/matching)
@@ -43,6 +49,7 @@ _installed = False
 def log(msg): print(">>> matching:", msg, flush=True)
 def mode(): return (config.MATCH_MODE or "tags").strip().lower()
 def on(): return state["status"] == "ready"
+@functools.lru_cache(maxsize=16384)   # every page checks that each profile's and seat's vector is still current
 def th(text): return hashlib.sha1((text or "").encode("utf-8")).hexdigest()[:16]
 
 
@@ -70,7 +77,7 @@ def _get(kind, ref, text):
     return e[1] if e is not None and e[0] == th(text) else None
 
 
-def skill_vec(t): return _get("skill", t, t)
+def skill_vec(t): return _get("skill", t, SK.key(t))   # the vector of the skill's matching key (skills.key)
 def user_vec(u): return None if u is None or getattr(u, "id", None) is None else _get("user", u.id, user_text(u))
 def role_vec(r): return None if r is None or getattr(r, "id", None) is None else _get("role", r.id, role_text(r))
 
@@ -86,9 +93,14 @@ _WORDS = re.compile(r"[a-z0-9+#.]+")
 _CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
 
 
+def cross_script(a, b):
+    """One side written in Chinese, the other not (a translation)."""
+    return bool(_CJK.search(a)) != bool(_CJK.search(b))
+
+
 def threshold(a, b):
     """SYN_T for a translation (one side Chinese, the other not), SYN_SAME_T for two skills in the same script."""
-    return SYN_SAME_T if bool(_CJK.search(a)) == bool(_CJK.search(b)) else SYN_T
+    return SYN_T if cross_script(a, b) else SYN_SAME_T
 
 
 def allowed(need, have):
@@ -96,8 +108,10 @@ def allowed(need, have):
     if need == have: return False
     if need in SK.ALIASES and have in SK.ALIASES: return False   # both on the reviewed list: they are different skills
     if SK.related(need, have): return False                     # related but different, by definition (skills.RELATED)
+    if GUARDS == "min": return True                              # the tuned model learned the rest (chosen on dev)
     for x in (need, have):
         if x.isascii() and len(x.replace(" ", "")) < 4: return False   # "c", "go", "sql": aliases only
+    if GUARDS == "nosubset": return True
     wn, wh = set(_WORDS.findall(need)), set(_WORDS.findall(have))
     if wn and wh and (wn < wh or wh < wn): return False         # "design" is broader than "ui design": never covers it
     if not need.isascii() and not have.isascii() and (need in have or have in need): return False   # 設計 vs 介面設計
@@ -108,13 +122,17 @@ def close(needs, have):
     """[(needed skill, the person's skill, similarity)] for needs the person lacks by name but has as a very close
     synonym or translation. Empty when the model is not ready."""
     if not on() or not needs or not have: return []
-    hv = [(x, skill_vec(x)) for x in have]
-    hv = [(x, v) for x, v in hv if v is not None]
+    hk = [(x, SK.key(x)) for x in have]
+    hv = [(x, k, skill_vec(x)) for x, k in hk]
+    hv = [(x, k, v) for x, k, v in hv if v is not None]
     out = []
     for n in needs:
+        kn = SK.key(n)
+        same = next((x for x, k in hk if k == kn), None)   # same key: 机器学习 / 機器學習能力 / machine-learning skills
+        if same is not None: out.append((n, same, 1.0)); continue
         nv = skill_vec(n)
         if nv is None: continue
-        best = max(((float(nv @ v), x) for x, v in hv if allowed(n, x) and float(nv @ v) >= threshold(n, x)), default=None)
+        best = max(((float(nv @ v), x) for x, k, v in hv if allowed(kn, k) and float(nv @ v) >= threshold(kn, k)), default=None)
         if best: out.append((n, best[1], round(best[0], 3)))
     return out
 
@@ -256,13 +274,30 @@ def _run():
         if gentle and last_backfill.get("status") == "running":
             last_backfill["done"] += 1
             if last_backfill["done"] >= last_backfill["items"]:
-                last_backfill.update(status="done", finished=time.time())
+                last_backfill.update(status="done", finished=time.time(), old_removed=forget_other_models())
                 log(f"backfill done in {last_backfill['finished'] - last_backfill['started']:.1f}s: "
                     f"{last_backfill['written']} vectors written, {last_backfill['errors']} errors")
         _q.task_done()
 
 
 def queued(): return _q.unfinished_tasks
+
+
+def forget_other_models():
+    """After a model change (MATCH_MODEL, or a new model version) and once the new vectors are written: delete the
+    vectors of every other model in one statement. Returns how many rows went."""
+    from sqlalchemy import delete, inspect
+    from sqlmodel import Session
+    from .db import engine
+    from .models import Embedding
+    try:
+        if not inspect(engine).has_table("embedding"): return 0
+        with Session(engine) as s:
+            n = s.exec(delete(Embedding).where(Embedding.model != E.MODEL_ID)).rowcount; s.commit()
+        if n: log(f"backfill: {n} vectors of other models removed")
+        return n or 0
+    except Exception as e:
+        log(f"old vectors not removed ({type(e).__name__}); they are ignored anyway"); return 0
 
 
 def status():
@@ -296,14 +331,14 @@ def refresh(kind, ref, s=None, pause=0.0):
     s = s or Session(engine)
     try:
         if kind == "skill":
-            return _store(s, [("skill", ref, ref)] if skill_vec(ref) is None else [], pause)
+            return _store(s, [("skill", ref, SK.key(ref))] if skill_vec(ref) is None else [], pause)
         o = s.get(User if kind == "user" else Role, int(ref))
         if o is None:   # deleted: forget its vector (skill vectors are shared and kept)
             for e in s.exec(select(Embedding).where(Embedding.kind == kind, Embedding.ref == str(ref))).all(): s.delete(e)
             s.commit(); _vec.pop((kind, str(ref)), None); return 0
         text = user_text(o) if kind == "user" else role_text(o)
         todo = [(t2, t2, t2) for t2 in _skills_of(kind, o) if skill_vec(t2) is None]
-        todo = [("skill", r, t) for _, r, t in todo]
+        todo = [("skill", r, SK.key(r)) for _, r, t in todo]
         if text.strip() and _get(kind, ref, text) is None: todo.append((kind, str(ref), text))
         return _store(s, todo, pause)
     finally:
@@ -353,7 +388,7 @@ def plan(s):
             if t.strip() and stored.get((kind, str(o.id))) != th(t): todo.append((kind, str(o.id), t))
             for sk in _skills_of(kind, o):
                 if sk not in skills: skills.append(sk)
-    todo += [("skill", sk, sk) for sk in skills if stored.get(("skill", sk)) != th(sk)]
+    todo += [("skill", sk, SK.key(sk)) for sk in skills if stored.get(("skill", sk)) != th(SK.key(sk))]
     alive = {("user", str(u.id)) for u in users} | {("role", str(r.id)) for r in roles}
     stale = [k for k in stored if k[0] in ("user", "role") and k not in alive]
     return dict(profiles=len(users), seats=len(roles), skills=len(skills), stored=len(stored), todo=todo, stale=stale)
