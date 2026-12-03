@@ -1330,7 +1330,7 @@ h1,h2,h3{font-weight:600}
 .seatcard{border:1px solid var(--line)}
 .seatcard.is-filled{border:1px solid color-mix(in srgb,var(--pri) 40%,var(--line))}
 /* motion: nothing loops, nothing lifts or tilts; hover is a color change, press is a small scale */
-.ftext span,.float{animation:none}
+.float{animation:none}
 .js .rv{opacity:1;translate:none;transition:none}
 .bar i{transform:none;transition:none}
 .tilt,.card.link.tilt:hover{transform:none}.tilt::before{display:none}.tilt:hover{box-shadow:none}
