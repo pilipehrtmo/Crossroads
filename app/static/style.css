@@ -1361,3 +1361,4 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 @media(prefers-reduced-motion:reduce){.reveal-in{animation:none}}
 .pmore{display:flex;justify-content:center;align-items:center;gap:.75rem;margin:1rem 0 0}.pmore .muted{font-size:.9rem}
 .top nav.topnav>a.brand{padding-block:.3rem}.top nav.topnav>a.brand:hover{color:var(--pri-ink)}
+.cmore{display:flex;justify-content:center;gap:.75rem;flex-wrap:wrap}

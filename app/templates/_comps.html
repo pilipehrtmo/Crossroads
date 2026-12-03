@@ -15,7 +15,7 @@
 <div class="meta"><span>{{ c.deadline or "Date not confirmed" }}</span>{% if c.verified_at %}<span>Verified {{ c.verified_at.strftime("%Y-%m-%d") }}</span>{% elif c.needs_review %}<span class="pill">Not checked by an admin yet</span>{% else %}<span>Not verified yet</span>{% endif %}</div>
 <div class="comp-acts">{% if cs[0] != "past" %}<a class="btn sm" href="/projects/new?comp={{ c.id }}">Start a team</a>{% endif %}<a class="btn ghost sm" href="{{ c.url }}" target="_blank" rel="noopener">Official site&nbsp;↗</a></div></article>
 {% endfor %}</div><p class="box" id="c-empty" hidden>No competitions match. Try another category or “Show: Open and upcoming”.</p>
-<p class="cmore"><button type="button" class="ghost" id="c-more" hidden aria-controls="clist">Show more</button></p></section>
+<p class="cmore"><button type="button" class="ghost" id="c-more" hidden aria-controls="clist">Show more</button><button type="button" class="ghost" id="c-less" hidden aria-controls="clist">{{ "Show less"|tr }}</button></p></section>
 <script>
 (()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];if(!$("#clist"))return;
 $("#ccats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){cs.c=b.dataset.c;cs.more=0;compApply()}});
@@ -37,9 +37,10 @@ function compApply(){const rank={closing:0,open:1,unknown:2,past:3};
   c.hidden=!vis});cs.anim=false;
  $$("#ccats .chip").forEach(b=>{b.classList.toggle("on",b.dataset.c===cs.c);b.setAttribute("aria-pressed",b.dataset.c===cs.c)});
  $$("#ccats .ccount").forEach(sp=>{const k=sp.dataset.n;sp.textContent=ccards.filter(c=>compMatch(c,false)&&inCat(c,k)).length});
- cmore.hidden=left===0;cmore.textContent={{ "Show more"|tr|tojson }}+" ("+left+")";
+ cmore.hidden=left===0;$("#c-less").hidden=cs.more===0;cmore.textContent={{ "Show more"|tr|tojson }}+" ("+left+")";
  $("#c-count").textContent={% if lang == "zh" %}`${n} 個比賽`{% else %}`${n} competition${n==1?"":"s"}`{% endif %};$("#c-empty").hidden=n>0}
 cmore.onclick=()=>{cs.more+=STEP;cs.anim=true;compApply()};
+$("#c-less").onclick=()=>{cs.more=0;compApply();if(clist.getBoundingClientRect().top<0)$("#comps").scrollIntoView({block:"start"});cmore.focus()};
 let ctm;cq.addEventListener("input",()=>{clearTimeout(ctm);ctm=setTimeout(()=>{cs.q=cq.value;cs.more=0;compApply()},120)});
 $("#c-st").onchange=e=>{cs.st=e.target.value;cs.more=0;compApply()};$("#c-sort").onchange=e=>{cs.sort=e.target.value;compApply()};
 document.addEventListener("mm:saved",e=>{if(clist.contains(e.detail.form))compApply()});
