@@ -1347,3 +1347,17 @@ h1,h2,h3{font-weight:600}
 .na .npost:hover{transform:none}
 @media(max-width:899px){.top nav.topnav,.top nav.topnav.na{width:auto;gap:.75rem;padding:6px 6px 6px 14px}}
 @media(max-width:699px){.top{padding:8px 8px 0}.top nav.topnav,.top nav.topnav.na{border-radius:18px;padding:6px 6px 6px 12px;gap:.5rem}}
+/* ---- button audit fixes: every control shows hover, press, focus and disabled, and is big enough to tap ---- */
+.na .brand:hover .bname{color:var(--pri-ink)}.na .brand:hover .logo{filter:brightness(1.08)}
+.na .brand{padding-block:.25rem}
+.s-more>summary{cursor:pointer;padding:.45rem 0;border-radius:8px;transition:color .15s}.s-more>summary:hover{color:var(--pri-ink)}
+.linkbtn{padding-block:.3rem}
+.sw{position:relative}.sw::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+a.chip:active,.tagchip:active,.npost:active,.nlogin:active,.na .nlinks a:active,.savebtn:active,.linkbtn:active{transform:scale(.97)}
+button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;cursor:not-allowed;filter:none;transform:none}
+/* ---- gradual lists: "See more" reveals the next few cards with a short fade and rise ---- */
+.reveal-in{animation:revealin .32s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--rd,0ms)}
+@keyframes revealin{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.reveal-in{animation:none}}
+.pmore{display:flex;justify-content:center;align-items:center;gap:.75rem;margin:1rem 0 0}.pmore .muted{font-size:.9rem}
+.top nav.topnav>a.brand{padding-block:.3rem}.top nav.topnav>a.brand:hover{color:var(--pri-ink)}

@@ -15,12 +15,12 @@
 <div class="meta"><span>{{ c.deadline or "Date not confirmed" }}</span>{% if c.verified_at %}<span>Verified {{ c.verified_at.strftime("%Y-%m-%d") }}</span>{% elif c.needs_review %}<span class="pill">Not checked by an admin yet</span>{% else %}<span>Not verified yet</span>{% endif %}</div>
 <div class="comp-acts">{% if cs[0] != "past" %}<a class="btn sm" href="/projects/new?comp={{ c.id }}">Start a team</a>{% endif %}<a class="btn ghost sm" href="{{ c.url }}" target="_blank" rel="noopener">Official site&nbsp;↗</a></div></article>
 {% endfor %}</div><p class="box" id="c-empty" hidden>No competitions match. Try another category or “Show: Open and upcoming”.</p>
-<p class="cmore"><button type="button" class="ghost" id="c-more" hidden aria-expanded="false" aria-controls="clist">Show more</button></p></section>
+<p class="cmore"><button type="button" class="ghost" id="c-more" hidden aria-controls="clist">Show more</button></p></section>
 <script>
 (()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];if(!$("#clist"))return;
-$("#ccats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){cs.c=b.dataset.c;cs.more=false;compApply()}});
+$("#ccats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){cs.c=b.dataset.c;cs.more=0;compApply()}});
 // competitions: category + status + search + sort, 8 at first with Show more / Show less (no reload)
-const clist=$("#clist"),ccards=$$("#clist .comp"),cs={c:new URLSearchParams(location.search).get("cat")||"",q:"",st:"active",sort:"rec",more:false},PREVIEW=8,cq=$("#c-q"),cmore=$("#c-more");
+const clist=$("#clist"),ccards=$$("#clist .comp"),cs={c:new URLSearchParams(location.search).get("cat")||"",q:"",st:"active",sort:"rec",more:0,anim:false},STEP=6,BASE=6,cq=$("#c-q"),cmore=$("#c-more");
 const inCat=(c,k)=>!k||(k==="Online"?c.dataset.online==="1":c.dataset.cat===k);   // "Online" cuts across the other categories
 function compMatch(c,withCat){const d=c.dataset,qq=cs.q.trim().toLowerCase();
  const stOk=cs.st==="active"?(d.st==="open"||d.st==="closing"||d.st==="unknown"):cs.st==="saved"?d.saved==="1":cs.st==="fy"?d.fy==="1":d.st===cs.st;
@@ -28,14 +28,20 @@ function compMatch(c,withCat){const d=c.dataset,qq=cs.q.trim().toLowerCase();
 function compApply(){const rank={closing:0,open:1,unknown:2,past:3};
  const key={rec:c=>(1-(+c.dataset.fy))*1e7+rank[c.dataset.st]*100000+(+c.dataset.days),deadline:c=>(c.dataset.st==="unknown"?1e9:0)+Math.abs(+c.dataset.days),new:c=>-(+c.dataset.id)}[cs.sort];
  ccards.slice().sort((a,b)=>key(a)-key(b)).forEach(c=>clist.appendChild(c));
- let n=0;$$("#clist .comp").forEach(c=>{const ok=compMatch(c,true);c.hidden=!ok||(!cs.more&&n>=PREVIEW);n+=ok});
+ // "For you" competitions first (when nothing is searched); the rest come STEP at a time with "Show more"
+ const all=$$("#clist .comp"),okL=all.map(c=>compMatch(c,true)),fyFirst=!cs.q.trim()&&cs.st!=="fy"&&all.some((c,i)=>okL[i]&&c.dataset.fy==="1");
+ let n=0,extra=0,left=0,k=0;all.forEach((c,i)=>{const ok=okL[i];n+=ok;if(!ok){c.hidden=true;return}
+  if(fyFirst&&c.dataset.fy==="1"){c.hidden=false;return}
+  const vis=extra<(fyFirst?0:BASE)+cs.more;extra++;if(!vis)left++;
+  if(vis&&c.hidden&&cs.anim){c.classList.remove("reveal-in");void c.offsetWidth;c.style.setProperty("--rd",(k++%STEP)*60+"ms");c.classList.add("reveal-in")}
+  c.hidden=!vis});cs.anim=false;
  $$("#ccats .chip").forEach(b=>{b.classList.toggle("on",b.dataset.c===cs.c);b.setAttribute("aria-pressed",b.dataset.c===cs.c)});
  $$("#ccats .ccount").forEach(sp=>{const k=sp.dataset.n;sp.textContent=ccards.filter(c=>compMatch(c,false)&&inCat(c,k)).length});
- cmore.hidden=n<=PREVIEW;cmore.textContent=cs.more?{{ "Show less"|tr|tojson }}:{{ "Show more"|tr|tojson }}+" ("+(n-PREVIEW)+")";cmore.setAttribute("aria-expanded",cs.more);
+ cmore.hidden=left===0;cmore.textContent={{ "Show more"|tr|tojson }}+" ("+left+")";
  $("#c-count").textContent={% if lang == "zh" %}`${n} 個比賽`{% else %}`${n} competition${n==1?"":"s"}`{% endif %};$("#c-empty").hidden=n>0}
-cmore.onclick=()=>{cs.more=!cs.more;compApply();if(!cs.more)$("#comps").scrollIntoView({block:"start"})};
-let ctm;cq.addEventListener("input",()=>{clearTimeout(ctm);ctm=setTimeout(()=>{cs.q=cq.value;cs.more=false;compApply()},120)});
-$("#c-st").onchange=e=>{cs.st=e.target.value;cs.more=false;compApply()};$("#c-sort").onchange=e=>{cs.sort=e.target.value;compApply()};
+cmore.onclick=()=>{cs.more+=STEP;cs.anim=true;compApply()};
+let ctm;cq.addEventListener("input",()=>{clearTimeout(ctm);ctm=setTimeout(()=>{cs.q=cq.value;cs.more=0;compApply()},120)});
+$("#c-st").onchange=e=>{cs.st=e.target.value;cs.more=0;compApply()};$("#c-sort").onchange=e=>{cs.sort=e.target.value;compApply()};
 document.addEventListener("mm:saved",e=>{if(clist.contains(e.detail.form))compApply()});
 compApply()})();
 </script>
