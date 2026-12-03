@@ -1336,3 +1336,14 @@ h1,h2,h3{font-weight:600}
 .tilt,.card.link.tilt:hover{transform:none}.tilt::before{display:none}.tilt:hover{box-shadow:none}
 .card.link:hover,.chip:hover,nav>a:hover,.lk:hover,.links>a:hover,.glink:hover,.na .npost:hover,.prow:hover,.plink:hover{transform:none}
 .savebtn.pop{animation:none}
+/* ---- top bar: one centered capsule that floats 12px under the top edge (the page shows around it) ---- */
+.top{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;padding:12px 12px 0;pointer-events:none}
+:root[data-mode=dark] .top{background:none;border-bottom:0}
+.top nav.topnav,.top nav.topnav.na{pointer-events:auto;width:fit-content;max-width:1240px;margin:0 auto;padding:6px 6px 6px 18px;gap:1.25rem;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 84%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgb(20 10 40/.10)}
+:root[data-mode=dark] .top nav.topnav{box-shadow:0 8px 24px rgb(0 0 0/.35)}
+.top .na .nlinks a,.na .nlinks a{border-radius:999px}
+.na .nlinks a.on{background:var(--soft)}.na .nlinks a.on::after{display:none}
+.na .npost,.na .nlogin{border-radius:999px}
+.na .npost:hover{transform:none}
+@media(max-width:899px){.top nav.topnav,.top nav.topnav.na{width:auto;gap:.75rem;padding:6px 6px 6px 14px}}
+@media(max-width:699px){.top{padding:8px 8px 0}.top nav.topnav,.top nav.topnav.na{border-radius:18px;padding:6px 6px 6px 12px;gap:.5rem}}
