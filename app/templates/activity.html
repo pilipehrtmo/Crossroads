@@ -5,7 +5,7 @@
 {% if user.role == "faculty" and not user.is_faculty %}<p class="box">Your professor account is not verified yet. <a href="/verification">See what's needed</a>.</p>{% elif user.is_faculty %}<p class="box">Feedback requests, the projects you supervise and your research positions are on your <a href="/advisor">advisor dashboard</a>.</p>{% endif %}
 {% if fb %}<h2>Advisor feedback for your team <span class="count">{{ fb|length }}</span></h2>
 <div class="dlist">{% for t in fb %}{% set p = fbp.get(t.project_id) %}<a class="drow" href="/projects/{{ t.project_id }}#t{{ t.id }}"><span class="dmain"><b>{{ t.body|truncate(90, True, "…") }}</b><small class="muted">{{ p.title if p else "" }} · {{ t.category }} · {{ (t.last_at or t.created)|ago }}</small></span><span class="badge b-open">Reply or resolve</span></a>{% endfor %}</div>{% endif %}
-{% if feed %}<h2>Recent activity <a class="fine" href="/notifications">See all</a></h2>
+{% if feed %}<div class="sechead"><h2>Recent activity</h2><a class="seeall" href="/notifications">See all<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 <ul class="nlist afeed">{% for n in feed %}<li class="{{ 'unread' if not n.read_at }}"><a href="/notifications/{{ n.id }}/go"><span class="ndot" aria-hidden="true"></span><span class="ntext">{{ n.text }}</span><small class="muted">{{ n.created|ago }}</small></a></li>{% endfor %}</ul>{% endif %}
 <h2>Your projects</h2>
 {% if not mine %}<p class="card muted">You have not posted a project yet. <a href="/projects/new">Post one</a>.</p>{% endif %}

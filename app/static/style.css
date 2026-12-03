@@ -1362,3 +1362,8 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 .pmore{display:flex;justify-content:center;align-items:center;gap:.75rem;margin:1rem 0 0}.pmore .muted{font-size:.9rem}
 .top nav.topnav>a.brand{padding-block:.3rem}.top nav.topnav>a.brand:hover{color:var(--pri-ink)}
 .cmore{display:flex;justify-content:center;gap:.75rem;flex-wrap:wrap}
+/* section header: title on the left, a quiet "See all" link on the far right */
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1.6rem 0 .6rem}.sechead h2{margin:0}
+.seeall{display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .75rem;border-radius:999px;font-size:.9rem;font-weight:500;color:var(--mut);text-decoration:none;white-space:nowrap;transition:color .15s,background-color .15s}
+.seeall svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.seeall:hover{color:var(--ink);background:var(--soft)}.seeall:hover svg{transform:translateX(2px)}.seeall:active{transform:scale(.97)}
