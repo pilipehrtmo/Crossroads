@@ -21,7 +21,7 @@
 {% if multi_school %}<div class="r-student r-other" hidden>{{ unit_picker(f.get("institution", "0002") or "0002", key=f.get("unit_key", ""), text=f.get("unit_text", ""), required=False) }}</div>
 <script>(()=>{const i=document.getElementById("inst"),s=document.getElementById("s"),h=document.getElementById("sidh");if(!i||!s)return;
 const dp=document.getElementById("dp"),dl=document.createElement("datalist");dl.id="unitlist";document.body.appendChild(dl);const cache={};
-const units=async c=>{if(cache[c])return cache[c];try{const r=await fetch("/api/units/"+encodeURIComponent(c));cache[c]=r.ok?(await r.json()).units||[]:[]}catch(e){cache[c]=[]}return cache[c]};
+const units=async c=>{if(cache[c])return cache[c];try{const r=await fetch("/api/units/"+encodeURIComponent(c)+"?v="+encodeURIComponent(document.documentElement.dataset.uv||""));cache[c]=r.ok?(await r.json()).units||[]:[]}catch(e){cache[c]=[]}return cache[c]};
 const sync=async()=>{const n=i.value==="0002"||!i.value,fac=document.querySelector("input[name=role]:checked")?.value==="faculty";
  /* departments always follow the chosen university: NTHU's own list for NTHU, that school's official list for every other one */
  document.querySelectorAll(".r-nthu").forEach(e=>e.hidden=!n||fac);document.querySelectorAll(".r-other").forEach(e=>e.hidden=n||fac);

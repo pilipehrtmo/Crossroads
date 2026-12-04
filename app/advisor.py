@@ -77,6 +77,8 @@ def hours_ok(v):
 # ---------- research supervision on the project page ----------
 STATE_LABEL = {"open": "Open", "in_progress": "In progress", "submitted": "Submitted for review", "resolved": "Resolved", "reopened": "Reopened"}
 templates.env.globals["STATE_LABEL"] = STATE_LABEL
+from .academics import UNITS_EN_VERSION as _UV
+templates.env.globals["UNITS_V"] = _UV   # data version in the department-list URL, so browsers never keep an older list
 
 def is_done(t): return t.state == "resolved"
 

@@ -492,7 +492,7 @@ document.addEventListener("change", e => {
       if (cache[code]) { items = cache[code]; state(); return; }
       loading = true; state();
       try {
-        const r = await fetch("/api/units/" + encodeURIComponent(code), { headers: { "Accept": "application/json" }, credentials: "same-origin" });
+        const r = await fetch("/api/units/" + encodeURIComponent(code) + "?v=" + encodeURIComponent(document.documentElement.dataset.uv || ""), { headers: { "Accept": "application/json" }, credentials: "same-origin" });
         const j = r.ok ? await r.json() : { units: [] };
         if (inst !== code) return;   // the school changed while this was loading
         items = cache[code] = (j.units || []).map(u => prep({ v: u.k, zh: u.zh, en: u.en, tr: !!u.tr, g: u.col + (u.col_en ? " · " + u.col_en : ""), extra: u.col, tag: K(u.kind) }));
