@@ -21,7 +21,7 @@ Security: documents live in a separate PRIVATE bucket (storage.verify_backend), 
 page, email or URL ever contains the storage key. Images are re-encoded (removes location and camera data); PDFs with
 scripts, attachments or launch actions are refused.
 """
-import io, os, secrets
+import io, json, os, secrets
 from datetime import datetime, timedelta
 from fastapi import Request, Depends, Form, HTTPException, UploadFile, File
 from fastapi.responses import Response
@@ -161,11 +161,16 @@ def submit_clean(s, user, doc_type, checked, note="") -> bool:
     s.add(r); again = state(u) in ("action_required", "rejected", "expired")
     u.student_status = "needs_review"; s.commit(); s.refresh(r)
     log(s, u.id, "submitted", u.id, r.id, "resubmitted" if again else note); s.commit()
-    from .notify import notify
-    admins = [a.id for a in s.exec(select(User).where(User.is_admin == True)).all()]
-    notify(s, admins, "verify_queue", f"{u.name or u.handle} sent a student verification document", "/admin/verification", None, u.id)
-    start_check(r.id)
+    start_check(r.id)       # the automatic check runs first; admins are only told when it can't confirm the document
     return True
+
+
+def ask_admins(s, r, u, res):
+    """Bell notification to every admin: this document needs a person, and why."""
+    from .notify import notify
+    why = vfails(json.dumps(res)) if res else "it could not be read automatically"
+    admins = [a.id for a in s.exec(select(User).where(User.is_admin == True)).all()]
+    notify(s, admins, "verify_queue", f"Check {u.name or u.handle}'s student document by hand: {why}", "/admin/verification", None, u.id)
 
 
 def approve(s, r, u, reviewer_id, note=""):
@@ -182,10 +187,9 @@ def approve(s, r, u, reviewer_id, note=""):
 CHECK_ASYNC = os.getenv("VERIFY_CHECK_ASYNC", "1") != "0"
 
 
-def run_check(rid: int, auto: bool = True) -> dict | None:
+def run_check(rid: int, auto: bool = True, tell_admins: bool = True) -> dict | None:
     """Read and check one waiting document; approve it when every check passes (and VERIFY_AUTO is not 0).
     Stores the result on the request. Safe to call again (an admin can re-run it)."""
-    import json
     from . import idocr, idcheck
     from .models import Affiliation, Institution
     with Session(engine) as s:
@@ -193,7 +197,9 @@ def run_check(rid: int, auto: bool = True) -> dict | None:
         if not r or not r.storage_key: return None
         u = s.get(User, r.user_id)
         try: data = storage.verify_backend().get(r.storage_key)
-        except Exception: return None
+        except Exception:
+            if tell_admins: ask_admins(s, r, u, None)
+            return None
         lines = idocr.read_pdf(data) if r.mime == "application/pdf" else idocr.read_image(data)
         aff = s.exec(select(Affiliation).where(Affiliation.user_id == u.id, Affiliation.current == True)).first()
         inst = s.get(Institution, aff.institution_id) if aff else None
@@ -206,6 +212,8 @@ def run_check(rid: int, auto: bool = True) -> dict | None:
         log(s, u.id, "checked", None, r.id, res["verdict"]); s.commit()
         if auto and res["verdict"] == "approve" and os.getenv("VERIFY_AUTO", "1") != "0" and r.state == "needs_review" and state(u) == "needs_review":
             approve(s, r, u, None, "automatic check: all checks passed")
+        elif tell_admins and r.state == "needs_review":
+            ask_admins(s, r, u, res)
         return res
 
 
@@ -251,7 +259,9 @@ def queue(req: Request, user=Depends(me), s: Session = Depends(get_session)):
     ids = {r.user_id for r in waiting + recent}
     people = {u.id: u for u in s.exec(select(User).where(User.id.in_(ids or [-1]))).all()}
     legacy_n = len([u for u in s.exec(select(User).where(User.verified == True, User.is_admin == False, User.is_faculty == False)).all() if legacy(u)])
-    return render(req, "admin_verify.html", user, waiting=waiting, recent=recent, people=people, types=DOC_TYPES, legacy_n=legacy_n,
+    from .models import Affiliation
+    sids = {a.user_id: a.student_id for a in s.exec(select(Affiliation).where(Affiliation.user_id.in_(ids or [-1]), Affiliation.current == True)).all() if a.student_id}
+    return render(req, "admin_verify.html", user, waiting=waiting, recent=recent, people=people, types=DOC_TYPES, legacy_n=legacy_n, sids=sids,
                   notice=req.query_params.get("n", ""))
 
 
@@ -274,7 +284,7 @@ def admin_check(rid: int, user=Depends(me), s: Session = Depends(get_session)):
     admin_only(user)
     r = s.get(SV, rid)
     if not r or r.state != "needs_review": return go("/admin/verification")
-    res = run_check(rid)
+    res = run_check(rid, tell_admins=False)      # an admin is already looking: no extra bell
     return go("/admin/verification?n=" + ("auto" if res and res["verdict"] == "approve" else "checked" if res else "nocheck"))
 
 

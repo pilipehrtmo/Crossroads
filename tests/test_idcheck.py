@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 from sqlmodel import Session, select
 from app.main import app
 from app.db import engine, init_db
-from app.models import User, StudentVerification as SV, VerificationEvent as VE, Institution, Affiliation
+from app.models import User, StudentVerification as SV, VerificationEvent as VE, Institution, Affiliation, Notification
 from app.security import hash_password
 from app import storage, idocr, idcheck
 
@@ -34,7 +34,7 @@ def env():
     from app.main import HITS; HITS.clear()
     storage.set_verify_backend(storage.LocalStorage(tempfile.mkdtemp()))
     with Session(engine) as s:
-        for t in (VE, SV, Affiliation, User, Institution):
+        for t in (Notification, VE, SV, Affiliation, User, Institution):
             for row in s.exec(select(t)).all(): s.delete(row)
         s.commit()
         nthu = Institution(moe_code="0002", name_zh="國立清華大學", name_en="National Tsing Hua University")
@@ -128,3 +128,13 @@ def test_admin_panel_shows_waiting_documents_and_can_rerun_the_check(env, monkey
 def test_dates_and_roc_years():
     assert idcheck.dates_in("有效期限 116/08/31") == [date(2027, 8, 31)]
     assert idcheck.dates_in("Valid 2027-09-30, issued 2023.09.01") == [date(2027, 9, 30), date(2023, 9, 1)]
+
+
+@needs_ocr
+def test_admins_get_a_bell_only_when_the_check_needs_a_person(env):
+    bells = lambda: [n.text for n in Session(engine).exec(select(Notification).where(Notification.user_id == env["adm"], Notification.kind == "verify_queue")).all()]
+    send(login("ming@x.tw"), card())                       # passes: approved, nobody is bothered
+    assert bells() == []
+    send(login("mei@x.tw"), card(name="陳美玲  CHEN, MEI-LING", sid="112062599"))   # number differs: a person must look
+    b = bells()
+    assert len(b) == 1 and "Mei-Ling" in b[0] and "student number" in b[0]
