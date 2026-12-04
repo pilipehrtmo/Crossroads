@@ -511,13 +511,21 @@ class AcademicUnit(SQLModel, table=True):   # an official department, graduate i
     college_zh: str = ""       # college or faculty as the MOE list names it
     college_en: str = ""
     name_zh: str
-    name_en: str = ""          # only when a source pairs it with name_zh for this school; never translated
-    en_status: str = ""        # "verified" / "needs_review" / "" (no English name)
+    name_en: str = ""          # English name; where it came from is en_status + en_source
+    en_status: str = ""        # "verified" (school's own English page or an MOE list), "team" (checked by the team),
+                               # "translated" (our translation, data/sources/units_en/glossary.tsv), "needs_review", "" (none)
     en_source: str = ""
     kind: str = "department"   # department / institute / program / other
     source_url: str = ""
     source_year: str = ""
     active: bool = True        # never deleted: a unit missing from a newer list is only marked inactive by a person
+
+
+class DataVersion(SQLModel, table=True):   # which versioned data update has run on this database (academics.refresh_units)
+    key: str = Field(primary_key=True)
+    version: str = ""
+    applied_at: NaiveDatetime = Field(default_factory=datetime.utcnow)
+    summary: str = ""          # counts logged at the time, for admins
 
 
 class Affiliation(SQLModel, table=True):   # a person's academic home; past ones are kept with current = False

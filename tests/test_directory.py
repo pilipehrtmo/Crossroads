@@ -46,9 +46,9 @@ def test_directory_import_is_additive_and_never_overwrites(db):
     assert len(db.exec(select(Institution)).all()) == 139
 
 
-def test_no_english_name_is_invented_for_units(db):
+def test_every_unit_english_name_has_a_source(db):
     rows = db.exec(select(AcademicUnit)).all()
-    assert all(u.en_source for u in rows if u.name_en)                            # every English name has its source
+    assert all(u.en_source and u.en_status in ("verified", "team", "translated") for u in rows if u.name_en)   # every English name says where it came from
     nthu = code(db, "0002")
     cs = db.exec(select(AcademicUnit).where(AcademicUnit.institution_id == nthu.id, AcademicUnit.name_zh == "資訊工程學系")).first()
     assert cs and cs.name_en == "Department of Computer Science"                 # paired from NTHU's reviewed catalog

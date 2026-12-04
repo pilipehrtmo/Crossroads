@@ -38,13 +38,28 @@ python -m app.academics check      # counts that must match
 ## Bilingual university and department directory
 
 `data/institutions_directory.csv` (139 schools, Chinese + English names with source and status, search abbreviations) and
-`data/academic_units.csv` (3,585 official units from the MOE 114 department list, English only where a source pairs it)
-are built by `scripts/build_directory.py` from the saved official sources in `data/sources/`. Coverage and the lists
-of names still to check are in `data/research/`. Load them with the dry-run-first commands:
+`data/academic_units.csv` (3,585 official units from the MOE 114 department list) are built by
+`scripts/build_directory.py` from the saved official sources in `data/sources/`. Coverage and the lists of names still to
+check are in `data/research/`. Load them with the dry-run-first commands:
 
 ```
 python -m app.academics names            # report; add --apply to fill EMPTY English names / abbreviations only
 python -m app.academics units            # report; add --apply to add missing units (never deletes or renames)
+```
+
+Every unit has an English name, and `en_status` says where it came from: `verified` (the school's own English page,
+NTHU's catalog or the MOE English-taught programme list; `en_source` is the link), `team` (the team's spreadsheet) or
+`translated` (our translation from `data/sources/units_en/glossary.tsv`, one English rendering per Chinese field name).
+`scripts/build_unit_names.py` fills them (never replacing a name that is set) and writes `data/units_en_report.md`
+(counts per source and school, checks, a 60-name spot-check sample); `--team <file>` takes the team's spreadsheet.
+
+Production gets new names without a shell: at start-up `academics.refresh_units` runs `units` in fill-empty-only mode
+once per `UNITS_EN_VERSION` (stored in the `dataversion` table). It never adds, renames, deletes or moves a unit,
+never replaces a set English name and never touches affiliations. To see what the next start would do:
+
+```
+python -m app.academics unit-names       # dry run of the start-up step (it writes nothing)
+python -m app.academics units --fill-only   # the same fill, as a report; add --apply to run it by hand
 ```
 
 ## Matching: skill coverage, optionally helped by MiniLM

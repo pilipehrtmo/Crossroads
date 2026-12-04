@@ -22,13 +22,16 @@ Safe migration (python -m app.academics ...), every step dry-run unless --apply:
              directory links that are still empty; never touches moe_code, name_zh, ids, or an English name already set
   units      official departments / institutes / programmes (data/academic_units.csv, MOE 114) for every school;
              adds missing rows only, fills an empty English name only, never deletes or renames a unit
+             (--fill-only: fills empty English names and college names, adds nothing)
+  unit-names the versioned start-up step (refresh_units) as a dry run: what the next start would fill, and whether it
+             would run at all on this database
   check      counts that must match after migrating (users vs current affiliations, duplicates)
 Rollback: MULTI_SCHOOL=0 hides the new sign-up fields; affiliations are additive and can be ignored or deleted.
 """
 import csv, os, re, sys
 from datetime import datetime
 from sqlmodel import Session, select
-from .models import User, Institution, InstitutionDomain, StudentIdRule, Affiliation, AcademicUnit
+from .models import User, Institution, InstitutionDomain, StudentIdRule, Affiliation, AcademicUnit, DataVersion
 
 HERE = os.path.dirname(__file__)
 CSV = os.path.join(HERE, "..", "data", "institutions_moe.csv")
@@ -119,7 +122,7 @@ def _ident_cache():
             _ID["unit"] = {}
             if want:
                 for un in s.exec(select(AcademicUnit).where(AcademicUnit.unit_code.in_([c for _, c in want]))).all():
-                    if (un.institution_id, un.unit_code) in want: _ID["unit"][(un.institution_id, un.unit_code)] = (un.name_zh, un.name_en)
+                    if (un.institution_id, un.unit_code) in want: _ID["unit"][(un.institution_id, un.unit_code)] = (un.name_zh, en_of(un))
         _ID["at"] = time.time()
     return _ID
 
@@ -156,8 +159,9 @@ def ident(u, lang="en"):
 
 
 def unit_name(u, lang="en"):
-    """An official unit of another school linked on the person's current affiliation, in the reader's language when a
-    verified English name exists (otherwise the official Chinese name); "" when the department was typed."""
+    """An official unit of another school linked on the person's current affiliation, in the reader's language: the
+    English name in English (verified, team or translated), the official Chinese name in Chinese or when there is no
+    English name; "" when the department was typed."""
     if not u or not getattr(u, "id", None): return ""
     a = _ident_cache()["aff"].get(u.id)
     if not a or not (a[2] or "").startswith("moe:"): return ""
@@ -193,6 +197,14 @@ def search_list(s):
     return [dict(c=i.moe_code, zh=i.name_zh, en=i.name_en, a=i.aliases) for i in rows]
 
 
+SHOWN_EN = ("verified", "team", "translated")   # English names the site shows; "needs_review" ones stay hidden
+
+
+def en_of(un):
+    """The English name of a unit the site may show, "" otherwise."""
+    return un.name_en if un and un.name_en and un.en_status in SHOWN_EN else ""
+
+
 KINDS = {"department": ("Department", "學系"), "institute": ("Graduate institute", "研究所"), "program": ("Degree programme", "學位學程"), "other": ("Unit", "單位")}
 
 
@@ -201,8 +213,8 @@ def units_of(s, inst):
     if not inst: return []
     rows = s.exec(select(AcademicUnit).where(AcademicUnit.institution_id == inst.id, AcademicUnit.active == True)
                   .order_by(AcademicUnit.college_zh, AcademicUnit.unit_code)).all()
-    return [dict(k="moe:" + u.unit_code, zh=u.name_zh, en=u.name_en if u.en_status == "verified" else "", col=u.college_zh,
-                 col_en=u.college_en, kind=u.kind) for u in rows]
+    return [dict(k="moe:" + u.unit_code, zh=u.name_zh, en=en_of(u), tr=bool(en_of(u)) and u.en_status == "translated",
+                 col=u.college_zh, col_en=u.college_en, kind=u.kind) for u in rows]
 
 
 def find_unit(s, inst, key):
@@ -322,18 +334,21 @@ def do_names(s, apply=False):
     return out
 
 
-def do_units(s, apply=False):
-    """Dry-run report (or apply) of the official unit list. Adds units that are missing, fills an empty English name;
-    never deletes, renames or moves a unit, and never changes anyone's affiliation."""
+def do_units(s, apply=False, fill_only=False):
+    """Dry-run report (or apply) of the official unit list. Adds units that are missing, fills an empty English name
+    (and an empty English college name); never deletes, renames or moves a unit, never replaces an English name that is
+    already set, and never changes anyone's affiliation. fill_only: add nothing, only fill empty English names."""
     insts = {i.moe_code: i for i in s.exec(select(Institution)).all()}
     have = {(u.institution_id, u.unit_code): u for u in s.exec(select(AcademicUnit)).all()}
-    out = dict(add=0, fill_en=0, same=0, unknown_school=set(), name_changed=[], per_school={}, rows=0)
+    out = dict(add=0, fill_en=0, fill_college=0, same=0, unknown_school=set(), name_changed=[], per_school={}, rows=0,
+               by_status={}, fill_only=fill_only)
     for r in _read_pipe(UNITS_CSV):
         out["rows"] += 1
         i = insts.get(r["moe_code"])
         if not i: out["unknown_school"].add(r["moe_code"]); continue
         u = have.get((i.id, r["unit_code"]))
         if u is None:
+            if fill_only: continue   # a new unit is added only by the reviewed "units --apply" command, never at start-up
             out["add"] += 1; out["per_school"][r["moe_code"]] = out["per_school"].get(r["moe_code"], 0) + 1
             if apply:
                 u = AcademicUnit(institution_id=i.id, unit_code=r["unit_code"], college_zh=r["college_zh"], college_en=r["college_en"],
@@ -341,11 +356,16 @@ def do_units(s, apply=False):
                                  kind=r["kind"], source_url=r["source"], source_year=r["source_year"])
                 s.add(u); have[(i.id, r["unit_code"])] = u
         else:
-            if u.name_zh != r["name_zh"]: out["name_changed"].append((r["moe_code"], r["unit_code"], u.name_zh, r["name_zh"]))   # reported, not changed
-            elif r["name_en"] and not u.name_en:
-                out["fill_en"] += 1
-                if apply: u.name_en, u.en_status, u.en_source = r["name_en"], r["en_status"], r["en_source"]; s.add(u)
-            else: out["same"] += 1
+            if u.name_zh != r["name_zh"]: out["name_changed"].append((r["moe_code"], r["unit_code"], u.name_zh, r["name_zh"])); continue   # reported, not changed
+            changed = False
+            if r["name_en"] and not u.name_en:
+                out["fill_en"] += 1; out["by_status"][r["en_status"]] = out["by_status"].get(r["en_status"], 0) + 1; changed = True
+                if apply: u.name_en, u.en_status, u.en_source = r["name_en"], r["en_status"], r["en_source"]
+            if r["college_en"] and not u.college_en and u.college_zh == r["college_zh"]:
+                out["fill_college"] += 1; changed = True
+                if apply: u.college_en = r["college_en"]
+            if changed and apply: s.add(u)
+            if not changed: out["same"] += 1
     if apply: s.commit(); forget_ident()
     out["unknown_school"] = sorted(out["unknown_school"]); out["schools"] = len(out["per_school"]); out["applied"] = apply
     del out["per_school"]
@@ -360,6 +380,30 @@ def bootstrap(s):
     n = do_names(s, apply=True); u = do_units(s, apply=True)
     return dict(names_set=n["set_en_n"], aliases_set=n["set_aliases"], name_conflicts=len(n["conflicts"]), units_added=u["add"],
                 unit_name_changes=len(u["name_changed"]))
+
+
+UNITS_EN_VERSION = "units-en-2026-12-1"   # bump when data/academic_units.csv gains English names production should get
+UNITS_EN_KEY = "academic_units_en"
+
+
+def refresh_units(s, apply=True):
+    """Start-up step for a database whose department table is already filled (so bootstrap no longer runs): once per
+    UNITS_EN_VERSION, run do_units in fill-empty-only mode and record the version. Never adds, renames, deletes or
+    moves a unit, never replaces an English name that is set (a verified name stays), never touches affiliations.
+    Returns None when there is nothing to do (no departments yet, or this version already ran), else the counts.
+    apply=False: the dry run (what the next start would do), nothing written."""
+    if s.exec(select(AcademicUnit.id)).first() is None: return None   # empty table: bootstrap loads everything instead
+    done = s.get(DataVersion, UNITS_EN_KEY)
+    if done and done.version == UNITS_EN_VERSION: return None if apply else dict(version=UNITS_EN_VERSION, already_applied=True)
+    r = do_units(s, apply=apply, fill_only=True)   # commits the names when apply
+    out = dict(version=UNITS_EN_VERSION, filled_en=r["fill_en"], by_status=r["by_status"], filled_college=r["fill_college"],
+               unchanged=r["same"], name_changes_reported=len(r["name_changed"]), unknown_schools=len(r["unknown_school"]),
+               previous=done.version if done else "", applied=apply)
+    if apply:
+        row = done or DataVersion(key=UNITS_EN_KEY)
+        row.version, row.applied_at, row.summary = UNITS_EN_VERSION, datetime.utcnow(), str({k: v for k, v in out.items() if k != "applied"})[:500]
+        s.add(row); s.commit()
+    return out
 
 
 def do_check(s):
@@ -377,6 +421,9 @@ if __name__ == "__main__":
     init_db()
     cmd, apply = (sys.argv[1] if len(sys.argv) > 1 else "check"), "--apply" in sys.argv
     with Session(engine) as s:
-        out = {"import": do_import, "migrate": do_migrate, "research": do_research, "names": do_names, "units": do_units}.get(cmd, lambda s, apply=False: do_check(s))(s, apply) if cmd != "check" else do_check(s)
+        if cmd == "unit-names": out = refresh_units(s, apply=False)   # dry run only: the real one runs at start-up
+        elif cmd == "units": out = do_units(s, apply, fill_only="--fill-only" in sys.argv)
+        else: out = {"import": do_import, "migrate": do_migrate, "research": do_research, "names": do_names}.get(cmd, lambda s, apply=False: do_check(s))(s, apply) if cmd != "check" else do_check(s)
     print(out)
-    if cmd in ("import", "migrate", "research", "names", "units") and not apply: print("dry run: nothing written (add --apply)")
+    if cmd == "unit-names": print("dry run: nothing written (this step runs by itself at the next start, once per version)")
+    elif cmd in ("import", "migrate", "research", "names", "units") and not apply: print("dry run: nothing written (add --apply)")

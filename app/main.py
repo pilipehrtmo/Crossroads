@@ -82,6 +82,11 @@ async def lifespan(app):
             with Session(engine) as s0: r = AC.bootstrap(s0)
             if r: print(">>> startup: directory loaded", r, flush=True)
         except Exception as e: print(">>> startup: directory load skipped:", type(e).__name__, str(e)[:200], flush=True)
+        try:   # English department names for an already-filled table: fill-empty-only, once per data version
+            from . import academics as AC
+            with Session(engine) as s0: r = AC.refresh_units(s0)
+            if r: print(">>> startup: department English names", r, flush=True)
+        except Exception as e: print(">>> startup: department English names skipped:", type(e).__name__, str(e)[:200], flush=True)
     if not DEMO_DATA: seed_examples()
     if DEMO_DATA:
         from .demo_data import seed_demo; seed_demo(); print(">>> DEMO MODE: sample teams loaded into a separate database. Do not share this server with real users.")
@@ -283,7 +288,7 @@ def my_affiliation(u):
         un = AC.find_unit(s, i, a.unit_key) if a.unit_key.startswith("moe:") else None
         lab = (i.name_zh + (" · " + i.name_en if i.name_en else "")) if i else ""
         return dict(code=i.moe_code if i else "", inst_label=lab, unit_key=a.unit_key if un else "",
-                    unit_label=(un.name_zh + (" · " + un.name_en if un.name_en and un.en_status == "verified" else "")) if un else "")
+                    unit_label=(un.name_zh + (" · " + AC.en_of(un) if AC.en_of(un) else "")) if un else "")
 
 
 templates.env.globals["my_affiliation"] = my_affiliation
