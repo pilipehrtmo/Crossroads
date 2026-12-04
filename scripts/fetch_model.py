@@ -100,8 +100,12 @@ def fetch_ocr():
     try:
         if all(os.path.exists(os.path.join(OCR_DIR, f)) and sha256(os.path.join(OCR_DIR, f)) == d for f, d in OCR_FILES.items()):
             print("ok (already there)  ocr models"); return
-        whl = os.path.join(OCR_DIR, "rapidocr.whl")
-        fetch(OCR_WHEEL[0], whl, OCR_WHEEL[1])
+        import glob, subprocess
+        for f in glob.glob(os.path.join(OCR_DIR, "rapidocr_onnxruntime-*.whl")): os.remove(f)
+        subprocess.run([sys.executable, "-m", "pip", "download", "--no-deps", "--only-binary=:all:", "-q", "-d", OCR_DIR,
+                        "rapidocr_onnxruntime==1.4.4"], check=True)        # pip finds the file on PyPI; we still check its sha256
+        whl = glob.glob(os.path.join(OCR_DIR, "rapidocr_onnxruntime-*.whl"))[0]
+        if sha256(whl) != OCR_WHEEL[1]: raise RuntimeError("rapidocr wheel checksum differs")
         with zipfile.ZipFile(whl) as z:
             for f, d in OCR_FILES.items():
                 p = os.path.join(OCR_DIR, f)
