@@ -1393,3 +1393,9 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 .start-b{display:inline-flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 .pq-why{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}.pq-why input{flex:1 1 16rem;min-width:0;margin:0}.pq-why button{margin:0}
 .vchecks b{min-width:3.6rem;text-align:center}
+
+/* admin users: buttons on one row (password link, ban), withdraw badge underneath */
+.uacts{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem}
+.uacts>.acts{flex-wrap:nowrap}
+.uacts .uwd>summary{cursor:pointer}
+.uacts .uwd[open]{display:flex;flex-direction:column;gap:.5rem}
