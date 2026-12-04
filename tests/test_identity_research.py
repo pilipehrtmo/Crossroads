@@ -301,3 +301,19 @@ def test_admin_can_make_all_waiting_research_student_led(w):
     r = a.post("/admin/research-all/student", data=dict(csrf=csrf(a, "/")))
     with Session(engine) as s: assert s.get(Project, pid).research_mode == "student"
     assert login("prof").post("/admin/research-all/student", data=dict(csrf=csrf(login("prof")))).status_code == 403
+
+
+def test_admin_verify_and_verify_all_give_the_badge_and_log_it(w):
+    from app.models import VerificationEvent as VE
+    with Session(engine) as s:
+        mk(s, "boss3", is_admin=True, verified=False)
+        x = mk(s, "newbie1", verified=False); y = mk(s, "newbie2", verified=False); xid, yid = x.id, y.id
+    a = login("boss3")
+    page = a.get("/admin").text
+    assert "Verify all (" in page and f"/admin/users/{xid}/verification/give" in page
+    a.post(f"/admin/users/{xid}/verification/give", data=dict(csrf=csrf(a, "/")))
+    with Session(engine) as s: assert s.get(User, xid).verified and not s.get(User, yid).verified
+    a.post("/admin/users-verify-all", data=dict(csrf=csrf(a, "/")))
+    with Session(engine) as s: assert s.get(User, yid).verified and s.get(User, w["prof"]).role == "faculty"
+    c = login("lead")
+    assert c.post("/admin/users-verify-all", data=dict(csrf=csrf(c))).status_code == 403

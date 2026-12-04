@@ -328,6 +328,36 @@ def revoke_user(uid: int, reason: str = Form(""), user=Depends(me), s: Session =
     return go("/admin/verification?n=done")
 
 
+def give_badge(s, u, admin_id, note="Verified by an admin without a document"):
+    """An admin gives the badge directly (they know the student). Logged as 'manual' with who did it."""
+    from .notify import notify
+    now = datetime.utcnow()
+    u.student_status, u.verified, u.verify_expires_at, u.verified_at = "verified", True, expiry(now, renewal_for(u)), now
+    log(s, u.id, "manual", admin_id, None, note)
+    notify(s, [u.id], "verification", "An admin verified your account. You now have the Verified student badge.", "/verify-student", None, admin_id)
+
+
+def _can_badge(u):
+    return u and not (u.verified or u.is_admin or u.is_faculty or u.banned or u.role == "faculty")
+
+
+@app.post("/admin/users/{uid}/verification/give")
+def give_user(uid: int, user=Depends(me), s: Session = Depends(get_session)):
+    admin_only(user)
+    u = s.get(User, uid)
+    if _can_badge(u): give_badge(s, u, user.id); s.commit()
+    return go("/admin?un=verified#users")
+
+
+@app.post("/admin/users-verify-all")
+def give_all(user=Depends(me), s: Session = Depends(get_session)):
+    admin_only(user)
+    for u in s.exec(select(User)).all():
+        if _can_badge(u): give_badge(s, u, user.id)
+    s.commit()
+    return go("/admin?un=verified#users")
+
+
 # ---------- daily job: delete documents past their retention date, expire badges past their renewal date ----------
 def daily(now=None, s=None):
     now = now or datetime.utcnow(); own = s is None
