@@ -123,15 +123,21 @@ def test_profile_edit_cannot_change_university(w):
 
 
 # ---------- the research type is explicit ----------
-def test_research_needs_an_explicit_leader_and_only_professors_lead(w):
-    c = login("lead")
-    assert "Choose who leads this research" in post_research(c, None).text
-    assert "Only a verified professor" in post_research(c, "advisor", w["nthu"]).text
-    with Session(engine) as s: assert s.exec(select(Project).where(Project.owner_id == w["lead"])).first() is None
-    post_research(c, "student")
+def test_research_leader_comes_from_the_account(w):
+    c = login("lead")                                   # a student: always student-led, even if the form says otherwise
+    page = c.get("/projects/new").text
+    assert "Student-led research" in page and 'name="research_mode"' not in page
+    post_research(c, None, title="Study room sensors A")
+    post_research(c, "advisor", w["nthu"], title="Study room sensors B")      # a forged field is ignored
     with Session(engine) as s:
-        pr = s.exec(select(Project).where(Project.owner_id == w["lead"])).first()
-        assert pr.research_mode == "student" and pr.institution_id is None
+        prs = s.exec(select(Project).where(Project.owner_id == w["lead"])).all()
+        assert len(prs) == 2 and all(p.research_mode == "student" and p.institution_id is None for p in prs)
+    p = login("prof")                                   # a verified professor: always professor-led
+    assert "Professor-led research" in p.get("/projects/new").text
+    post_research(p, None, w["nthu"], title="Prof study")
+    with Session(engine) as s:
+        pr = s.exec(select(Project).where(Project.owner_id == w["prof"])).first()
+        assert pr.research_mode == "advisor" and pr.institution_id == w["nthu"]
 
 
 def test_professor_must_pick_one_of_their_own_universities(w):

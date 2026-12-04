@@ -2121,6 +2121,12 @@
     "Deleted rows forgotten": "已移除（資料已刪除）",
     "Errors": "錯誤",
     "Turn the model off with MATCH_MODE=tags on Render. The backfill also runs by hand: python -m app.semantic backfill (dry run first).": "在 Render 設定 MATCH_MODE=tags 即可關閉模型。也可以手動補建：python -m app.semantic backfill（先試跑）。",
-    "Vectors of other models removed": "已移除的其他模型向量"
+    "Vectors of other models removed": "已移除的其他模型向量",
+    "Professor-led research": "教授主持的研究",
+    "You're posting as a verified professor, so this research is under your supervision. Only students of your university can apply.": "你以已驗證的教授身分發布，這項研究由你指導。只有你學校的學生可以申請。",
+    "Your account has no university on record yet. Ask an admin to add your affiliation before publishing research.": "你的帳號尚未登記學校。發布研究前，請先請管理員加上你的所屬學校。",
+    "Student-led research": "學生主導的研究",
+    "You're posting as a student, so students from any university in Taiwan can apply and join.": "你以學生身分發布，台灣任何大學的學生都可以申請加入。",
+    "Your account has no university on record yet, so your research can't say whose students may join. Ask an admin to add your affiliation.": "你的帳號尚未登記學校，所以無法標示哪所學校的學生可以加入。請請管理員加上你的所屬學校。"
   }
 }

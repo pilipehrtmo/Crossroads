@@ -990,20 +990,18 @@ def seats_problem(seats, stored=None):
     return ""
 
 def read_research_mode(s, form, kind, user, pr=None):
-    """(research_mode, institution_id, error). Research projects must say explicitly who leads them; professor-led
-    research needs a verified professor and one of their own universities (only its students may join)."""
+    """(research_mode, institution_id, error). Who leads a Research project comes from the account, not from a choice
+    on the form: a verified professor publishes professor-led research (only students of one of their universities may
+    join), everyone else student-led research (open to students of every university). A posted research_mode is ignored,
+    so it can't be forged."""
     if kind != "Research": return "", None, ""
-    from .eligibility import MODES, own_institutions
-    mode = str(form.get("research_mode", "")).strip()
-    keep_mode = pr.research_mode if pr is not None and pr.research_mode in MODES else ""
-    if mode not in MODES: return keep_mode, (pr.institution_id if pr is not None and keep_mode == "advisor" else None), "Choose who leads this research: students (open to students of every university) or a professor (only students of the professor's university)."
-    if mode == "student": return "student", None, ""
-    if not (user and user.is_faculty): return keep_mode, None, "Only a verified professor can publish professor-led research. Choose student-led, or ask the professor to publish it."
+    from .eligibility import own_institutions
+    if not (user and user.is_faculty): return "student", None, ""
     mine = own_institutions(s, user) if s is not None else []
     v = str(form.get("research_inst", "")).strip()
     iid = int(v) if v.isdigit() else (mine[0] if len(mine) == 1 else None)
     if iid is not None and (iid in mine or (pr is not None and iid == pr.institution_id)): return "advisor", iid, ""
-    if not mine: return "advisor", None, "Your account has no university on record yet, so professor-led research can't say whose students may join. Ask an admin to add your affiliation, or choose student-led."
+    if not mine: return "advisor", None, "Your account has no university on record yet, so your research can't say whose students may join. Ask an admin to add your affiliation."
     return "advisor", None, "Choose the university this research belongs to. Only its students will be able to join."
 
 def read_project_form(form, pr=None, stored_seats=None, user=None, s=None):
