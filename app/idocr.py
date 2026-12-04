@@ -14,12 +14,25 @@ import numpy as np
 DIR = os.path.join(os.path.dirname(__file__), "..", "data", "ocr")
 DET = os.path.join(DIR, "ch_PP-OCRv4_det_infer.onnx")
 REC = os.path.join(DIR, "ch_PP-OCRv4_rec_infer.onnx")
+last_error = ""                    # why the last read failed (shown to admins on the review page)
 _lock = threading.Lock()          # one document at a time: keeps memory flat on the small server
 _s = {}
 
 
 def available() -> bool:
     return os.path.exists(DET) and os.path.exists(REC) and os.getenv("VERIFY_OCR", "1") != "0"
+
+
+def status() -> str:
+    if os.getenv("VERIFY_OCR", "1") == "0": return "turned off (VERIFY_OCR=0)"
+    miss = [os.path.basename(p) for p in (DET, REC) if not os.path.exists(p)]
+    return ("models missing: " + ", ".join(miss)) if miss else "ready"
+
+
+def _fail(where, e):
+    global last_error
+    last_error = f"{where}: {type(e).__name__}: {str(e)[:160]}"
+    return None
 
 
 def _sessions():
@@ -78,8 +91,11 @@ def _read(crops, rec, chars):
 
 def read_image(data: bytes):
     """[(text, confidence)] read from an image, trying the four rotations when the first pass finds little.
-    None when OCR is unavailable or failed."""
-    if not available(): return None
+    None when OCR is unavailable or failed (last_error says why)."""
+    global last_error
+    last_error = ""
+    if not available():
+        last_error = "text reader " + status(); return None
     from PIL import Image, ImageOps
     try:
         with _lock:
@@ -92,8 +108,8 @@ def read_image(data: bytes):
                 if sum(len(t) for t, _ in lines) > sum(len(t) for t, _ in best): best = lines
                 if sum(len(t) for t, _ in best) >= 25: break       # enough text read: this way up is right
             return best
-    except Exception:
-        return None
+    except Exception as e:
+        return _fail("reading the image", e)
     finally:
         _s.clear()          # drop the models: they load again in ~0.3 s, and the memory goes back to the server
         import gc; gc.collect()
@@ -119,5 +135,5 @@ def read_pdf(data: bytes):
         doc.close()
         b = io.BytesIO(); img.save(b, "PNG")
         return read_image(b.getvalue())
-    except Exception:
-        return None
+    except Exception as e:
+        return _fail("opening the PDF", e)

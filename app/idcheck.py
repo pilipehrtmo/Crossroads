@@ -76,7 +76,8 @@ def check(lines, *, doc_type, user_name, sid, inst, all_insts, file_hash, dup_ha
     C = []
     def add(i, ok, note): C.append({"id": i, "ok": bool(ok), "note": note})
     if lines is None:
-        add("readable", False, "The document could not be read automatically (no text reader on the server, or the file failed).")
+        from . import idocr
+        add("readable", False, "The document could not be read automatically" + (f" ({idocr.last_error})" if idocr.last_error else f" (text reader {idocr.status()})") + ".")
         return {"verdict": "review", "checks": C, "text": "", "hash": file_hash}
     text = "\n".join(t for t, _ in lines)
     flat_zh, flat_lat, flat_an = zh(text), " ".join(latin_words(text)), alnum(text)
