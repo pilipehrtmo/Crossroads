@@ -62,10 +62,10 @@
 {% else %}<p class="muted">{{ "No professor accounts yet." if profs_all else "No one is waiting." }}</p>{% endif %}</section>
 <section class="sec" id="research"><h2>Research to classify <span class="count">{{ rreview|length }}</span></h2>
 {% if rnotice == "done" %}<p class="box ok" role="status">Saved.</p>{% elif rnotice == "noprof" %}<p class="err" role="alert">Professor-led needs an owner who is a verified professor with a university on record. Choose student-led, or fix the owner's account first.</p>{% endif %}
-<p class="muted fine">Older research projects published before the site asked who leads them. Until classified they stay open to every university. Professor-led means only students of the owner's university can join.</p>
+<p class="muted fine">Research is classified automatically from the owner's account: a verified professor's research is professor-led, everyone else's is student-led. Only a professor with no university on record lands here. Until classified it stays open to every university.</p>
 {% if rreview %}<div class="dlist">{% for p, o in rreview %}<div class="drow"><span class="dmain"><a href="/projects/{{ p.id }}"><b>{{ p.title }}</b></a><small class="muted">#{{ p.id }} · {{ o|dn if o else "" }}{% if o %}{{ idtags(o, lang) }}{% endif %} · {{ p.origin }}</small></span>
-<form method="post" action="/admin/research/{{ p.id }}/student"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm ghost">Student-led</button></form>
-<form method="post" action="/admin/research/{{ p.id }}/advisor"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm ghost">Professor-led</button></form></div>{% endfor %}</div>{% else %}<p class="muted">Nothing to classify.</p>{% endif %}
+<div class="acts dacts"><form method="post" action="/admin/research/{{ p.id }}/student"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm ghost">Student-led</button></form>
+<form method="post" action="/admin/research/{{ p.id }}/advisor"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm ghost">Professor-led</button></form></div></div>{% endfor %}</div>{% else %}<p class="muted">Nothing to classify.</p>{% endif %}
 {% if onoinst %}<p class="err">Research positions with no university (they can't take applications until the professor has one and saves the position):</p><ul>{% for o, pf in onoinst %}<li><a href="/openings/{{ o.id }}">{{ o.title }}</a> · {{ pf|dn if pf else "" }}</li>{% endfor %}</ul>{% endif %}
 </section>
 <section class="sec" id="depts"><h2>Departments to check <span class="count">{{ deptq|length }}</span></h2>

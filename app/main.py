@@ -1459,6 +1459,23 @@ def admin_dept(req: Request, uid: int, choice: str = Form(""), action: str = For
     s.add(u); s.commit()
     return go("/admin#depts")
 
+def classify_research(s):
+    """Older Research projects that nobody classified get their leader from the owner's account, the same rule as new
+    ones: a verified professor with a university on record -> professor-led under that university; anyone who is not
+    a professor -> student-led. Only a professor with no university on record is left for an admin. Returns how many
+    were classified."""
+    n = 0
+    for pr in s.exec(select(Project).where(Project.kind == "Research", Project.research_mode.not_in(["student", "advisor"]))).all():
+        owner = s.get(User, pr.owner_id)
+        if owner and owner.is_faculty:
+            iid = AC.institution_id_of(s, owner)
+            if not iid: continue
+            pr.research_mode, pr.institution_id = "advisor", iid
+        else: pr.research_mode, pr.institution_id = "student", None
+        s.add(pr); n += 1
+    if n: s.commit()
+    return n
+
 @app.post("/admin/research/{pid}/{mode}")
 def admin_research_mode(pid: int, mode: str, user=Depends(me), s: Session = Depends(get_session)):
     """An admin classifies an older Research project that nobody classified: student-led, or professor-led under the
@@ -1482,6 +1499,7 @@ def admin(req: Request, user=Depends(me), s: Session = Depends(get_session)):
     _vq = s.exec(select(StudentVerification).where(StudentVerification.state == "needs_review").order_by(StudentVerification.submitted_at)).all()[:8]
     _vu = {u.id: u for u in s.exec(select(User).where(User.id.in_([r.user_id for r in _vq] or [-1]))).all()}
     vqueue = [(r, _vu[r.user_id]) for r in _vq if r.user_id in _vu]
+    classify_research(s)
     rreview = [(p, s.get(User, p.owner_id)) for p in s.exec(select(Project).where(Project.kind == "Research", Project.research_mode.not_in(["student", "advisor"])).order_by(Project.id)).all()]
     from .models import Opening
     onoinst = [(o, s.get(User, o.owner_id)) for o in s.exec(select(Opening).where(Opening.institution_id == None).order_by(Opening.id)).all()]

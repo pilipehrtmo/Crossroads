@@ -262,10 +262,15 @@ def test_old_research_is_flagged_for_review_and_positions_get_their_professors_u
     assert adm.post(f"/admin/research/{pid}/student", data=dict(csrf=csrf(adm))).status_code == 403
     with Session(engine) as s:
         u = mk(s, "boss", is_admin=True, verified=False)
+    with Session(engine) as s:
+        pold = Project(owner_id=w["prof"], title="Old lab study", description=DESC, kind="Research", research_mode="review"); s.add(pold); s.commit(); ppid = pold.id
     a = login("boss")
+    page = a.get("/admin").text                                                          # opening the admin page classifies them from the owner's account
+    with Session(engine) as s:
+        assert s.get(Project, pid).research_mode == "student"                           # owner is a student
+        pp = s.get(Project, ppid); assert pp.research_mode == "advisor" and pp.institution_id == w["nthu"]   # owner is a verified professor
+    assert "Old study" not in page.split('id="research"')[1].split("</section>")[0]
     a.post(f"/admin/research/{pid}/advisor", data=dict(csrf=csrf(a, "/admin")))         # owner is a student: refused
-    with Session(engine) as s: assert s.get(Project, pid).research_mode == "review"
-    a.post(f"/admin/research/{pid}/student", data=dict(csrf=csrf(a, "/admin")))
     with Session(engine) as s: assert s.get(Project, pid).research_mode == "student"
 
 

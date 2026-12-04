@@ -1399,3 +1399,4 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 .uacts>.acts{flex-wrap:nowrap}
 .uacts .uwd>summary{cursor:pointer}
 .uacts .uwd[open]{display:flex;flex-direction:column;gap:.5rem}
+.drow>.dacts{flex:none;flex-wrap:nowrap;gap:.6rem}
