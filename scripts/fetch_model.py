@@ -85,4 +85,34 @@ def main():
         if strict: sys.exit(1)
 
 
-if __name__ == "__main__": main()
+OCR_WHEEL = ("https://files.pythonhosted.org/packages/ba/12/1e5497183bdbe782dbb91bad1d0d2297dba4d2831b2652657f7517bfc6df/rapidocr_onnxruntime-1.4.4-py3-none-any.whl",
+             "971d7d5f223a7a808662229df1ef69893809d8457d834e6373d3854bc1782cbf")
+OCR_FILES = {"ch_PP-OCRv4_det_infer.onnx": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+             "ch_PP-OCRv4_rec_infer.onnx": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b"}
+OCR_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "ocr")
+
+
+def fetch_ocr():
+    """PaddleOCR PP-OCRv4 detection + recognition (Apache-2.0) for student-document checks (app/idocr.py), taken from
+    the rapidocr_onnxruntime wheel on PyPI. Optional: without them every document simply goes to an admin."""
+    import zipfile
+    os.makedirs(OCR_DIR, exist_ok=True)
+    try:
+        if all(os.path.exists(os.path.join(OCR_DIR, f)) and sha256(os.path.join(OCR_DIR, f)) == d for f, d in OCR_FILES.items()):
+            print("ok (already there)  ocr models"); return
+        whl = os.path.join(OCR_DIR, "rapidocr.whl")
+        fetch(OCR_WHEEL[0], whl, OCR_WHEEL[1])
+        with zipfile.ZipFile(whl) as z:
+            for f, d in OCR_FILES.items():
+                p = os.path.join(OCR_DIR, f)
+                with open(p, "wb") as out: out.write(z.read("rapidocr_onnxruntime/models/" + f))
+                if sha256(p) != d: raise RuntimeError(f"{f} checksum differs")
+        os.remove(whl)
+        print(f"ocr models ready in {os.path.normpath(OCR_DIR)}")
+    except Exception as e:
+        print(f"WARNING: OCR models not downloaded ({e}). Student documents will all go to an admin.")
+
+
+if __name__ == "__main__":
+    main()
+    fetch_ocr()

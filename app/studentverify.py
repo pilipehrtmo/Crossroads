@@ -1,9 +1,12 @@
-"""Student verification: a "Verified student" badge needs a human to approve an uploaded proof of enrollment.
+"""Student verification: a "Verified student" badge needs an uploaded proof of enrollment that was checked.
 
 Flow: the student uploads ONE document (student ID card, enrollment certificate, student status document or another
-official university document) -> an admin reviews it -> approve / ask for a clearer document / reject (with a reason the
-student sees) -> the original file is deleted 14 days after approval or 30 days after a rejection; only the decision,
-dates and document type are kept. Format checks on a student ID never verify anyone.
+official university document) -> the automatic check (idcheck.py: our own server reads the document and compares the
+university, student number and name with the account) approves it when EVERY check passes; otherwise an admin reviews
+it, with the failed checks listed -> approve / ask for a clearer document / reject (with a reason the student sees) ->
+the original file is deleted 14 days after approval or 30 days after a rejection; only the decision, the checks,
+dates and document type are kept (never the document's text). The automatic check never rejects anyone, and admins
+can withdraw an automatic approval like any other. VERIFY_AUTO=0 turns automatic approval off (checks still run).
 
 Statuses of a person (User.student_status):
   ""/pending      no document yet                    needs_review     a document waits for an admin
@@ -161,7 +164,78 @@ def submit_clean(s, user, doc_type, checked, note="") -> bool:
     from .notify import notify
     admins = [a.id for a in s.exec(select(User).where(User.is_admin == True)).all()]
     notify(s, admins, "verify_queue", f"{u.name or u.handle} sent a student verification document", "/admin/verification", None, u.id)
+    start_check(r.id)
     return True
+
+
+def approve(s, r, u, reviewer_id, note=""):
+    """Give the badge for this document (an admin, or reviewer_id None = the automatic check)."""
+    from .notify import notify
+    now = datetime.utcnow()
+    r.state, r.reason, r.decided_at, r.reviewer_id, r.delete_after = "verified", "", now, reviewer_id, now + KEEP_APPROVED
+    u.student_status, u.verified, u.verify_expires_at, u.verified_at = "verified", True, expiry(now, renewal_for(u)), now
+    log(s, u.id, "approved", reviewer_id, r.id, note); s.commit()
+    notify(s, [u.id], "verification", "Your student verification was approved. You now have the Verified student badge.", "/verify-student", None, reviewer_id)
+
+
+# ---------- automatic check (idocr.py reads the document, idcheck.py compares it with the account) ----------
+CHECK_ASYNC = os.getenv("VERIFY_CHECK_ASYNC", "1") != "0"
+
+
+def run_check(rid: int, auto: bool = True) -> dict | None:
+    """Read and check one waiting document; approve it when every check passes (and VERIFY_AUTO is not 0).
+    Stores the result on the request. Safe to call again (an admin can re-run it)."""
+    import json
+    from . import idocr, idcheck
+    from .models import Affiliation, Institution
+    with Session(engine) as s:
+        r = s.get(SV, rid)
+        if not r or not r.storage_key: return None
+        u = s.get(User, r.user_id)
+        try: data = storage.verify_backend().get(r.storage_key)
+        except Exception: return None
+        lines = idocr.read_pdf(data) if r.mime == "application/pdf" else idocr.read_image(data)
+        aff = s.exec(select(Affiliation).where(Affiliation.user_id == u.id, Affiliation.current == True)).first()
+        inst = s.get(Institution, aff.institution_id) if aff else None
+        h = idcheck.file_hash(data)
+        dup = any(h in (o.auto_check or "") for o in s.exec(select(SV).where(SV.user_id != u.id, SV.auto_check.contains(h))).all())
+        res = idcheck.check(lines, doc_type=r.doc_type, user_name=u.name or "", sid=(aff.student_id if aff else "") or u.student_id,
+                            inst=inst, all_insts=s.exec(select(Institution).where(Institution.active == True)).all(), file_hash=h, dup_hash=dup)
+        res.pop("text", None)                                   # never keep what the document says
+        r.auto_check = json.dumps(res, ensure_ascii=False); s.add(r); s.commit()
+        log(s, u.id, "checked", None, r.id, res["verdict"]); s.commit()
+        if auto and res["verdict"] == "approve" and os.getenv("VERIFY_AUTO", "1") != "0" and r.state == "needs_review" and state(u) == "needs_review":
+            approve(s, r, u, None, "automatic check: all checks passed")
+        return res
+
+
+def start_check(rid: int):
+    if not CHECK_ASYNC: return run_check(rid)
+    import threading
+    threading.Thread(target=run_check, args=(rid,), daemon=True, name=f"idcheck-{rid}").start()
+
+
+CHECK_NAMES = {"readable": "Readable", "kind": "Document type", "university": "University", "student_no": "Student number",
+               "name": "Name", "not_expired": "Not expired", "unique": "Not reused"}
+
+
+def vfails(raw: str) -> str:
+    """Short admin summary of an automatic check: which checks failed."""
+    import json
+    try: d = json.loads(raw)
+    except Exception: return ""
+    bad = [CHECK_NAMES.get(c["id"], c["id"]) for c in d.get("checks", []) if not c.get("ok")]
+    return ("check failed: " + ", ".join(bad).lower()) if bad else "all checks passed"
+
+
+def vchecks(raw: str):
+    import json
+    try: return [dict(c, label=CHECK_NAMES.get(c["id"], c["id"])) for c in json.loads(raw).get("checks", [])]
+    except Exception: return []
+
+
+from .main import templates as _t
+_t.env.filters["vfails"] = vfails; _t.env.filters["vchecks"] = vchecks
 
 
 # ---------- admin side ----------
@@ -194,6 +268,16 @@ def view_file(rid: int, user=Depends(me), s: Session = Depends(get_session)):
                                                        "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"})
 
 
+@app.post("/admin/verification/{rid}/check", dependencies=[limited("verifycheck", 60, 3600)])
+def admin_check(rid: int, user=Depends(me), s: Session = Depends(get_session)):
+    """Run (or re-run) the automatic check now, e.g. for documents sent before it existed."""
+    admin_only(user)
+    r = s.get(SV, rid)
+    if not r or r.state != "needs_review": return go("/admin/verification")
+    res = run_check(rid)
+    return go("/admin/verification?n=" + ("auto" if res and res["verdict"] == "approve" else "checked" if res else "nocheck"))
+
+
 @app.post("/admin/verification/{rid}/{action}", dependencies=[limited("verifydecide", 300, 3600)])
 def decide(rid: int, action: str, reason: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
     admin_only(user)
@@ -203,10 +287,7 @@ def decide(rid: int, action: str, reason: str = Form(""), user=Depends(me), s: S
     if action in ("reject", "action_required", "revoke") and len(reason) < 5: return go("/admin/verification?n=reason")
     from .notify import notify
     if action == "approve" and r.state in ("needs_review", "action_required"):
-        r.state, r.reason, r.decided_at, r.reviewer_id, r.delete_after = "verified", "", now, user.id, now + KEEP_APPROVED
-        u.student_status, u.verified, u.verify_expires_at, u.verified_at = "verified", True, expiry(now, renewal_for(u)), now
-        log(s, u.id, "approved", user.id, r.id); s.commit()
-        notify(s, [u.id], "verification", "Your student verification was approved. You now have the Verified student badge.", "/verify-student", None, user.id)
+        approve(s, r, u, user.id)
     elif action == "action_required" and r.state == "needs_review":
         r.state, r.reason, r.decided_at, r.reviewer_id, r.delete_after = "action_required", reason, now, user.id, now + KEEP_REJECTED
         u.student_status = "action_required"; log(s, u.id, "action_required", user.id, r.id, reason); s.commit()

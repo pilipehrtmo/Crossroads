@@ -1479,10 +1479,13 @@ def admin(req: Request, user=Depends(me), s: Session = Depends(get_session)):
     from .reputation import admin_queue
     from .models import StudentVerification
     vwaiting = len(s.exec(select(StudentVerification.id).where(StudentVerification.state == "needs_review")).all())
+    _vq = s.exec(select(StudentVerification).where(StudentVerification.state == "needs_review").order_by(StudentVerification.submitted_at)).all()[:8]
+    _vu = {u.id: u for u in s.exec(select(User).where(User.id.in_([r.user_id for r in _vq] or [-1]))).all()}
+    vqueue = [(r, _vu[r.user_id]) for r in _vq if r.user_id in _vu]
     rreview = [(p, s.get(User, p.owner_id)) for p in s.exec(select(Project).where(Project.kind == "Research", Project.research_mode.not_in(["student", "advisor"])).order_by(Project.id)).all()]
     from .models import Opening
     onoinst = [(o, s.get(User, o.owner_id)) for o in s.exec(select(Opening).where(Opening.institution_id == None).order_by(Opening.id)).all()]
-    return render(req, "admin.html", user, rreview=rreview, onoinst=onoinst, rnotice=req.query_params.get("rn", ""), vwaiting=vwaiting, trackq=admin_queue(s), users=s.exec(select(User)).all(), staff_email=staff_email, flash_link=req.session.pop("flash_link", None), cflash=req.session.pop("cflash", None),
+    return render(req, "admin.html", user, vqueue=vqueue, rreview=rreview, onoinst=onoinst, rnotice=req.query_params.get("rn", ""), vwaiting=vwaiting, trackq=admin_queue(s), users=s.exec(select(User)).all(), staff_email=staff_email, flash_link=req.session.pop("flash_link", None), cflash=req.session.pop("cflash", None),
         profq=profverify.queue(s, req.query_params.get("profs", "open")), profs_all=req.query_params.get("profs") == "all",
         deptq=s.exec(select(User).where(User.dept_status.in_(DEP.REVIEW_STATES)).order_by(User.id)).all(), dflash=req.session.pop("dflash", None),
         perr=req.query_params.get("perr", ""), names_by_id={u.id: u.name or u.handle for u in s.exec(select(User).where(User.is_admin == True)).all()}, programs=s.exec(select(Program).order_by(Program.sort)).all(),

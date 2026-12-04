@@ -3,3 +3,4 @@ import os, tempfile
 os.environ["DB_URL"] = "sqlite:///" + os.path.join(tempfile.mkdtemp(prefix="mm-test-"), "test.db")
 os.environ.setdefault("SECRET_KEY", "test-secret")
 os.environ.setdefault("KEEP_AWAKE", "0")
+os.environ.setdefault("VERIFY_CHECK_ASYNC", "0")   # run the automatic document check inline, so tests see its result

@@ -47,3 +47,4 @@ threadpoolctl==3.8.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzlocal==5.4.5
+pypdfium2==4.30.0

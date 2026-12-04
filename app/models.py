@@ -455,6 +455,7 @@ class StudentVerification(SQLModel, table=True):   # one uploaded proof of enrol
     decided_at: Optional[NaiveDatetime] = None
     delete_after: Optional[NaiveDatetime] = None   # the original file is removed after this (14 days after approval, 30 after rejection)
     deleted_at: Optional[NaiveDatetime] = None
+    auto_check: str = ""        # JSON from idcheck.check(): verdict + each check (no document text is kept)
 
 class VerificationEvent(SQLModel, table=True):   # append-only log: every upload, view, decision and deletion
     id: Optional[int] = Field(default=None, primary_key=True)

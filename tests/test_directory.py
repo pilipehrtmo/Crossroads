@@ -90,7 +90,7 @@ def test_signup_document_goes_to_review_never_verified(db):
     sv = db.exec(select(StudentVerification).where(StudentVerification.user_id == u.id)).all()
     assert u.student_status == "needs_review" and not u.verified and len(sv) == 1 and sv[0].state == "needs_review"
     ev = db.exec(select(VerificationEvent).where(VerificationEvent.user_id == u.id)).all()
-    assert [e.action for e in ev] == ["submitted"] and ev[0].note == "at sign-up"
+    assert [e.action for e in ev] == ["submitted", "checked"] and ev[0].note == "at sign-up" and ev[1].note == "review"   # a blank image can't pass the automatic check
     c.post("/signup", data=d, files={"vdoc": ("card.png", buf.getvalue(), "image/png")})          # the same form sent again
     assert len(db.exec(select(StudentVerification).where(StudentVerification.user_id == u.id)).all()) == 1
     assert len(db.exec(select(User).where(User.email == "d@ntu.edu.tw")).all()) == 1

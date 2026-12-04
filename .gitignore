@@ -5,3 +5,4 @@ __pycache__/
 .env
 var/
 data/model/
+data/ocr/

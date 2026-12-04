@@ -121,7 +121,7 @@ def test_only_admins_can_open_documents_and_every_view_is_logged(env):
     a = login("adm@x.tw"); r = a.get(f"/admin/verification/{rid}/file")
     assert r.status_code == 200 and r.headers["cache-control"].startswith("no-store") and r.content[:4] == b"\x89PNG"
     with Session(engine) as s:
-        assert [e.action for e in s.exec(select(VE).where(VE.request_id == rid)).all()] == ["submitted", "viewed"]
+        assert [e.action for e in s.exec(select(VE).where(VE.request_id == rid)).all()] == ["submitted", "checked", "viewed"]   # the automatic check reads it too
 
 
 def test_non_admin_cannot_decide(env):
