@@ -1476,6 +1476,14 @@ def classify_research(s):
     if n: s.commit()
     return n
 
+@app.post("/admin/research-all/student")
+def admin_research_all_student(user=Depends(me), s: Session = Depends(get_session)):
+    """Everything still waiting in Research to classify becomes student-led (open to every university)."""
+    if not (user and user.is_admin): raise HTTPException(403)
+    for pr in s.exec(select(Project).where(Project.kind == "Research", Project.research_mode.not_in(["student", "advisor"]))).all():
+        pr.research_mode, pr.institution_id = "student", None; s.add(pr)
+    s.commit(); return go("/admin?rn=done#research")
+
 @app.post("/admin/research/{pid}/{mode}")
 def admin_research_mode(pid: int, mode: str, user=Depends(me), s: Session = Depends(get_session)):
     """An admin classifies an older Research project that nobody classified: student-led, or professor-led under the

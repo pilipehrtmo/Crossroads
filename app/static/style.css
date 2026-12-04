@@ -1400,3 +1400,9 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 .uacts .uwd>summary{cursor:pointer}
 .uacts .uwd[open]{display:flex;flex-direction:column;gap:.5rem}
 .drow>.dacts{flex:none;flex-wrap:nowrap;gap:.6rem}
+/* one-time password link: link and Copy on one line */
+.pwbox{display:flex;flex-direction:column;gap:.5rem}
+.pwbox p{margin:0}
+.pwrow{display:flex;gap:.6rem;align-items:center}
+.pwrow input{flex:1;min-width:0;margin:0}
+.pwrow button{flex:none}

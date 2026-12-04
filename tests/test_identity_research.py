@@ -290,3 +290,14 @@ def test_other_university_student_types_department_and_never_gets_an_nthu_one(w)
 def test_university_is_not_repeated_in_the_study_line(w):
     html = TestClient(app).get("/u/bo").text
     assert html.count(">國立臺灣大學<") == 1                                  # shown once (the tag), not again in the study line
+
+
+def test_admin_can_make_all_waiting_research_student_led(w):
+    with Session(engine) as s:
+        u = mk(s, "boss2", is_admin=True, verified=False)
+        prof = s.get(User, w["prof"])
+        old = Project(owner_id=w["prof"], title="Waiting study", description=DESC, kind="Research", research_mode="review"); s.add(old); s.commit(); pid = old.id
+    a = login("boss2")
+    r = a.post("/admin/research-all/student", data=dict(csrf=csrf(a, "/")))
+    with Session(engine) as s: assert s.get(Project, pid).research_mode == "student"
+    assert login("prof").post("/admin/research-all/student", data=dict(csrf=csrf(login("prof")))).status_code == 403
