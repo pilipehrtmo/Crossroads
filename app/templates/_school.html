@@ -20,10 +20,10 @@
 <div class="cbl" id="{{ wid }}-l" role="listbox" aria-labelledby="{{ wid }}-lab" hidden data-empty="Not in your school’s official list. Keep typing and choose “Use what I typed”."></div>
 <span class="vh" aria-live="polite" data-n></span><span hidden data-results>results</span>
 <span hidden data-l-loading>Loading your school’s departments…</span><span hidden data-l-typed>Use what I typed</span>
-<span hidden data-l-official>From the official list</span><span hidden data-l-own>Typed by you · an admin checks it</span>
+<span hidden data-l-official>From the official list</span><span hidden data-l-translation>translation</span><span hidden data-l-own>Typed by you · an admin checks it</span>
 <span hidden data-l-none>We don’t have this school’s department list yet. Type your department as your school names it; an admin checks it.</span>
 <span hidden data-l-fail>Couldn’t load the department list. Type your department; an admin checks it.</span>
 {% for k, v in {"department": "Department", "institute": "Graduate institute", "program": "Degree programme", "other": "Unit"}.items() %}<span hidden data-k-{{ k }}>{{ v }}</span>{% endfor %}</div>
 <p class="cbstate fine" id="{{ wid }}-st" data-state aria-live="polite"></p>
-<p class="muted fine" id="{{ wid }}-h">Pick it from your school’s official list (Ministry of Education), in Chinese or English. Not listed? Type it as your school names it.</p>
+<p class="muted fine" id="{{ wid }}-h">Pick it from your school’s official list (Ministry of Education), in Chinese or English. English names marked “(translation)” are ours, not the school’s. Not listed? Type it as your school names it.</p>
 </div>{% endmacro %}

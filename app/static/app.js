@@ -400,7 +400,9 @@ document.addEventListener("change", e => {
         d.setAttribute("aria-selected", it.v === opts.value() ? "true" : "false");
         const a = document.createElement("span"); a.className = "cbz"; a.textContent = it.zh || it.en; d.appendChild(a);
         if (it.tag) { const k = document.createElement("span"); k.className = "cbk"; k.textContent = it.tag; d.appendChild(k); }
-        if (it.zh && it.en) { const b = document.createElement("span"); b.className = "cbe"; b.lang = "en"; b.textContent = it.en; d.appendChild(b); }
+        if (it.zh && it.en) { const b = document.createElement("span"); b.className = "cbe"; b.lang = "en"; b.textContent = it.en;
+          if (it.tr && opts.tr) { const h = document.createElement("span"); h.className = "cbtr"; h.textContent = " (" + opts.tr + ")"; b.appendChild(h); }   // our translation, not the school's own name
+          d.appendChild(b); }
         frag.appendChild(d);
       });
       if (extra) { const d = document.createElement("div"); d.className = "dqo cbo cbtyped"; d.id = inp.id + "-ot"; d.setAttribute("role", "option"); d.dataset.i = "t";
@@ -493,7 +495,7 @@ document.addEventListener("change", e => {
         const r = await fetch("/api/units/" + encodeURIComponent(code), { headers: { "Accept": "application/json" }, credentials: "same-origin" });
         const j = r.ok ? await r.json() : { units: [] };
         if (inst !== code) return;   // the school changed while this was loading
-        items = cache[code] = (j.units || []).map(u => prep({ v: u.k, zh: u.zh, en: u.en, g: u.col + (u.col_en ? " · " + u.col_en : ""), extra: u.col, tag: K(u.kind) }));
+        items = cache[code] = (j.units || []).map(u => prep({ v: u.k, zh: u.zh, en: u.en, tr: !!u.tr, g: u.col + (u.col_en ? " · " + u.col_en : ""), extra: u.col, tag: K(u.kind) }));
         loading = false; state();
         if (key.value && !items.some(x => x.v === key.value)) { key.value = ""; state(); }   // never keep a key from another school
       } catch (e) { loading = false; items = []; st.textContent = L("fail"); st.className = "cbstate fine warn"; }
@@ -508,7 +510,7 @@ document.addEventListener("change", e => {
       c.open(); c.draw(res.slice(0, 200), t.length ? q : "", typed);
     }
     c = Combo(inp, list, live, {
-      word: (wrap.querySelector("[data-results]") || {}).textContent, group: true, value: () => key.value, refresh,
+      word: (wrap.querySelector("[data-results]") || {}).textContent, group: true, value: () => key.value, refresh, tr: zhUI ? "" : L("translation"),
       pick: it => { if (it === "t") { key.value = ""; } else { key.value = it.v; inp.value = label(it); } picked = key.value; c.close(); state(); },
       cancel: () => { c.close(); state(); },
     });

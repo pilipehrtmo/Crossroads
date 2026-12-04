@@ -2062,7 +2062,6 @@
     "Typed by you · an admin checks it": "你自行輸入 · 管理員會確認",
     "We don’t have this school’s department list yet. Type your department as your school names it; an admin checks it.": "我們還沒有這所學校的系所清單。請依學校的正式名稱輸入你的系所，管理員會確認。",
     "Couldn’t load the department list. Type your department; an admin checks it.": "無法載入系所清單。請直接輸入你的系所，管理員會確認。",
-    "Pick it from your school’s official list (Ministry of Education), in Chinese or English. Not listed? Type it as your school names it.": "從你學校的官方清單（教育部）中選擇，可用中文或英文搜尋。清單上沒有？請依學校的正式名稱輸入。",
     "Verify your student status": "驗證你的學生身分",
     "Send one official document: your student ID card, an enrollment certificate (在學證明), a student-status certificate or another official proof that you study there now. An admin checks it, usually within two days. Uploading a file doesn't verify you by itself.": "請上傳一份正式文件：學生證、在學證明、學籍證明或其他能證明你目前在學的正式文件。管理員會審核，通常在兩天內完成。光是上傳檔案並不會讓你通過驗證。",
     "Student document": "學生身分文件",
@@ -2127,6 +2126,8 @@
     "Your account has no university on record yet. Ask an admin to add your affiliation before publishing research.": "你的帳號尚未登記學校。發布研究前，請先請管理員加上你的所屬學校。",
     "Student-led research": "學生主導的研究",
     "You're posting as a student, so students from any university in Taiwan can apply and join.": "你以學生身分發布，台灣任何大學的學生都可以申請加入。",
-    "Your account has no university on record yet, so your research can't say whose students may join. Ask an admin to add your affiliation.": "你的帳號尚未登記學校，所以無法標示哪所學校的學生可以加入。請請管理員加上你的所屬學校。"
+    "Your account has no university on record yet, so your research can't say whose students may join. Ask an admin to add your affiliation.": "你的帳號尚未登記學校，所以無法標示哪所學校的學生可以加入。請請管理員加上你的所屬學校。",
+    "Pick it from your school’s official list (Ministry of Education), in Chinese or English. English names marked “(translation)” are ours, not the school’s. Not listed? Type it as your school names it.": "從你學校的官方清單（教育部）中選擇，可用中文或英文搜尋。英文介面中標示「(translation)」的英文系所名稱是我們的翻譯，不是學校公布的名稱。清單上沒有？請依學校的正式名稱輸入。",
+    "translation": "翻譯"
   }
 }
