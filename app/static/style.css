@@ -1367,3 +1367,9 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 .seeall{display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .75rem;border-radius:999px;font-size:.9rem;font-weight:500;color:var(--mut);text-decoration:none;white-space:nowrap;transition:color .15s,background-color .15s}
 .seeall svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .seeall:hover{color:var(--ink);background:var(--soft)}.seeall:hover svg{transform:translateX(2px)}.seeall:active{transform:scale(.97)}
+/* admin: student documents waiting, and the automatic check's results */
+.stat.hot{border-color:var(--gold,#d99a2b);text-decoration:none}a.stat{color:inherit;text-decoration:none}
+.vqbox{margin:1rem 0}.vqlist{margin:.4rem 0 .6rem;padding-left:1.1rem}.vqlist li{margin:.15rem 0}
+.vchecks{list-style:none;padding:0;margin:.5rem 0 .7rem;display:grid;gap:.25rem;font-size:.92rem}
+.vchecks li{display:flex;gap:.5rem;align-items:baseline}.vchecks b{font-size:.78rem;padding:.05rem .45rem;border-radius:999px;flex:none}
+.vchecks li.ok b{background:color-mix(in srgb,#2e9d5b 18%,transparent);color:#2e9d5b}.vchecks li.bad b{background:color-mix(in srgb,#d9534f 18%,transparent);color:#d9534f}
