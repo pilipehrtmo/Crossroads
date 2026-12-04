@@ -1373,3 +1373,23 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 .vchecks{list-style:none;padding:0;margin:.5rem 0 .7rem;display:grid;gap:.25rem;font-size:.92rem}
 .vchecks li{display:flex;gap:.5rem;align-items:baseline}.vchecks b{font-size:.78rem;padding:.05rem .45rem;border-radius:999px;flex:none}
 .vchecks li.ok b{background:color-mix(in srgb,#2e9d5b 18%,transparent);color:#2e9d5b}.vchecks li.bad b{background:color-mix(in srgb,#d9534f 18%,transparent);color:#d9534f}
+/* student verification review card: clear groups with room between them */
+.vintro{margin:.4rem 0 0}.vsec{margin:2rem 0 .9rem}
+.vreq{padding:1.4rem 1.5rem;margin:0 0 1.25rem;display:grid;gap:1.15rem}
+.vreq-h{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}.vreq-h .badge{flex:none}
+.vreq-who p{margin:.35rem 0 0}.vreq-who .idtags{margin-left:.4rem}
+.vreq-check{padding:1rem 1.1rem;border-radius:12px;background:color-mix(in srgb,var(--ink,#fff) 4%,transparent);border:1px solid var(--line)}
+.vreq-lbl{margin:0 0 .5rem;font-weight:600;font-size:.92rem}.vreq-check .vchecks{margin:0}.vreq-check p.fine{margin:0}
+.vchecks li{gap:.65rem}.vchecks li>span{min-width:0}
+.vreq-acts{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}.vreq-acts form{margin:0}.vreq-ok{margin-left:auto!important}
+.vdecs{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.5rem;padding-top:1.15rem;border-top:1px solid var(--line)}
+.vdec{margin:0}.vdec label{display:block;margin:0 0 .5rem;font-weight:600}.vdec-row{display:flex;gap:.6rem;align-items:stretch}
+.vdec-row input{flex:1;min-width:0;margin:0}.vdec-row button{flex:none}
+@media(max-width:760px){.vdecs{grid-template-columns:1fr}.vreq-ok{margin-left:0!important}.vreq{padding:1.1rem}}
+/* spacing audit: nothing clickable sits closer than 10px to its neighbour */
+.chips{gap:.6rem}
+.seat-ed>.s-nice-skills{margin-top:.65rem}
+#add+button{margin-left:.6rem}
+.start-b{display:inline-flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.pq-why{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}.pq-why input{flex:1 1 16rem;min-width:0;margin:0}.pq-why button{margin:0}
+.vchecks b{min-width:3.6rem;text-align:center}
