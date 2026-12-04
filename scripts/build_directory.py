@@ -225,3 +225,6 @@ Still requiring manual verification: {st['needs_review'] + st['missing']} instit
 
 if __name__ == "__main__":
     main()
+    # the unit list was just rewritten from the MOE list: put the English names back (official, team, translated)
+    import build_unit_names
+    print(build_unit_names.main())
