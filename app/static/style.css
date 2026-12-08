@@ -1171,6 +1171,8 @@ select:not([multiple]):focus-visible{outline:none;border-color:var(--pri);box-sh
 .deptpick .dqo{padding:.5rem .65rem;border-radius:8px;cursor:pointer;line-height:1.35}
 .deptpick .dqo.on{background:var(--pri-soft);color:var(--pri-ink)}
 .deptpick .dqo[aria-selected=true]{font-weight:600}
+.deptpick .dqz{display:block;font-weight:600}.deptpick .dqe{display:block;color:var(--mut);font-size:.88rem;font-weight:400}
+.deptpick .dqo.on .dqz{color:var(--pri-ink)}
 .deptpick .dqe{margin:.4rem .6rem;color:var(--mut);font-size:.9rem}
 @media (prefers-reduced-motion:no-preference){.deptpick .dql{animation:dqin .12s ease-out}@keyframes dqin{from{opacity:0;transform:translateY(-4px)}}}
 .deptq td{vertical-align:top}.deptq select{max-width:22rem;width:100%}

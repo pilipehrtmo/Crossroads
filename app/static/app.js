@@ -264,13 +264,14 @@ document.addEventListener("change", e => {
     const items = [];
     sel.querySelectorAll("option").forEach(o => {
       if (!o.value) return;
-      const g = o.parentElement.tagName === "OPTGROUP" ? o.parentElement.label : "";
-      items.push({ v: o.value, l: o.textContent, g, own: norm(o.textContent + " " + (o.dataset.s || "")), grp: norm(g) });
+      const og = o.parentElement.tagName === "OPTGROUP" ? o.parentElement : null;
+      const g = og ? og.label + (og.dataset.alt ? " · " + og.dataset.alt : "") : "";
+      items.push({ v: o.value, l: o.textContent, alt: o.dataset.alt || "", g, own: norm(o.textContent + " " + (o.dataset.alt || "") + " " + (o.dataset.s || "")), grp: norm(g) });
     });
     sel.classList.add("vh"); sel.tabIndex = -1; sel.setAttribute("aria-hidden", "true"); wrap.hidden = false;
     const lab = box.querySelector("label[for=dsel]"); if (lab) lab.htmlFor = inp.id;
     let shown = [], act = -1;
-    const showCur = () => { const o = sel.selectedOptions[0]; inp.value = o && o.value ? o.textContent : ""; };
+    const showCur = () => { const o = sel.selectedOptions[0]; inp.value = o && o.value ? o.textContent + (o.dataset.alt ? " · " + o.dataset.alt : "") : ""; };
     function render(q) {
       const t = norm(q).split(" ").filter(Boolean);
       if (!t.length) shown = items.slice();
@@ -292,7 +293,11 @@ document.addEventListener("change", e => {
       let lastG = null;
       shown.forEach((it, i) => {
         if (it.g !== lastG) { lastG = it.g; const h = document.createElement("div"); h.className = "dqg"; h.setAttribute("role", "presentation"); h.textContent = it.g; frag.appendChild(h); }
-        const d = document.createElement("div"); d.className = "dqo"; d.id = inp.id + "-o" + i; d.setAttribute("role", "option"); d.dataset.i = i; d.textContent = it.l;
+        const d = document.createElement("div"); d.className = "dqo"; d.id = inp.id + "-o" + i; d.setAttribute("role", "option"); d.dataset.i = i;
+        if (it.alt) {   // both names, the page's language first, like the other universities' department list
+          const a = document.createElement("span"); a.className = "dqz"; a.textContent = it.l; d.appendChild(a);
+          const b = document.createElement("span"); b.className = "dqe"; b.lang = document.documentElement.lang && document.documentElement.lang.startsWith("zh") ? "en" : "zh-Hant"; b.textContent = it.alt; d.appendChild(b);
+        } else d.textContent = it.l;
         d.setAttribute("aria-selected", it.v === sel.value ? "true" : "false"); frag.appendChild(d);
       });
       list.appendChild(frag);

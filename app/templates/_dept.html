@@ -2,7 +2,7 @@
 <label for="dsel">Department or major{% if optional %} <small class="muted">(optional)</small>{% endif %}</label>
 <select id="dsel" name="dept_sel" aria-describedby="dselh">
 <option value="">{{ "Keep it as it is" if legacy else "Choose your department…" }}</option>
-{% for g, opts in DEP.groups(lang) %}<optgroup label="{{ g }}">{% for v, l in opts %}<option value="{{ v }}" data-s="{{ DEP.search_text(v) }}" {{ "selected" if v == cur }}>{{ l }}</option>{% endfor %}</optgroup>
+{% for g, opts in DEP.groups(lang) %}<optgroup label="{{ g }}" data-alt="{{ DEP.group_other(g, lang) }}">{% for v, l in opts %}<option value="{{ v }}" data-s="{{ DEP.search_text(v) }}" data-alt="{{ DEP.other_name(v, lang) }}" {{ "selected" if v == cur }}>{{ l }}</option>{% endfor %}</optgroup>
 {% endfor %}<optgroup label="{{ 'Not in the list' }}"><option value="other" data-s="other not listed 其他 清單上沒有 exchange 交換" {{ "selected" if cur == "other" }}>Other / not listed</option>{% if legacy or cur %}<option value="none" data-s="no department none 無 不填">No department</option>{% endif %}</optgroup>
 </select>
 <div class="dq" hidden><input id="dq-{{ wid }}" class="dqi" type="text" data-opt role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dql-{{ wid }}" aria-describedby="dselh" autocomplete="off" spellcheck="false" placeholder="Type to search, e.g. computer science, 資工, CS, IBP">

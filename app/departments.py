@@ -102,6 +102,19 @@ ALIASES = {"eecs-cs": "資工 資工系 cs", "eecs-ee": "電機 電機系 ee", "
            "thc-ibp": "ibp 國際學士班 international bachelor", "thc-bs": "清華學院學士班 不分系 undeclared"}
 
 
+def other_name(value: str, lang: str = "en") -> str:
+    """The option's name in the other language, shown under it in the department search (like other universities)."""
+    if value in ("", "other", "none"): return ""
+    return label(value, "", "en" if lang == "zh" else "zh")
+
+
+def group_other(name: str, lang: str = "en") -> str:
+    """A college group heading in the other language."""
+    for c in COLLEGES.values():
+        if _name(c, lang) == name: return _name(c, "en" if lang == "zh" else "zh")
+    return ""
+
+
 def search_text(value: str) -> str:
     """The option's own search words: both languages, other official forms, course code, common short names and,
     for IBP, every track. College names are matched separately (and ranked lower) by the page script."""
