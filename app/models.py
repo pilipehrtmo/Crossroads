@@ -50,6 +50,7 @@ class User(SQLModel, table=True):
     lab_url: str = ""          # professors: lab website (public, https)
     orcid: str = ""            # professors: ORCID link (public); Google Scholar uses the "scholar" field
     email_pref: str = "off"    # notification emails: off / daily (one digest a day) / instant
+    project_alerts: str = Field(default="weekly", sa_column_kwargs={"server_default": "weekly"})   # new projects that match their skills (alerts.py): off / instant / weekly
     lang: str = ""             # interface language chosen in the profile menu: en / zh ("" = not chosen yet)
     competitions: str = ""    # one per line: competitions they entered (public)
     past_projects: str = ""   # one per line: projects they built (public)
@@ -152,8 +153,12 @@ class Application(SQLModel, table=True):
     role_id: int = Field(foreign_key="role.id")
     user_id: int = Field(foreign_key="user.id")
     message: str = ""
-    status: str = "pending"   # pending / accepted / rejected / closed (seat filled by someone else) / withdrawn
+    status: str = "pending"   # pending / accepted / rejected / closed (seat filled by someone else) / withdrawn / expired (no answer in 14 days, lifecycle.py)
     at: NaiveDatetime = Field(default_factory=datetime.utcnow)
+    decided_at: Optional[NaiveDatetime] = None    # when the lead accepted or rejected it (response history)
+    reminded_at: Optional[NaiveDatetime] = None   # lifecycle.py: the 3-day reminder to the lead went out
+    warned_at: Optional[NaiveDatetime] = None     # lifecycle.py: the "expires in 2 days" warning went out
+    expired_at: Optional[NaiveDatetime] = None    # lifecycle.py: expired (never a rejection)
 
 class Report(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -266,8 +271,12 @@ class OpeningApp(SQLModel, table=True): # a student's application for a research
     opening_id: int = Field(foreign_key="opening.id", index=True)
     user_id: int = Field(foreign_key="user.id", index=True)
     message: str = ""
-    status: str = "pending"   # pending / accepted / rejected / closed (positions filled) / withdrawn
+    status: str = "pending"   # pending / accepted / rejected / closed (positions filled) / withdrawn / expired
     at: NaiveDatetime = Field(default_factory=datetime.utcnow)
+    decided_at: Optional[NaiveDatetime] = None
+    reminded_at: Optional[NaiveDatetime] = None
+    warned_at: Optional[NaiveDatetime] = None
+    expired_at: Optional[NaiveDatetime] = None
 
 class Program(SQLModel, table=True):    # funding and incubation programs on /funding, editable by admins
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -495,6 +504,10 @@ class InstitutionDomain(SQLModel, table=True):   # email domains confirmed from 
     domain: str = Field(index=True)
     audience: str = "both"     # student / staff / both
     source_url: str = ""
+    active: bool = Field(default=True, sa_column_kwargs={"server_default": text("true")})   # an admin can switch a domain off; rows are never deleted
+    added_by: Optional[int] = None   # None = loaded from a reviewed data file; otherwise the admin who added it
+    note: str = ""
+    created: Optional[NaiveDatetime] = Field(default_factory=datetime.utcnow)
 
 class StudentIdRule(SQLModel, table=True):   # a documented student-number format; no rule = manual review, never rejection
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -550,4 +563,46 @@ class Embedding(SQLModel, table=True):   # MiniLM vectors for matching (semantic
     model: str = ""                     # encoder.MODEL_ID: vectors of another model are ignored, never mixed
     text_hash: str = ""                 # sha1 of the text that was encoded: a changed profile or seat is never matched on an old vector
     vec: bytes = Field(sa_column=Column(LargeBinary, nullable=False))   # 384 float32, L2-normalised
+    updated: NaiveDatetime = Field(default_factory=datetime.utcnow)
+
+
+class DomainEvent(SQLModel, table=True):   # admin-only, append-only: every change to the reviewed university email domains
+    id: Optional[int] = Field(default=None, primary_key=True)
+    institution_id: int = Field(index=True)
+    domain: str
+    action: str                      # added / disabled / enabled / audience
+    actor_id: Optional[int] = None
+    note: str = ""
+    created: NaiveDatetime = Field(default_factory=datetime.utcnow)
+
+
+class ProjectAlert(SQLModel, table=True):   # alerts.py: one row per person per project they were told about (never twice)
+    __tablename__ = "project_alert"
+    __table_args__ = (UniqueConstraint("user_id", "project_id", name="uq_project_alert"),)
+    id: Optional[int] = Field(default=None, primary_key=True)
+    user_id: int = Field(index=True)
+    project_id: int = Field(index=True)
+    role_id: Optional[int] = None    # the seat whose must-have skills they cover
+    mode: str = "instant"            # instant / weekly
+    sent_at: Optional[NaiveDatetime] = None   # weekly: when the digest went out
+    created: NaiveDatetime = Field(default_factory=datetime.utcnow)
+
+
+class TeamTask(SQLModel, table=True):   # workspace.py: the team's shared checklist (team, advisors and admins only)
+    __tablename__ = "team_task"
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: int = Field(foreign_key="project.id", index=True)
+    title: str
+    done: bool = False
+    created_by: int = 0
+    done_by: int = 0
+    done_at: Optional[NaiveDatetime] = None
+    created: NaiveDatetime = Field(default_factory=datetime.utcnow)
+
+
+class SiteSetting(SQLModel, table=True):   # small admin switches (e.g. hide_examples)
+    __tablename__ = "site_setting"
+    key: str = Field(primary_key=True)
+    value: str = ""
+    updated_by: Optional[int] = None
     updated: NaiveDatetime = Field(default_factory=datetime.utcnow)

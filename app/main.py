@@ -100,6 +100,8 @@ async def lifespan(app):
     sch.add_job(send_deadline_reminders, "cron", hour=0, minute=2)
     from . import fundscan   # opens every funding program's official page: daily at 09:00 Taiwan time, and once soon after start
     sch.add_job(fundscan.run, "cron", hour=1, minute=0)
+    from .lifecycle import job as lifecycle_job   # application reminders and expiry, project join-by dates: hourly
+    sch.add_job(lifecycle_job, "cron", minute=23); sch.add_job(lifecycle_job, "date", run_date=datetime.now() + timedelta(minutes=5))
     from .studentverify import daily as verify_daily
     sch.add_job(verify_daily, "cron", hour=3, minute=11)   # delete verification documents past retention; expire old badges
     sch.add_job(fundscan.run, "date", run_date=datetime.now() + timedelta(minutes=2))   # set KEEP_AWAKE=0 on Render to let it sleep again
@@ -200,8 +202,9 @@ def me(req: Request, s: Session = Depends(get_session)):
 def tags(text: str):   # canonical skill names (aliases merged, English and Chinese), see skills.py
     from .skills import tags as _sk
     return set(_sk(text or ""))
-def days_left(d):
-    try: return (datetime.strptime(d, "%Y-%m-%d").date() - datetime.utcnow().date()).days
+def days_left(d):   # join-by dates are Taiwan calendar dates: count from today in Taiwan (UTC+8), not from the server's UTC date
+    from .opps import today_tw
+    try: return (datetime.strptime(d, "%Y-%m-%d").date() - today_tw()).days
     except (ValueError, TypeError): return None
 def render(req, name, user=None, **ctx):
     if "csrf" not in req.session: req.session["csrf"] = secrets.token_hex(16)
@@ -1131,6 +1134,8 @@ def project(req: Request, pid: int, user=Depends(me), s: Session = Depends(get_s
     if not pr: raise HTTPException(404)
     owner = s.get(User, pr.owner_id); is_owner = bool(user and user.id == owner.id); out = []
     ti = team_info(s, pr); team_have = ti["gap"]["have"]
+    from . import lifecycle as LC
+    lc_start = LC.started(s) if is_owner or (user and user.is_admin) else None; now_ = datetime.utcnow()
     for r in s.exec(select(Role).where(Role.project_id == pid).order_by(Role.id)):
         apps = []
         for a in s.exec(select(Application).where(Application.role_id == r.id)):
@@ -1141,6 +1146,7 @@ def project(req: Request, pid: int, user=Depends(me), s: Session = Depends(get_s
         out.append(dict(r=r, apps=apps, mine=any(u.id == (user.id if user else 0) for _, u in apps),
                         cov=cov, cov_label=cov_text(cov, lang) if cov and cov_pct(cov) else None, why=explain(cov, lang) if cov else [],   # no "0% match" pill: it helps nobody
                         app_cov={a.id: cov_text(coverage(u.skills, r), lang) for a, u in apps if u and not r.advisor and (is_owner or (user and user.is_admin))},
+                        wait={a.id: (LC.waiting_days(a, now_), max(0, (LC.expires_at(a, lc_start) - now_).days)) for a, _ in apps if a.status == "pending" and lc_start},
                         inv_pending=len(s.exec(select(Invitation.id).where(Invitation.role_id == r.id, Invitation.status == "pending")).all()) if is_owner else 0))
     from .eligibility import for_project, project_inst, reason_text, team_universities
     lang = pick_lang(req)
@@ -1163,7 +1169,8 @@ def project(req: Request, pid: int, user=Depends(me), s: Session = Depends(get_s
     from .opps import saved_ids
     talks = s.exec(select(Post).where(Post.project_id == pid, Post.hidden == False).order_by(Post.created.desc()).limit(5)).all() if user else []
     from .reputation import panel
-    return render(req, "project.html", user, members=ti["members"], advisors=ti["advisors"], only_inst=AC.inst_name(only, lang) if only and only > 0 else "", elig_ok=elig[0], elig_msg=elig_msg, n_unis=len(unis), comp_panel=panel(s, pr, user), talks=talks, checks=checks, sup=sup, docsec=docsec, saved=pid in saved_ids(s, user, "project"), err=req.query_params.get("err", "")[:200], insider=insider, accepting=accepting, notice=req.query_params.get("n", ""), pr=pr, owner=owner, is_owner=is_owner, roles=out, gap=ti["gap"], reveal=reveal, mytags=tags(user.skills) if user else set(), days=days,
+    from .lifecycle import response_record
+    return render(req, "project.html", user, resp=response_record(s, pr.owner_id), members=ti["members"], advisors=ti["advisors"], only_inst=AC.inst_name(only, lang) if only and only > 0 else "", elig_ok=elig[0], elig_msg=elig_msg, n_unis=len(unis), comp_panel=panel(s, pr, user), talks=talks, checks=checks, sup=sup, docsec=docsec, saved=pid in saved_ids(s, user, "project"), err=req.query_params.get("err", "")[:200], insider=insider, accepting=accepting, notice=req.query_params.get("n", ""), pr=pr, owner=owner, is_owner=is_owner, roles=out, gap=ti["gap"], reveal=reveal, mytags=tags(user.skills) if user else set(), days=days,
                   comp=s.get(Competition, pr.competition_id) if pr.competition_id else None)
 
 @app.get("/projects/{pid}/onepager")
@@ -1211,14 +1218,17 @@ def apply(rid: int, message: str = Form(""), user=Depends(me), s: Session = Depe
     from .invites import blocked
     if blocked(s, pr.owner_id, user.id): return go(f"/projects/{pr.id}?n=closed")
     dup = s.exec(select(Application).where(Application.role_id == rid, Application.user_id == user.id)).first()
-    if dup and dup.status not in ("withdrawn",): return go(f"/projects/{pr.id}?n=sent")   # already applied: no duplicate application or notification
+    if dup and dup.status not in ("withdrawn", "expired"): return go(f"/projects/{pr.id}?n=sent")   # expired (no answer in 14 days) may apply again   # already applied: no duplicate application or notification
     if not user.verified and not user.is_faculty and not user.is_admin:   # not verified yet: at most 3 open applications at a time
         if len(s.exec(select(Application.id).where(Application.user_id == user.id, Application.status == "pending")).all()) >= 3:
             return go(f"/projects/{pr.id}?n=limit3#seat-{rid}")
     message = V.normalize_text(message)
     if len(message) < V.NOTE_MIN: return go(f"/projects/{pr.id}?n=short#seat-{rid}")
     if len(message) > V.NOTE_MAX: return go(f"/projects/{pr.id}?n=long#seat-{rid}")
-    if dup: dup.status, dup.message, dup.at = "pending", message, datetime.utcnow(); s.commit()
+    if dup:
+        dup.status, dup.message, dup.at = "pending", message, datetime.utcnow()
+        dup.reminded_at = dup.warned_at = dup.expired_at = dup.decided_at = None   # a fresh 14-day clock
+        s.commit()
     else: s.add(Application(role_id=rid, user_id=user.id, message=message)); s.commit()
     from .notify import notify
     notify(s, [pr.owner_id], "application", f"{user.name or user.handle} applied for the {r.name} seat on {pr.title}", f"/projects/{pr.id}#seats", pr.id, user.id)
@@ -1261,7 +1271,7 @@ def decide(aid: int, decision: str, next: str = Form(""), user=Depends(me), s: S
         if decision == "accepted" and not take_seat(s, r.id):   # someone else got the seat a moment ago (two tabs, two clicks)
             s.rollback(); s.refresh(a)   # a double click on the same Accept: the first click already did it
             return go(f"/projects/{pr.id}" if a.status == "accepted" else f"/projects/{pr.id}?n=seatfull#seats")
-        a.status = decision
+        a.status, a.decided_at = decision, datetime.utcnow()
         from .notify import notify
         notify(s, [a.user_id], "app_decision", f"{'You joined' if decision == 'accepted' else 'Your application was not accepted for'} {pr.title}{' as ' + r.name if decision == 'accepted' else ''}", f"/projects/{pr.id}", pr.id, user.id)
         if decision == "accepted":   # the seat is taken (take_seat above): close the other applications for it

@@ -559,7 +559,9 @@ def opening_apply(oid: int, message: str = Form(""), user=Depends(me), s: Sessio
     if len(message) < V.NOTE_MIN: return go(f"/openings/{oid}?n=short")
     if len(message) > V.NOTE_MAX: return go(f"/openings/{oid}?n=long")
     dup = s.exec(select(OpeningApp).where(OpeningApp.opening_id == oid, OpeningApp.user_id == user.id)).first()
-    if dup and dup.status == "withdrawn": dup.status, dup.message, dup.at = "pending", message, datetime.utcnow(); s.add(dup); s.commit()
+    if dup and dup.status in ("withdrawn", "expired"):   # expired (no answer in 14 days) may apply again: a fresh clock
+        dup.status, dup.message, dup.at = "pending", message, datetime.utcnow()
+        dup.reminded_at = dup.warned_at = dup.expired_at = dup.decided_at = None; s.add(dup); s.commit()
     elif not dup: s.add(OpeningApp(opening_id=oid, user_id=user.id, message=message)); s.commit()
     else: return go(f"/openings/{oid}?n=sent")   # already applied: no second application, no second notification
     from .notify import notify
@@ -587,7 +589,7 @@ def opening_decide(aid: int, decision: str, next: str = Form(""), user=Depends(m
         if decision == "accepted" and opening_state(s, o)["full"]: return go(f"/openings/{o.id}?n=full")
         from .eligibility import for_opening
         if decision == "accepted" and not for_opening(s, s.get(User, a.user_id), o)[0]: return go(f"/openings/{o.id}?n=notelig_member#applicants")
-        a.status = decision; s.add(a); s.commit()
+        a.status, a.decided_at = decision, datetime.utcnow(); s.add(a); s.commit()
         from .notify import notify
         notify(s, [a.user_id], "lab_decision", f"{'You were accepted for' if decision == 'accepted' else 'Your application was not accepted for'} {o.title}", f"/openings/{o.id}", None, user.id)
         if decision == "accepted" and opening_state(s, o)["full"]:   # every position is taken: close the other applications

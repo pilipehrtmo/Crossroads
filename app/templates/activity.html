@@ -29,7 +29,7 @@
 {% if not sent %}<p class="card muted">No applications yet. Find a seat on the <a href="/">home page</a>.</p>{% endif %}
 <div class="alist">{% for a, r, p in sent %}<article class="card sentapp" id="app-{{ a.id }}">
 <div class="sa-top"><div class="amain"><a class="sa-seat" href="/projects/{{ p.id }}"><b>{{ r.name }}</b></a><small class="muted"><a href="/projects/{{ p.id }}">{{ p.title }}</a> · sent {{ a.at|ago }}</small></div>
-<span class="badge b-{{ a.status }}">{{ {"closed": "Seat filled", "withdrawn": "Withdrawn", "accepted": "Accepted"}.get(a.status, a.status|capitalize) }}</span></div>
+<span class="badge b-{{ a.status }}">{{ {"closed": "Seat filled", "withdrawn": "Withdrawn", "accepted": "Accepted", "expired": "Expired: no answer in 14 days"}.get(a.status, a.status|capitalize) }}</span></div>
 <div class="sa-msg"><p class="req-h">Your message</p>{% if a.message %}<p class="app-msg">{{ a.message }}</p>{% else %}<p class="muted">No message.</p>{% endif %}</div>
 {% if a.status == "accepted" %}<p class="muted fine">You're in. Open the project to see the lead's contacts.</p>{% endif %}
 {% if a.status == "pending" %}<details class="sa-edit"><summary>Edit message</summary>
@@ -39,7 +39,7 @@
 </article>{% endfor %}</div>
 {% if oapps %}<h2>Research positions you applied for <span class="count">{{ oapps|length }}</span></h2>
 <div class="dlist">{% for a, o in oapps %}{% set pf = profs.get(o.owner_id) %}<a class="drow" href="/openings/{{ o.id }}"><span class="dmain"><b>{{ o.title }}</b><small class="muted">{{ pf|dn }} · sent {{ a.at|ago }}</small></span>
-<span class="badge b-{{ a.status }}">{{ {"closed": "Positions filled", "withdrawn": "Withdrawn", "accepted": "Accepted", "pending": "Waiting"}.get(a.status, a.status|capitalize) }}</span></a>{% endfor %}</div>{% endif %}
+<span class="badge b-{{ a.status }}">{{ {"closed": "Positions filled", "withdrawn": "Withdrawn", "accepted": "Accepted", "pending": "Waiting", "expired": "Expired: no answer in 14 days"}.get(a.status, a.status|capitalize) }}</span></a>{% endfor %}</div>{% endif %}
 <h2 id="saved">Saved {% if saved %}<span class="count">{{ saved|length }}</span>{% endif %}</h2>
 {% if saved %}<div class="dlist">{% for k, x, tst in saved %}{% if k == "program" %}{% set pst = prog_status(x) %}<a class="drow" href="/funding#p{{ x.id }}"><span class="dmain"><b>{{ x.name }}</b><small class="muted">Funding program · {{ x.org }}{% if tst %} · {{ dict(TRACK)[tst] }}{% endif %}</small></span><span class="badge cst cst-{{ pst[0] }}">{{ pst[1] }}</span></a>
 {% elif k == "competition" %}{% set cst = comp_status(x) %}<a class="drow" href="/competitions/{{ x.id }}"><span class="dmain"><b>{{ x.title }}</b><small class="muted">Competition · {{ x.category }} · {{ x.deadline or "Date not confirmed" }}{% if tst %} · {{ dict(TRACK)[tst] }}{% endif %}</small></span><span class="badge cst cst-{{ cst[0] }}">{{ cst[1] }}</span></a>

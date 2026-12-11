@@ -338,7 +338,7 @@ html,body{overflow-x:clip}
 @media(max-width:1099px){.hero{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- startup / research guidance, activity, errors ---------- */
-.b-closed,.b-withdrawn{background:var(--soft);color:var(--mut)}
+.b-closed,.b-withdrawn,.b-expired{background:var(--soft);color:var(--mut)}
 .box.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok-ink)}.box.ok a{color:inherit;font-weight:700}
 .nbadge{display:inline-grid;place-items:center;min-width:1.3rem;height:1.3rem;padding:0 .35rem;border-radius:99px;background:var(--bad);color:#fff;font-size:.72rem;font-weight:800;line-height:1;vertical-align:1px}
 .tabbar a{position:relative}.nbadge.dot{position:absolute;top:5px;left:calc(50% + 6px);min-width:1.05rem;height:1.05rem;font-size:.62rem}
@@ -1410,3 +1410,7 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 .pwrow input{flex:1;min-width:0;margin:0}
 .pwrow button{flex:none}
 .uacts .acts button,.uacts .acts .btn{white-space:nowrap}
+
+/* application lifecycle (lifecycle.py): how long an applicant has waited, shown to the lead */
+.app-wait{margin:.25rem 0 0;font-size:.85rem;color:var(--mut)}.app-wait.late{color:var(--warn-ink,#8a5a00)}
+.presp{font-size:.85rem;color:var(--mut)}
