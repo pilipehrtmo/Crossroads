@@ -3,7 +3,8 @@ downloadable story card (drawn in the visitor's own browser, so Chinese titles r
 
 Only what the project page already shows to a logged-out visitor is used: the title, kind, tagline or the start of the
 description, the open seats and the join-by date. Never contacts, applications, documents, team-only links or members'
-details. Sample ([Example]) and demo projects have no share tools, so nothing made up is spread.
+details. Example projects can be shared too (their page clearly says they are examples and take no applications);
+demo projects (presentation accounts) and projects of banned accounts cannot.
 """
 import io, re
 from functools import lru_cache
@@ -16,9 +17,9 @@ from .db import get_session
 
 
 def shareable(s, pr):
-    if not pr or (pr.origin or "real") != "real": return False
+    if not pr or (pr.origin or "real") not in ("real", "seed"): return False
     owner = s.get(User, pr.owner_id)
-    return bool(owner and (owner.origin or "real") == "real" and not owner.banned)
+    return bool(owner and (owner.origin or "real") in ("real", "seed") and not owner.banned)
 
 
 def public_url(pid): return f"{BASE_URL.rstrip('/')}/projects/{pid}"

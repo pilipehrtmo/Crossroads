@@ -170,12 +170,14 @@ def test_public_project_page_shows_share_tools_but_nothing_private(w):
     assert TestClient(app).get(f"/projects/{p.id}/qr.png").headers["content-type"] == "image/png"
 
 
-def test_sample_projects_have_no_share_tools_and_take_no_real_applications(w):
+def test_example_projects_can_be_shared_but_take_no_real_applications(w):
     with Session(engine) as s: p = make_project(s, w["lead"], "[Example] Sample", origin="seed"); rid = s.exec(select(Role).where(Role.project_id == p.id)).first().id
-    assert TestClient(app).get(f"/projects/{p.id}/qr.svg").status_code == 404
+    assert TestClient(app).get(f"/projects/{p.id}/qr.svg").status_code == 200
+    with Session(engine) as s: d = make_project(s, w["demo"], "Demo thing", origin="demo")
+    assert TestClient(app).get(f"/projects/{d.id}/qr.svg").status_code == 404           # demo content is never shared
     c, tok = login("fit@x.tw")
     html = c.get(f"/projects/{p.id}").text
-    assert "Example project." in html and "lineit/share" not in html and f'action="/roles/{rid}/apply"' not in html
+    assert "Example project." in html and "lineit/share" in html and f'action="/roles/{rid}/apply"' not in html
     c.post(f"/roles/{rid}/apply", data=dict(csrf=csrf(c, f"/projects/{p.id}"), message="I would like to join this project please."))
     with Session(engine) as s: assert not s.exec(select(Application).where(Application.role_id == rid)).all()
 
