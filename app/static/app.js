@@ -565,3 +565,11 @@ document.addEventListener("click",async e=>{
   else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
  }catch(err){console.error(err)}finally{b.disabled=false}
 });
+
+/* popups made with <dialog>: a button with data-dialog="id" opens it; data-close or a click outside closes it */
+document.addEventListener("click",e=>{
+ const o=e.target.closest("[data-dialog]");
+ if(o){const d=document.getElementById(o.dataset.dialog);if(d&&d.showModal){d.showModal();o.setAttribute("aria-expanded","true")}return}
+ const c=e.target.closest("dialog [data-close]");if(c){c.closest("dialog").close();return}
+ if(e.target.tagName==="DIALOG"){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}
+});

@@ -1437,3 +1437,13 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 .tbar{display:inline-block;width:70px;vertical-align:middle;margin-right:.4rem}.antbl td,.antbl th{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:560px){.fstep{grid-template-columns:minmax(0,7rem) 1fr auto 2.8rem}.tbar{width:40px}}
 .pill.rlead{white-space:normal;max-width:100%}
+/* share button (top right of a project) and its popup */
+.pacts{display:flex;gap:.5rem;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end}.pacts form{margin:0}
+.sharebtn{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}.sharebtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sharedlg{width:min(460px,calc(100vw - 32px));border:1px solid var(--line);border-radius:18px;padding:1.2rem 1.3rem 1.3rem;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(20,8,40,.35)}
+.sharedlg::backdrop{background:rgba(16,8,28,.55)}
+.sharedlg .sd-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.3rem}.sharedlg h2{margin:0;font-size:1.25rem}
+.sd-x{min-height:0;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--soft);color:var(--mut);box-shadow:none;font-size:1rem;line-height:1}.sd-x:hover{color:var(--ink)}
+.sharedlg .shareacts{display:grid;grid-template-columns:1fr;gap:.5rem;margin:.8rem 0}.sharedlg .shareacts>*{width:100%;justify-content:center;text-align:center}
+.sharedlg .shareqr{display:flex;align-items:center;gap:1rem;border-top:1px solid var(--line);padding-top:.9rem}.sharedlg .shareqr img{width:120px;height:120px;margin:0;flex:none}.sharedlg .shareqr p{margin:0}
+@media(max-width:560px){.phead{flex-wrap:wrap}.pacts{width:100%;justify-content:flex-start}}
