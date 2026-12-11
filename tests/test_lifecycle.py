@@ -167,8 +167,11 @@ def test_join_by_date_uses_taiwan_calendar(world):
     with Session(engine) as s: assert s.get(Project, world["pr"]).status == "closed"
     assert len(notes(world["lead"], "project_closed")) == 1
     assert len(notes(world["ana"], "project_closed_applicant")) == 1
+    with Session(engine) as s:
+        ex = Project(owner_id=world["lead"], title="[Example] x", description="d", deadline="2026-12-01", origin="seed"); s.add(ex); s.commit(); exid = ex.id
     with Session(engine) as s: LC.deadlines(s, datetime(2026, 12, 12))
     assert len(notes(world["lead"], "project_closed")) == 1        # closed once, told once
+    with Session(engine) as s: assert s.get(Project, exid).status == "open"   # sample content is never touched
     assert app_(world["a"]).status == "pending"                     # applications are not touched
 
 

@@ -15,6 +15,7 @@ does), so an expired one frees nothing and blocks nothing. All times are UTC; da
 
 Project join-by dates (Taiwan calendar date, UTC+8): the lead is warned 3 days before, and the day after the date has
 passed an open project is set to "Not recruiting" (the lead can reopen it with a new date). Nothing is deleted.
+Only real projects: sample ([Example]) and demo projects are never changed by this job.
 """
 from collections import defaultdict
 from datetime import datetime, timedelta
@@ -110,7 +111,7 @@ def deadlines(s, now=None):
     from datetime import timezone
     today = (now.replace(tzinfo=timezone.utc).astimezone(timezone(timedelta(hours=8))).date() if now else today_tw())
     out = dict(deadline_warned=0, closed=0)
-    for p in s.exec(select(Project).where(Project.status == "open", Project.deadline != "")).all():
+    for p in s.exec(select(Project).where(Project.status == "open", Project.deadline != "", Project.origin == "real")).all():   # sample content is left alone
         try: d = (datetime.strptime(p.deadline, "%Y-%m-%d").date() - today).days
         except ValueError: continue
         link = f"/projects/{p.id}"

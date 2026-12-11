@@ -6,7 +6,7 @@ bad=[]; n=0
 pids=q("select id from project order by id").split(); oids=q("select id from opening order by id").split(); cids=q("select id from competition order by id limit 5").split()
 handles=q("select handle from \\\"user\\\" order by id").split()
 pages=["/","/research","/funding","/discuss","/help","/privacy","/login","/signup","/forgot"]+[f"/projects/{p}" for p in pids]+[f"/openings/{o}" for o in oids]+[f"/competitions/{c}" for c in cids]+[f"/u/{h}" for h in handles]
-authed=["/profile","/activity","/notifications","/admin","/admin/matching","/projects/new","/verification","/advisor"]
+authed=["/profile","/activity","/notifications","/matches","/admin","/admin/matching","/admin/analytics","/admin/domains","/projects/new","/verification","/advisor"]
 for who in ("anon","amy","admin"):
     for lang in ("en","zh"):
         c=httpx.Client(base_url=B,follow_redirects=True,timeout=30,cookies={"lang":lang})
