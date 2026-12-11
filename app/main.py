@@ -106,6 +106,8 @@ async def lifespan(app):
     from . import fundscan   # opens every funding program's official page: daily at 09:00 Taiwan time, and once soon after start
     sch.add_job(fundscan.run, "cron", hour=1, minute=0)
     from .lifecycle import job as lifecycle_job   # application reminders and expiry, project join-by dates: hourly
+    from .alerts import weekly_job   # weekly project alerts: Mondays 01:30 UTC = 09:30 Taiwan time
+    sch.add_job(weekly_job, "cron", day_of_week="mon", hour=1, minute=30)
     sch.add_job(lifecycle_job, "cron", minute=23); sch.add_job(lifecycle_job, "date", run_date=datetime.now() + timedelta(minutes=5))
     from .studentverify import daily as verify_daily
     sch.add_job(verify_daily, "cron", hour=3, minute=11)   # delete verification documents past retention; expire old badges
@@ -231,6 +233,10 @@ def has_activity(s, uid):   # applied for a seat or position, posted a project, 
         if s.exec(select(model.id).where(col == uid).limit(1)).first(): return True
     return False
 def go(url): return RedirectResponse(url, status_code=303)
+def site_flag(s, key) -> bool:   # small admin switches (SiteSetting), e.g. hide_examples
+    row = s.get(SiteSetting, key)
+    return bool(row and row.value == "1")
+templates.env.globals["is_sample"] = lambda p: bool(p) and (getattr(p, "origin", "real") or "real") != "real"
 def kind_of(pr):   # older projects have no kind saved: infer it from the competition link
     return pr.kind or ("Competition" if pr.competition_id else "Side project")
 templates.env.globals["kind_of"] = kind_of
@@ -269,6 +275,7 @@ def idtags(u, lang="en"):   # university + role, shown next to a person's name e
     inst = f'<span class="idt idt-inst" title="{escape(d["inst"])}">{escape(d["inst"])}</span>' if d["inst"] else f'<span class="idt idt-inst idt-none">{escape(d["none_label"])}</span>'
     return Markup(f'<span class="idtags">{inst}<span class="idt idt-role idt-{d["role"]}">{escape(d["role_label"])}</span></span>')
 templates.env.globals["idtags"] = idtags
+templates.env.globals["base_url"] = BASE_URL.rstrip("/")
 templates.env.globals["on_catalog"] = AC.on_catalog
 
 def name_handles():   # one-time: users who still have a random "student-xxxxxx" address get one made from their name
@@ -830,6 +837,7 @@ def public_profile(req: Request, handle: str, reported: str = "", user=Depends(m
 def board(req: Request, q: str = "", cat: str = "", kind: str = "", user=Depends(me), s: Session = Depends(get_session)):
     rows = []
     projs = s.exec(select(Project).where(Project.status == "open").order_by(Project.created.desc())).all()
+    if site_flag(s, "hide_examples"): projs = [p for p in projs if (p.origin or "real") == "real"]   # an admin hid the [Example] projects
     ids = [p.id for p in projs] or [-1]
     roles_of = defaultdict(list)   # 3 queries for the whole page instead of 2 per project
     for r in s.exec(select(Role).where(Role.project_id.in_(ids))): roles_of[r.project_id].append(r)
@@ -1087,6 +1095,8 @@ async def create_project(req: Request, user=Depends(me), s: Session = Depends(ge
     pr = Project(owner_id=user.id, **f); s.add(pr); s.commit(); s.refresh(pr)
     for x in seats: s.add(Role(project_id=pr.id, advisor=x["adv"], **{k: x[k] for k in SEAT_FIELDS}))
     s.commit()
+    from .alerts import on_publish
+    on_publish(pr.id)   # students whose skills cover a seat's must-haves (their setting: instant now, weekly later)
     up = form.get("first_file")   # optional first research document, uploaded with the project
     if pr.kind == "Research" and getattr(up, "filename", ""):
         from .docs import first_upload
@@ -1166,6 +1176,7 @@ def project(req: Request, pid: int, user=Depends(me), s: Session = Depends(get_s
     reveal = bool(user and any(a.status == "accepted" and u.id == user.id for r in out for a, u in r["apps"]))
     days = days_left(pr.deadline)
     accepting = pr.status == "open" and not (days is not None and days < 0)
+    if (pr.origin or "real") != "real" and not (user and (user.origin or "real") != "real"): accepting = False   # [Example] projects take no real applications
     checks = ti["checks"]
     my_adv = bool(user and user.is_faculty and any(x["r"].advisor and a.status == "accepted" and u.id == user.id for x in out for a, u in x["apps"]))
     insider = bool(user and (is_owner or user.is_admin or reveal or my_adv))
@@ -1179,7 +1190,12 @@ def project(req: Request, pid: int, user=Depends(me), s: Session = Depends(get_s
     talks = s.exec(select(Post).where(Post.project_id == pid, Post.hidden == False).order_by(Post.created.desc()).limit(5)).all() if user else []
     from .reputation import panel
     from .lifecycle import response_record
-    return render(req, "project.html", user, resp=response_record(s, pr.owner_id), members=ti["members"], advisors=ti["advisors"], only_inst=AC.inst_name(only, lang) if only and only > 0 else "", elig_ok=elig[0], elig_msg=elig_msg, n_unis=len(unis), comp_panel=panel(s, pr, user), talks=talks, checks=checks, sup=sup, docsec=docsec, saved=pid in saved_ids(s, user, "project"), err=req.query_params.get("err", "")[:200], insider=insider, accepting=accepting, notice=req.query_params.get("n", ""), pr=pr, owner=owner, is_owner=is_owner, roles=out, gap=ti["gap"], reveal=reveal, mytags=tags(user.skills) if user else set(), days=days,
+    from . import share as SH
+    shr = dict(ok=SH.shareable(s, pr), url=SH.public_url(pr.id), summary=SH.summary(pr),
+               seats=[x["r"].name for x in out if not x["r"].filled and not x["r"].advisor][:4])
+    from .workspace import tasks_for
+    tasks = tasks_for(s, pr, user)
+    return render(req, "project.html", user, tasks=tasks, resp=response_record(s, pr.owner_id), share=shr, members=ti["members"], advisors=ti["advisors"], only_inst=AC.inst_name(only, lang) if only and only > 0 else "", elig_ok=elig[0], elig_msg=elig_msg, n_unis=len(unis), comp_panel=panel(s, pr, user), talks=talks, checks=checks, sup=sup, docsec=docsec, saved=pid in saved_ids(s, user, "project"), err=req.query_params.get("err", "")[:200], insider=insider, accepting=accepting, notice=req.query_params.get("n", ""), pr=pr, owner=owner, is_owner=is_owner, roles=out, gap=ti["gap"], reveal=reveal, mytags=tags(user.skills) if user else set(), days=days,
                   comp=s.get(Competition, pr.competition_id) if pr.competition_id else None)
 
 @app.get("/projects/{pid}/onepager")
@@ -1221,6 +1237,7 @@ def apply(rid: int, message: str = Form(""), user=Depends(me), s: Session = Depe
     d = days_left(pr.deadline)
     if r.filled or pr.status != "open" or (d is not None and d < 0): return go(f"/projects/{pr.id}?n=closed")
     if pr.owner_id == user.id: return go(f"/projects/{pr.id}")
+    if ((pr.origin or "real") == "real") != ((user.origin or "real") == "real") and not user.is_admin: return go(f"/projects/{pr.id}?n=sample")   # [Example] projects take no real applications
     if r.advisor and not user.is_faculty: return go(f"/projects/{pr.id}?n=facultyonly")
     from .eligibility import for_project
     if not for_project(s, user, pr, r)[0]: return go(f"/projects/{pr.id}?n=notelig#seat-{rid}")   # professor-led research: same university only
@@ -1540,7 +1557,9 @@ def admin(req: Request, user=Depends(me), s: Session = Depends(get_session)):
         deptq=s.exec(select(User).where(User.dept_status.in_(DEP.REVIEW_STATES)).order_by(User.id)).all(), dflash=req.session.pop("dflash", None),
         perr=req.query_params.get("perr", ""), names_by_id={u.id: u.name or u.handle for u in s.exec(select(User).where(User.is_admin == True)).all()}, programs=s.exec(select(Program).order_by(Program.sort)).all(),
         logs=s.exec(select(SignupLog).order_by(SignupLog.at.desc()).limit(100)).all(),
-        review=s.exec(select(Competition).where(Competition.needs_review == True)).all(), storage=storage_info(s), **extra_admin(s))
+        review=s.exec(select(Competition).where(Competition.needs_review == True)).all(), storage=storage_info(s), hide_examples=site_flag(s, "hide_examples"),
+        n_examples=len(s.exec(select(Project.id).where(Project.origin != "real", Project.status == "open")).all()),
+        n_real_open=len(s.exec(select(Project.id).where(Project.origin == "real", Project.status == "open")).all()), **extra_admin(s))
 
 def storage_info(s):
     from .docs import site_bytes, SITE_CAP
@@ -1687,5 +1706,5 @@ def admin_act(req: Request, action: str, oid: int, user=Depends(me), s: Session 
     s.commit(); return go("/admin")
 
 from . import advisor   # noqa: E402,F401  research supervision, professor dashboard, research positions (registers its routes on app)
-from . import notify, docs, opps, profverify, tour, onboard, whatsnew, reputation, invites, studentverify   # notifications, research documents, competitions and saved items (after advisor: they use its rules)
+from . import notify, docs, opps, profverify, tour, onboard, whatsnew, reputation, invites, studentverify, alerts, analytics, share, workspace   # notifications, research documents, competitions and saved items (after advisor: they use its rules)
 

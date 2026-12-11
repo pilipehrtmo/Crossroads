@@ -216,6 +216,18 @@ PATTERNS += [   # MiniLM matching reasons (app/matching.py, app/foryou.py; norma
     (r"^Your skill (.+) is close to (.+)$", "你的技能「{0}」與「{1}」相近"),
     (r"^Your profile reads close to what the (.+) seat describes$", "你的個人檔案和「{0}」職位的描述很接近"),
 ]
+PATTERNS = [   # application lifecycle, join-by dates and project alerts (app/lifecycle.py, app/alerts.py): checked first
+    (r"^Your application to (.+) expired: there was no answer within (\d+) days\. This is not a rejection, and you can apply again while it is still recruiting\.$", "你對「{0}」的申請已過期：{1} 天內沒有收到回覆。這不是被拒絕，招募期間你可以重新申請。"),
+    (r"^An application to (.+) expired after (\d+) days without an answer$", "「{0}」有一份申請在 {1} 天內沒有回覆，已經過期"),
+    (r"^(\d+) applications? to (.+) waiting for your answer$", "「{1}」有 {0} 份申請在等你回覆"),
+    (r"^(\d+) applications? to (.+) will expire in (\d+) days unless you answer$", "「{1}」有 {0} 份申請，如果不回覆將在 {2} 天後過期"),
+    (r"^(.+): recruitment closes on (\d{4}-\d{2}-\d{2})$", "「{0}」：招募將在 {1} 截止"),
+    (r"^(.+) stopped recruiting: its join-by date \((\d{4}-\d{2}-\d{2})\) has passed\. Set a new date and reopen it if you still need people\.$", "「{0}」已停止招募：組隊截止日（{1}）已過。如果還需要人，請設定新日期並重新開放。"),
+    (r"^(.+) is no longer recruiting\. Your application stays open until the lead answers or it expires\.$", "「{0}」已停止招募。你的申請會保留到隊長回覆或過期為止。"),
+    (r"^New project that fits your skills: (.+) needs a (.+)$", "適合你技能的新專案：「{0}」需要 {1}"),
+    (r"^This week's project that fits your skills: (.+)$", "本週適合你技能的專案：「{0}」"),
+    (r"^(\d+) new projects this week fit your skills$", "本週有 {0} 個新專案適合你的技能"),
+] + PATTERNS
 _ui.setdefault("Your bio", "自我介紹"); _ui.setdefault("The description", "專案說明"); _ui.setdefault("Your note", "留言")
 PATTERNS = [(re.compile(a), b) for a, b in PATTERNS]
 def t(s, lang: str = "en"):
