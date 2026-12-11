@@ -1414,3 +1414,8 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 /* application lifecycle (lifecycle.py): how long an applicant has waited, shown to the lead */
 .app-wait{margin:.25rem 0 0;font-size:.85rem;color:var(--mut)}.app-wait.late{color:var(--warn-ink,#8a5a00)}
 .presp{font-size:.85rem;color:var(--mut)}
+/* admin: university email domains */
+.domrow{padding:.45rem 0;border-bottom:1px solid var(--line)}.domrow:last-child{border-bottom:0}.domrow.off b{text-decoration:line-through;color:var(--mut)}
+.domrow .acts{margin-top:.3rem;gap:.4rem;flex-wrap:wrap}.domrow .acts form{display:flex;gap:.3rem;align-items:center}.domrow select{width:auto;min-height:0;padding:.2rem .4rem}
+.idt-unverified{background:var(--soft);color:var(--mut)}
+.searchrow{display:flex;gap:.5rem;max-width:520px;margin:.5rem 0 1rem}.searchrow input{flex:1;min-width:0}

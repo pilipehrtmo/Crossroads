@@ -100,8 +100,8 @@ def attach(s, u, inst, degree="", sid="", unit_key="", unit_text="", kind="stude
 
 
 # ---------- identity tags: every person is shown with their university and their role ----------
-ROLE_T = {"en": {"student": "Student", "professor": "Professor", "researcher": "Researcher", "admin": "Admin"},
-          "zh": {"student": "學生", "professor": "教授", "researcher": "研究人員", "admin": "管理員"}}
+ROLE_T = {"en": {"student": "Student", "professor": "Professor", "researcher": "Researcher", "admin": "Admin", "unverified": "Professor · not verified yet"},
+          "zh": {"student": "學生", "professor": "教授", "researcher": "研究人員", "admin": "管理員", "unverified": "教授 · 尚未驗證"}}
 NO_INST = {"en": "University not set", "zh": "尚未設定學校"}
 _ID = {"at": 0.0, "aff": {}, "inst": {}, "unit": {}}
 
@@ -151,7 +151,8 @@ def ident(u, lang="en"):
     lang = "zh" if lang == "zh" else "en"
     a = _ident_cache()["aff"].get(u.id)
     kind = a[1] if a else ""
-    if u.role == "faculty": role = "researcher" if kind == "researcher" else "professor"
+    if u.role == "faculty" and not u.is_faculty: role = "unverified"   # a claimed appointment is shown as a claim until it is verified
+    elif u.role == "faculty": role = "researcher" if kind == "researcher" else "professor"
     elif u.is_admin and not a: role = "admin"
     else: role = "student"
     return dict(inst=inst_name(a[0], lang) if a else "", inst_id=a[0] if a else None, role=role, role_label=ROLE_T[lang][role],
@@ -380,6 +381,31 @@ def bootstrap(s):
     n = do_names(s, apply=True); u = do_units(s, apply=True)
     return dict(names_set=n["set_en_n"], aliases_set=n["set_aliases"], name_conflicts=len(n["conflicts"]), units_added=u["add"],
                 unit_name_changes=len(u["name_changed"]))
+
+
+DOMAINS_KEY, DOMAINS_VERSION = "institution_domains", "moe-website-115-1"
+
+def seed_domains(s, apply=True):
+    """Each institution's official website domain from the MOE school directory (學校網址, data/institutions_moe.csv),
+    recorded as a reviewed email/website domain (audience "both": students may hold addresses there too, so owning
+    one never proves a staff role by itself). Add-missing-only and once per DOMAINS_VERSION: never changes or removes a
+    row, so a domain an admin switched off stays off. Returns the counts, or None when this version already ran."""
+    from .faculty import clean_domain
+    done = s.get(DataVersion, DOMAINS_KEY)
+    if done and done.version == DOMAINS_VERSION: return None
+    added, skipped = 0, []
+    for i in s.exec(select(Institution).where(Institution.active == True)).all():
+        d = clean_domain(i.website)
+        if not d: skipped.append(i.moe_code); continue
+        if s.exec(select(InstitutionDomain).where(InstitutionDomain.institution_id == i.id, InstitutionDomain.domain == d)).first(): continue
+        if s.exec(select(InstitutionDomain).where(InstitutionDomain.domain == d)).first(): skipped.append(i.moe_code); continue   # never one domain for two schools
+        added += 1
+        if apply: s.add(InstitutionDomain(institution_id=i.id, domain=d, audience="both", source_url=MOE_URL + " (學校網址, " + MOE_YEAR + ")"))
+    if apply:
+        if done: done.version, done.applied_at = DOMAINS_VERSION, datetime.utcnow()
+        else: s.add(DataVersion(key=DOMAINS_KEY, version=DOMAINS_VERSION, summary=f"{added} domains added"))
+        s.commit()
+    return dict(added=added, skipped=skipped)
 
 
 UNITS_EN_VERSION = "units-en-2026-12-1"   # bump when data/academic_units.csv gains English names production should get

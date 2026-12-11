@@ -82,6 +82,11 @@ async def lifespan(app):
             with Session(engine) as s0: r = AC.bootstrap(s0)
             if r: print(">>> startup: directory loaded", r, flush=True)
         except Exception as e: print(">>> startup: directory load skipped:", type(e).__name__, str(e)[:200], flush=True)
+        try:   # each school's official website domain (MOE directory) for professor email and page checks: add-missing-only, once
+            from . import academics as AC
+            with Session(engine) as s0: r = AC.seed_domains(s0)
+            if r: print(">>> startup: institution domains", dict(added=r["added"], skipped=len(r["skipped"])), flush=True)
+        except Exception as e: print(">>> startup: institution domains skipped:", type(e).__name__, str(e)[:200], flush=True)
         try:   # English department names for an already-filled table: fill-empty-only, once per data version
             from . import academics as AC
             with Session(engine) as s0: r = AC.refresh_units(s0)
@@ -435,11 +440,15 @@ def signup(req: Request, email: str = Form(""), name: str = Form(""), student_id
         if degree not in DEP.DEGREES: return back("Choose your degree: Bachelor's, Master's or PhD.", "#dg")
         sid_review = "id_format" if verdict == "review" else ""
     elif role == "faculty":
-        if not (nthu_email(email) or academic_email(email)):
+        from .faculty import institution_of_email
+        if not (nthu_email(email) or academic_email(email) or institution_of_email(s, email)[0]):
             return back("Use your university or institute email address, for example name@cs.nthu.edu.tw at NTHU.", "#e")
         if title not in TITLES and not (title == "Other academic appointment" and title_other.strip()): return back("Choose your academic title, or write it in the box under Other.", "#ti")
         if len(dept) < 2: return back("Enter your department.", "#dp")
-        if page and not inst and not nthu_url(page): return back("For NTHU, the link must be an official page on nthu.edu.tw, such as your department's faculty list. Leave it empty if you don't have one yet.", "#pg")
+        from .faculty import official_url
+        home_ = inst or AC.nthu(s)
+        if page and not (home_ and official_url(s, page, home_.id)) and not (not home_ and nthu_url(page)):
+            return back("The link must be a page on your university's official website, such as your department's faculty list. Leave it empty if you don't have one yet.", "#pg")
         if s.exec(select(User).where(User.role == "faculty", User.faculty_status != "rejected", func.lower(User.name) == name.lower(), func.lower(User.faculty) == dept.lower())).first():
             return back("A professor account with this name and department already exists. If it's yours, log in or use Forgot password; otherwise contact an admin.", "#n")
         sid = ""

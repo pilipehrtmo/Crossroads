@@ -33,11 +33,12 @@
 <label class="check"><input type="checkbox" name="online" value="1"> Entered entirely online</label><p><button>Add competition</button></p></form></details></div></div></section>
 
 <section class="sec" id="faculty"><h2>Professor verification <span class="count">{{ profq|length }}{{ "" if profs_all else " waiting" }}</span></h2>
+<p class="muted fine"><a href="/admin/domains">University email domains</a>: the reviewed domains the automatic check trusts for each university.</p>
 <p class="muted">Compare each person with their university's official listing (open their page, or find them on the department's faculty list) before you decide. A university email alone is not proof. Rejecting, asking for more information and suspending need a reason; the person sees it.</p>
 <div class="chips"><a class="chip {{ '' if profs_all else 'on' }}" href="/admin#faculty">Waiting</a><a class="chip {{ 'on' if profs_all }}" href="/admin?profs=all#faculty">All professors</a></div>
 {% if perr == "reason" %}<p class="err" role="alert">Write a reason of at least 5 characters. The person sees it.</p>{% elif perr == "self" %}<p class="err" role="alert">You can't decide on your own account.</p>{% endif %}
 {% if profq %}<div class="tblwrap"><table class="tbl pq"><tr><th>Name</th><th>Department</th><th>Title</th><th>Email</th><th>Faculty page</th><th>Applied</th><th>Status</th></tr>
-{% for x in profq %}{% set u = x.u %}<tr id="prof{{ u.id }}"><td><b><a href="/u/{{ u.handle }}">{{ u.name }}</a></b></td><td>{{ u.faculty or "–" }}</td><td>{{ u.title or "–" }}</td>
+{% for x in profq %}{% set u = x.u %}<tr id="prof{{ u.id }}"><td><b><a href="/u/{{ u.handle }}">{{ u.name }}</a></b></td><td>{{ u.faculty or "–" }}{% if x.inst %}<br><small class="muted">{{ x.inst }}</small>{% endif %}</td><td>{{ u.title or "–" }}</td>
 <td>{{ u.email }}<br><small class="{{ 'vok' if u.email_verified else 'warn-txt' }}">{{ "Email confirmed" if u.email_verified else "Email not confirmed" }}</small></td>
 <td>{% if u.faculty_url %}<a href="{{ u.faculty_url }}" target="_blank" rel="noopener noreferrer">{{ u.faculty_url|truncate(48, True, "…") }}</a>{% else %}none{% endif %}
 <br><small class="muted">{% for k, l in PROF_MATCH %}{{ "✓" if k in x.found else "–" }} {{ l }}{{ " · " if not loop.last }}{% endfor %}</small></td>

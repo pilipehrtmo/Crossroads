@@ -42,9 +42,12 @@ def academic_email(email: str) -> bool:
     dom = email.rsplit("@", 1)[-1].lower()
     return bool(re.search(r"(^|\.)(edu|edu\.[a-z]{2}|ac\.[a-z]{2})$", dom)) or dom.endswith("sinica.edu.tw")
 
-def fetch_page(url: str, timeout: float = 8.0):
-    """Open an NTHU page ourselves. Returns (text, final_url, error). Only nthu.edu.tw, public addresses, 3 redirects."""
-    if not nthu_url(url): return "", url, "The link is not on an nthu.edu.tw website."
+def fetch_page(url: str, timeout: float = 8.0, allowed=None):
+    """Open an official university page ourselves. Returns (text, final_url, error).
+    allowed(url) -> bool says which sites count (default: nthu.edu.tw); it is checked again on every redirect.
+    Only http(s), only public addresses (no internal hosts: SSRF), at most 3 redirects, at most 3 MB read."""
+    allowed = allowed or nthu_url
+    if not allowed(url): return "", url, "The link is not on your university's official website."
     try:
         with httpx.Client(timeout=timeout, follow_redirects=False, headers={"User-Agent": "Crossroads faculty check"}) as c:
             for _ in range(4):
@@ -53,7 +56,7 @@ def fetch_page(url: str, timeout: float = 8.0):
                 r = c.get(url)
                 if r.is_redirect:
                     url = urljoin(url, r.headers.get("location", ""))
-                    if not nthu_url(url): return "", url, "The page redirects outside nthu.edu.tw."
+                    if not allowed(url): return "", url, "The page redirects outside your university's website."
                     continue
                 break
             if r.status_code != 200: return "", url, f"The page answered with error {r.status_code}."
@@ -94,3 +97,57 @@ def check_page(email: str, url: str, timeout: float = 8.0):
     if err: return False, err
     if email_on_page(email, text): return True, f"Email found on {url}"
     return False, "Your email was not found on that page."
+
+
+# ---------- every university: reviewed email domains and official websites (InstitutionDomain) ----------
+# A domain only ever comes from a reviewed source: the Ministry of Education school directory (each school's official
+# website) or an admin who checked the school's own page. What a user types is never added. Domains are matched on
+# whole labels (cs.nthu.edu.tw is under nthu.edu.tw; evilnthu.edu.tw is not).
+SUFFIXES = {"edu.tw", "com.tw", "org.tw", "gov.tw", "net.tw", "idv.tw", "tw", "edu", "com", "org", "net", "ac.jp", "edu.cn", "ac.uk", "gov"}
+FREEMAIL = {"gmail.com", "googlemail.com", "yahoo.com", "yahoo.com.tw", "hotmail.com", "outlook.com", "live.com", "icloud.com", "me.com",
+            "msn.com", "qq.com", "163.com", "proton.me", "protonmail.com", "pchome.com.tw", "kimo.com"}
+
+def clean_domain(d: str) -> str:
+    """A bare registrable host: lower case, no scheme, path, port or leading www. "" if it is not acceptable."""
+    d = (d or "").strip().lower()
+    d = re.sub(r"^[a-z]+://", "", d).split("/")[0].split(":")[0].strip(".")
+    if d.startswith("www."): d = d[4:]
+    if not re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}", d): return ""
+    if d in SUFFIXES or d in FREEMAIL or d.count(".") < 1: return ""
+    return d
+
+def under(host: str, dom: str) -> bool:
+    host = (host or "").lower().rstrip(".")
+    return bool(dom) and (host == dom or host.endswith("." + dom))
+
+def email_domain(email: str) -> str:
+    return (email or "").rsplit("@", 1)[-1].strip().lower()
+
+def domains_of(s, inst_id):
+    """Active reviewed domains of one institution: [(domain, audience)]."""
+    from sqlmodel import select
+    from .models import InstitutionDomain
+    rows = s.exec(select(InstitutionDomain).where(InstitutionDomain.institution_id == inst_id, InstitutionDomain.active == True)).all()
+    return [(r.domain, r.audience) for r in rows if clean_domain(r.domain)]
+
+def institution_of_email(s, email):
+    """(institution, domain, audience) of the most specific reviewed domain the address is under, or (None, "", "")."""
+    from sqlmodel import select
+    from .models import InstitutionDomain, Institution
+    host = email_domain(email)
+    if not host or host in FREEMAIL: return None, "", ""
+    best = None
+    for r in s.exec(select(InstitutionDomain).where(InstitutionDomain.active == True)).all():
+        if clean_domain(r.domain) and under(host, r.domain) and (best is None or len(r.domain) > len(best.domain)
+                                                                 or (len(r.domain) == len(best.domain) and r.audience == "student")):
+            best = r
+    if not best: return None, "", ""
+    inst = s.get(Institution, best.institution_id)
+    return (inst, best.domain, best.audience) if inst and inst.active else (None, "", "")
+
+def official_url(s, url: str, inst_id) -> bool:
+    """An http(s) link on one of this institution's reviewed domains (no user:password@, no personal ~user pages counted separately)."""
+    if not inst_id: return False
+    u = urlparse((url or "").strip())
+    if u.scheme not in ("http", "https") or not u.hostname or u.username or u.password: return False
+    return any(under(u.hostname, d) for d, _ in domains_of(s, inst_id))

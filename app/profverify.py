@@ -5,10 +5,17 @@ A professor signs up like anyone else and starts as "pending". Three kinds of ev
   B. the official NTHU page they give us: we open it ourselves and look for their email, name, title and department;
   C. an admin's decision (approve, reject, ask for more information, suspend), always with the admin's name and time.
 
-Owning an NTHU address alone never verifies anyone. The account is verified automatically only when all of these hold:
-the email is confirmed, it is a staff address (not @gapp/@oz/@m…, which students also have), and our own fetch of
-an nthu.edu.tw page (not a personal ~user page) shows both that email and their name. Everything else waits for an admin.
-Only admins and that automatic check change the status; every change is written to FacultyAudit.
+Every university works the same way. Each institution has reviewed email/website domains (InstitutionDomain: the MOE
+school directory's official website for all 139, plus domains an admin confirmed from the school's own pages; never a
+domain a user typed). The professor's university is the one they chose at sign-up (their Affiliation).
+
+Owning a university address alone never verifies anyone, and neither does the email code. The account is verified
+automatically only when ALL of these hold: the email is confirmed (code or link); its domain is a reviewed domain of
+the professor's OWN university (not a student-only domain; at NTHU a staff address, not @gapp/@oz/@m…); and our own
+fetch of a page on that university's official website (not a personal ~user page) shows that email, their name, and
+their title or department. Everything else waits for an admin, who can approve, ask for more information, reject,
+suspend or reinstate. Only admins and that automatic check change the status; every change is written to FacultyAudit.
+Pages are fetched only on the institution's reviewed domains, only on public addresses, re-checked on every redirect.
 """
 import hmac, re, secrets
 from collections import Counter
@@ -17,8 +24,10 @@ from fastapi import Request, Depends, Form, HTTPException
 from sqlmodel import Session, select
 from .db import get_session
 from .models import User, FacultyAudit, AuthToken
-from .faculty import fetch_page, email_on_page, name_on_page, title_on_page, dept_on_page, nthu_url, nthu_email, staff_email, shared_domain, academic_email
+from .faculty import fetch_page, email_on_page, name_on_page, title_on_page, dept_on_page, nthu_url, nthu_email, staff_email, shared_domain, academic_email, \
+    institution_of_email, official_url, domains_of
 from .security import token_hash
+from .i18n import pick_lang
 from .main import app, render, me, go, limited, templates, TITLES, wait_left, note, wait_text, send_mail, email_enabled, PUBLIC, BREVO_API_KEY
 
 STATUS = {"pending": "Pending verification", "verified": "Verified", "rejected": "Rejected", "more_info": "More information required", "suspended": "Suspended"}
@@ -54,17 +63,40 @@ def clean_title(title, other=""):
     if title == OTHER: return re.sub(r"\s+", " ", other).strip()[:60]
     return ""
 
-def auto_ok(u, found):
+def home_inst(s, u):
+    """The university this professor said they belong to (their current affiliation), or None."""
+    from .academics import current
+    from .models import Institution
+    a = current(s, u)
+    return s.get(Institution, a.institution_id) if a else None
+
+def email_fit(s, u, inst=None):
+    """How the email relates to their university: ok (a reviewed staff/shared domain of it), student (a student-only
+    domain), other (a reviewed domain of ANOTHER university), unknown (no reviewed domain), none (no university)."""
+    inst = inst or home_inst(s, u)
+    if not inst: return "none"
+    ei, dom, aud = institution_of_email(s, u.email)
+    if not ei: return "unknown"
+    if ei.id != inst.id: return "other"
+    if aud == "student": return "student"
+    from .academics import NTHU
+    if inst.moe_code == NTHU and not (staff_email(u.email) and not shared_domain(u.email)): return "student"   # @gapp/@oz/@m…: students hold them too
+    return "ok"
+
+def auto_ok(s, u, found):
     """Strong enough to verify without a person: see the module docstring."""
-    return (u.email_verified and staff_email(u.email) and not shared_domain(u.email) and "email" in found and "name" in found
-            and "~" not in (u.faculty_url or ""))
+    inst = home_inst(s, u)
+    return bool(inst and u.email_verified and email_fit(s, u, inst) == "ok" and official_url(s, u.faculty_url, inst.id)
+                and "~" not in (u.faculty_url or "") and "email" in found and "name" in found and ("title" in found or "dept" in found))
 
 def run_check(s, u):
     """Open their official page and record what is on it. May verify a pending account (never touches other statuses)."""
-    found = []
+    found = []; inst = home_inst(s, u)
     if not u.faculty_url: note_ = "No official university page given yet."
+    elif not inst: note_ = "No university on record, so the page can't be checked. An admin will review it."
+    elif not official_url(s, u.faculty_url, inst.id): note_ = "The page is not on your university's official website, so it was not opened."
     else:
-        text, final, err = fetch_page(u.faculty_url)
+        text, final, err = fetch_page(u.faculty_url, allowed=lambda x, i=inst.id: official_url(s, x, i))
         if err: note_ = err
         else:
             found = [k for k, ok in (("email", email_on_page(u.email, text)), ("name", name_on_page(u.name, text)),
@@ -73,8 +105,8 @@ def run_check(s, u):
                      if found else "Your email and name were not found on that page.")
     u.faculty_note, u.faculty_match = note_[:300], ",".join(found)
     st = status_of(u)
-    if st == "pending" and auto_ok(u, found):
-        set_status(s, u, "verified", "auto_check", None, "Email confirmed, and our check of the official NTHU page found this email and name.")
+    if st == "pending" and auto_ok(s, u, found):
+        set_status(s, u, "verified", "auto_check", None, "Email confirmed, and our check of the university's official page found this email, name and title or department.")
     else:
         audit(s, u, "auto_check", None, u.faculty_status, u.faculty_status, note_)
     s.add(u); s.commit()
@@ -101,8 +133,11 @@ def can_mail():
 def verification_page(req: Request, n: str = "", user=Depends(me), s: Session = Depends(get_session)):
     if not user: return go("/login")
     if user.role != "faculty": return go("/profile")
+    inst = home_inst(s, user)
+    from .academics import inst_name
     return render(req, "verification.html", user, st=status_of(user), hist=history(s, user.id), n=n, err=req.session.pop("verr", ""),
-                  can_mail=can_mail(), titles=TITLES, staff=staff_email(user.email), nthu=nthu_email(user.email), shared=shared_domain(user.email))
+                  can_mail=can_mail(), titles=TITLES, fit=email_fit(s, user, inst), inst_label=inst_name(inst.id, pick_lang(req)) if inst else "",
+                  doms=[d for d, a in domains_of(s, inst.id) if a != "student"] if inst else [])
 
 def _back(req, err="", n=""):
     if err: req.session["verr"] = err
@@ -117,7 +152,9 @@ def verification_submit(req: Request, page: str = Form(""), title: str = Form(""
     st = status_of(user)
     if st not in ("pending", "more_info"): return _back(req, "Your information can't be changed at this stage. Contact the admins if something is wrong.")
     page = page.strip()[:300]; dept = re.sub(r"\s+", " ", dept).strip()[:60]; t = clean_title(title, title_other)
-    if page and not nthu_url(page): return _back(req, "The link must be an official page on nthu.edu.tw, such as your department's faculty list.")
+    inst = home_inst(s, user)
+    if page and not (inst and official_url(s, page, inst.id)):
+        return _back(req, "The link must be a page on your university's official website, such as your department's faculty list.")
     if not t: return _back(req, "Choose your academic title, or write it in the box under Other.")
     if len(dept) < 2: return _back(req, "Enter your department.")
     user.faculty_url, user.title = page, t
@@ -171,18 +208,22 @@ def queue(s, show="open"):
     us = s.exec(select(User).where(User.role == "faculty")).all()
     us = [u for u in us if status_of(u) in want]
     allp = s.exec(select(User).where(User.role == "faculty")).all()
+    from .academics import inst_name
     names = Counter(" ".join(sorted(u.name.lower().split())) for u in allp)
     pages = Counter(u.faculty_url.rstrip("/") for u in allp if u.faculty_url)
     rows = []
     for u in sorted(us, key=lambda u: (status_of(u) != "pending", u.faculty_applied_at or u.created)):
-        flags = []
+        flags = []; inst = home_inst(s, u); fit = email_fit(s, u, inst)
         if not u.email_verified: flags.append("Email not confirmed")
-        if shared_domain(u.email): flags.append("Shared NTHU address (students have these too)")
-        elif not nthu_email(u.email): flags.append("Not an NTHU email" + (" (another university or institute)" if academic_email(u.email) else ""))
+        if fit == "none": flags.append("No university on record")
+        elif fit == "student": flags.append("Student or shared address at their university (students hold these too)")
+        elif fit == "other": flags.append("Email belongs to another university (joint or visiting appointment?)")
+        elif fit == "unknown": flags.append("Email domain is not a reviewed domain of any university" + (" (looks academic)" if academic_email(u.email) else ""))
+        if u.faculty_url and inst and not official_url(s, u.faculty_url, inst.id): flags.append("Page is not on their university's official website")
         if names[" ".join(sorted(u.name.lower().split()))] > 1: flags.append("Another professor account has the same name")
         if u.faculty_url and pages[u.faculty_url.rstrip("/")] > 1 and "~" not in u.faculty_url: flags.append("Same page as another account (normal for a department list)")
         if "~" in (u.faculty_url or ""): flags.append("Personal ~user page, not an official listing")
-        rows.append(dict(u=u, st=status_of(u), flags=flags, found=set(filter(None, (u.faculty_match or "").split(","))), hist=history(s, u.id)[:8]))
+        rows.append(dict(u=u, st=status_of(u), flags=flags, inst=inst_name(inst.id) if inst else "", found=set(filter(None, (u.faculty_match or "").split(","))), hist=history(s, u.id)[:8]))
     return rows
 
 @app.post("/admin/prof/{uid}/{action}")
@@ -209,3 +250,54 @@ def admin_prof(req: Request, uid: int, action: str, reason: str = Form(""), user
            "suspended": "Your professor verification was suspended. See the reason on your verification page."}[to]
     notify(s, [u.id], "faculty_status", msg, "/verification", None, user.id)
     return go(back)
+
+
+# ---------- reviewed university email domains (admins only) ----------
+from .models import Institution, InstitutionDomain, DomainEvent
+AUDIENCES = {"staff": "Staff", "both": "Staff and students", "student": "Students only"}
+
+@app.get("/admin/domains")
+def admin_domains(req: Request, q: str = "", n: str = "", user=Depends(me), s: Session = Depends(get_session)):
+    if not (user and user.is_admin): raise HTTPException(404)
+    insts = s.exec(select(Institution).where(Institution.active == True).order_by(Institution.moe_code)).all()
+    doms = {}
+    for d in s.exec(select(InstitutionDomain).order_by(InstitutionDomain.domain)).all(): doms.setdefault(d.institution_id, []).append(d)
+    ql = q.strip().lower()
+    if ql: insts = [i for i in insts if ql in (i.name_en or "").lower() or ql in i.name_zh or ql in i.moe_code or any(ql in d.domain for d in doms.get(i.id, []))]
+    events = s.exec(select(DomainEvent).order_by(DomainEvent.created.desc()).limit(30)).all()
+    names = {u.id: u.name for u in s.exec(select(User).where(User.is_admin == True)).all()}
+    return render(req, "admin_domains.html", user, insts=insts, doms=doms, q=q, n=n, err=req.session.pop("derr", ""), events=events,
+                  aud=AUDIENCES, names=names, inst_by_id={i.id: i for i in s.exec(select(Institution)).all()},
+                  missing=sum(1 for i in s.exec(select(Institution).where(Institution.active == True)).all() if not any(d.active for d in doms.get(i.id, []))))
+
+@app.post("/admin/domain-add", dependencies=[limited("domadd", 60, 3600)])
+def admin_domain_add(req: Request, inst: str = Form(""), domain: str = Form(""), audience: str = Form("both"), source: str = Form(""), note_text: str = Form(""),
+                     user=Depends(me), s: Session = Depends(get_session)):
+    if not (user and user.is_admin): raise HTTPException(404)
+    from .faculty import clean_domain
+    i = s.exec(select(Institution).where(Institution.moe_code == inst.strip())).first()
+    d = clean_domain(domain); source = source.strip()[:300]
+    def bad(msg): req.session["derr"] = msg; return go("/admin/domains" + (f"?q={i.moe_code}" if i else ""))
+    if not i: return bad("Choose a university by its MOE code.")
+    if not d: return bad("That is not a usable domain (a bare host such as ntu.edu.tw; public email services and suffixes like edu.tw are refused).")
+    if audience not in AUDIENCES: return bad("Choose who uses this domain.")
+    if not source.startswith("https://"): return bad("Give the https link of the university's own page that shows this domain.")
+    other = s.exec(select(InstitutionDomain).where(InstitutionDomain.domain == d)).first()
+    if other and other.institution_id != i.id: return bad("That domain already belongs to another university.")
+    if other: return bad("That domain is already listed for this university.")
+    s.add(InstitutionDomain(institution_id=i.id, domain=d, audience=audience, source_url=source, added_by=user.id, note=note_text.strip()[:200]))
+    s.add(DomainEvent(institution_id=i.id, domain=d, action="added", actor_id=user.id, note=f"{audience} · {source}"[:300])); s.commit()
+    return go(f"/admin/domains?q={i.moe_code}&n=added")
+
+@app.post("/admin/domains/{did}/{action}", dependencies=[limited("domedit", 120, 3600)])
+def admin_domain_edit(did: int, action: str, audience: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
+    if not (user and user.is_admin): raise HTTPException(404)
+    d = s.get(InstitutionDomain, did)
+    if not d or action not in ("disable", "enable", "audience"): raise HTTPException(404)
+    i = s.get(Institution, d.institution_id)
+    if action == "audience":
+        if audience not in AUDIENCES: raise HTTPException(400)
+        d.audience, act = audience, "audience"
+    else: d.active, act = action == "enable", action + "d"
+    s.add(d); s.add(DomainEvent(institution_id=d.institution_id, domain=d.domain, action=act, actor_id=user.id, note=audience if action == "audience" else "")); s.commit()
+    return go(f"/admin/domains?q={i.moe_code if i else ''}&n=saved")

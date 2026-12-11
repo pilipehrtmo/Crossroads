@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block body %}<p class="muted"><a href="/admin#faculty">← Admin</a></p>
+<h1>University email domains</h1>
+<p class="muted">The automatic professor check trusts only these domains: an email must be on a domain of the professor's own university, and the faculty page we open must be on one of them. Every university starts with its official website from the Ministry of Education school directory. Add a domain only after you have seen it on the university's own page, and give that page as the source. Nothing a user types is ever added here. Domains are never deleted: switch a wrong one off.</p>
+{% if n == "added" %}<p class="box ok" role="status">Domain added.</p>{% elif n == "saved" %}<p class="box ok" role="status">Saved.</p>{% endif %}
+{% if err %}<p class="err" role="alert">{{ err }}</p>{% endif %}
+<p class="fine">{{ insts|length }} universit{{ "y" if insts|length == 1 else "ies" }} shown{% if missing %} · <span class="warn-txt">{{ missing }} with no active domain</span>{% endif %}</p>
+<form method="get" class="searchrow"><label for="dq" class="vh">Search</label><input id="dq" name="q" value="{{ q }}" placeholder="University, MOE code or domain"><button class="sm">Search</button></form>
+
+<details class="card"><summary>Add a domain</summary>
+<form method="post" action="/admin/domain-add" class="domadd"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="two"><div><label for="di">MOE code of the university</label><input id="di" name="inst" required pattern="[0-9A-Za-z]{4}" maxlength="4" placeholder="e.g. 0002" value="{{ q if q|length == 4 }}"></div>
+<div><label for="dd">Domain</label><input id="dd" name="domain" required maxlength="80" autocapitalize="none" spellcheck="false" placeholder="e.g. mail.ntu.edu.tw"></div></div>
+<div class="two"><div><label for="da">Who uses it</label><select id="da" name="audience">{% for k, v in aud.items() %}<option value="{{ k }}" {{ "selected" if k == "both" }}>{{ v }}</option>{% endfor %}</select></div>
+<div><label for="ds">Source: the university's own page</label><input id="ds" name="source" type="url" required maxlength="300" placeholder="https://…"></div></div>
+<label for="dn">Note <small class="muted">(optional)</small></label><input id="dn" name="note_text" maxlength="200">
+<p><button class="sm">Add domain</button></p></form></details>
+
+<div class="tblwrap"><table class="tbl"><tr><th>Code</th><th>University</th><th>Domains</th></tr>
+{% for i in insts %}<tr><td>{{ i.moe_code }}</td><td>{{ keep(i.name_en or i.name_zh) }}{% if i.name_en %}<br><small class="muted">{{ keep(i.name_zh) }}</small>{% endif %}</td>
+<td>{% for d in doms.get(i.id, []) %}<div class="domrow {{ '' if d.active else 'off' }}"><b>{{ d.domain }}</b> <small class="muted">{{ aud.get(d.audience, d.audience) }}{% if not d.active %} · switched off{% endif %}</small>
+{% if d.source_url %}<br><small class="muted">Source: {% if d.source_url.startswith("https://") %}<a href="{{ d.source_url.split(' ')[0] }}" target="_blank" rel="noopener noreferrer">{{ d.source_url|truncate(60, True, "…") }}</a>{% else %}{{ d.source_url }}{% endif %}{% if d.added_by %} · added by {{ names.get(d.added_by, "an admin") }}{% endif %}</small>{% endif %}
+<div class="acts"><form method="post" action="/admin/domains/{{ d.id }}/audience"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="vh" for="au{{ d.id }}">Who uses it</label><select id="au{{ d.id }}" name="audience">{% for k, v in aud.items() %}<option value="{{ k }}" {{ "selected" if k == d.audience }}>{{ v }}</option>{% endfor %}</select><button class="sm ghost">Save</button></form>
+<form method="post" action="/admin/domains/{{ d.id }}/{{ 'disable' if d.active else 'enable' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm {{ 'no' if d.active else 'ghost' }}">{{ "Switch off" if d.active else "Switch on" }}</button></form></div></div>
+{% else %}<span class="warn-txt">No domain yet</span>{% endfor %}</td></tr>{% endfor %}</table></div>
+
+{% if events %}<h2>Recent changes</h2><ul class="fine">{% for e in events %}<li>{{ e.created.strftime("%Y-%m-%d %H:%M") }} UTC · <b>{{ e.domain }}</b> ({{ inst_by_id[e.institution_id].moe_code if e.institution_id in inst_by_id else "?" }}) · {{ e.action }}{% if e.note %} · {{ e.note }}{% endif %} · {{ names.get(e.actor_id, "an admin") }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}
