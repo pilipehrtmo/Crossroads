@@ -1461,3 +1461,5 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 @media(max-width:400px){.shrow{gap:.6rem}.shi{width:60px}.sho{width:52px;height:52px}}
 .shrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;overflow:visible}.shi{width:auto;min-width:0}
 @media(max-width:400px){.sho{width:50px;height:50px}.sho svg{width:26px;height:26px}.shl{font-size:.74rem}}
+.sho svg.bico{width:30px;height:30px}.sh-line svg.bico{width:33px;height:33px}
+.pacts .savebtn{width:2.35rem;height:2.35rem}
