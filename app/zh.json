@@ -2288,6 +2288,9 @@
     "Story image saved.": "已儲存限時動態圖片。",
     "Choose Instagram, then Story.": "選擇 Instagram，再選「限時動態」。",
     "Story image saved. Open Instagram on your phone and add it to your story.": "已儲存限時動態圖片。請在手機上打開 Instagram，把它加到你的限時動態。",
-    "Save this project": "收藏這個專案"
+    "Save this project": "收藏這個專案",
+    "Choose LINE or WhatsApp in the menu: the picture and the message go together.": "在選單中選擇 LINE 或 WhatsApp：圖片和訊息會一起送出。",
+    "The message is ready. The picture is copied: paste it into the chat (Ctrl+V) and send.": "訊息已準備好。圖片已複製：在聊天中貼上（Ctrl+V）再送出。",
+    "The message is ready. To add the picture, press Download and attach it.": "訊息已準備好。要加上圖片，請按「下載」再附加。"
   }
 }

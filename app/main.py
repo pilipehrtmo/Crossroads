@@ -1194,6 +1194,7 @@ def project(req: Request, pid: int, user=Depends(me), s: Session = Depends(get_s
     shr = dict(ok=SH.shareable(s, pr), url=SH.public_url(pr.id), summary=SH.summary(pr),
                seats=[x["r"].name for x in out if not x["r"].filled and not x["r"].advisor][:4],
                inst=(AC.ident(owner, lang) or {}).get("inst", "") if owner else "")
+    shr["msg"] = SH.message(pr, shr["seats"], shr["url"], lang)
     from .workspace import tasks_for
     tasks = tasks_for(s, pr, user)
     return render(req, "project.html", user, tasks=tasks, resp=response_record(s, pr.owner_id), share=shr, members=ti["members"], advisors=ti["advisors"], only_inst=AC.inst_name(only, lang) if only and only > 0 else "", elig_ok=elig[0], elig_msg=elig_msg, n_unis=len(unis), comp_panel=panel(s, pr, user), talks=talks, checks=checks, sup=sup, docsec=docsec, saved=pid in saved_ids(s, user, "project"), err=req.query_params.get("err", "")[:200], insider=insider, accepting=accepting, notice=req.query_params.get("n", ""), pr=pr, owner=owner, is_owner=is_owner, roles=out, gap=ti["gap"], reveal=reveal, mytags=tags(user.skills) if user else set(), days=days,

@@ -25,6 +25,16 @@ def shareable(s, pr):
 def public_url(pid): return f"{BASE_URL.rstrip('/')}/projects/{pid}"
 
 
+def message(pr, seats, url, lang="en"):
+    """The text that goes with a LINE or WhatsApp share, ending with the link. Only public details."""
+    t = pr.title.strip()
+    if lang == "zh":
+        return (f"來加入 Crossroads 上的「{t}」！開放職位：{'、'.join(seats)}。在這裡申請：{url}" if seats
+                else f"看看 Crossroads 上的「{t}」：{url}")
+    return (f"Join \"{t}\" on Crossroads! Open seats: {', '.join(seats)}. Apply here: {url}" if seats
+            else f"Check out \"{t}\" on Crossroads: {url}")
+
+
 def summary(pr, n=180):
     t = re.sub(r"\s+", " ", (pr.tagline or pr.description or "")).strip()
     return t if len(t) <= n else t[:n - 1].rsplit(" ", 1)[0] + "…"

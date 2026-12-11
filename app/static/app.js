@@ -574,6 +574,25 @@ async function storyBlob(src){
 }
 function shareMsg(t){const m=document.getElementById("shmsg");if(m){m.textContent=t;clearTimeout(m._t);m._t=setTimeout(()=>m.textContent="",6000)}}
 function saveBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+/* LINE and WhatsApp: the story picture, a ready message and the link together.
+   Phone: the share sheet gets the picture and the message at once (pick LINE or WhatsApp there).
+   Computer: the chat opens with the message filled in, and the picture is copied so it can be pasted (Ctrl+V). */
+document.addEventListener("click",async e=>{
+ const a=e.target.closest("a[data-send]");if(!a)return;
+ const src=document.getElementById("storydata");if(!src)return;
+ const probe=new File([""],"a.png",{type:"image/png"});
+ const phone=!!(navigator.canShare&&navigator.canShare({files:[probe]})&&matchMedia("(pointer:coarse)").matches);
+ e.preventDefault();
+ const win=phone?null:window.open("about:blank","_blank");   // opened now, inside the click, so pop-up blockers allow it
+ try{
+  const blob=await storyBlob(src),file=new File([blob],"crossroads-project.png",{type:"image/png"});
+  if(phone){try{await navigator.share({files:[file],text:src.dataset.msg});shareMsg(src.dataset.pick)}catch(_){}return}
+  let copied=false;
+  try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);copied=true}}catch(_){}
+  if(win)win.location.href=a.href;else window.open(a.href,"_blank");
+  shareMsg(copied?src.dataset.pasted:src.dataset.noimg);
+ }catch(err){console.error(err);if(win)win.location.href=a.href}
+});
 document.addEventListener("click",async e=>{
  const c=e.target.closest("[data-copy]");
  if(c){const v=c.dataset.copy,done=c.dataset.done||"Copied ✓";let ok=true;try{await navigator.clipboard.writeText(v)}catch(_){ok=false;window.prompt("",v)}

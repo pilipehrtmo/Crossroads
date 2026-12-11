@@ -163,7 +163,7 @@ def test_public_project_page_shows_share_tools_but_nothing_private(w):
         s.add(Application(role_id=r.id, user_id=w["fit"], message="my private application note")); s.commit()
     html = TestClient(app).get(f"/projects/{p.id}").text
     assert 'property="og:title" content="Bus stop app"' in html and "og.png" in html
-    assert "social-plugins.line.me/lineit/share" in html and f"/projects/{p.id}/qr.png" in html and "Sign up to apply" in html
+    assert "line.me/R/share?text=" in html and "wa.me/?text=" in html and "Apply%20here" in html and f"/projects/{p.id}/qr.png" in html and "Sign up to apply" in html
     for secret in ("lead-line-id", "0912-345-678", "drive.example.com/secret", "my private application note", "fit@x.tw"):
         assert secret not in html, secret
     q = TestClient(app).get(f"/projects/{p.id}/qr.svg"); assert q.status_code == 200 and q.text.startswith("<svg")
@@ -177,7 +177,7 @@ def test_example_projects_can_be_shared_but_take_no_real_applications(w):
     assert TestClient(app).get(f"/projects/{d.id}/qr.svg").status_code == 404           # demo content is never shared
     c, tok = login("fit@x.tw")
     html = c.get(f"/projects/{p.id}").text
-    assert "Example project." in html and "lineit/share" in html and f'action="/roles/{rid}/apply"' not in html
+    assert "Example project." in html and "line.me/R/share" in html and f'action="/roles/{rid}/apply"' not in html
     c.post(f"/roles/{rid}/apply", data=dict(csrf=csrf(c, f"/projects/{p.id}"), message="I would like to join this project please."))
     with Session(engine) as s: assert not s.exec(select(Application).where(Application.role_id == rid)).all()
 
