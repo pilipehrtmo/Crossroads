@@ -7,12 +7,12 @@
 
 {% macro delta(a, b) %}{% if a > b %}<small class="up">+{{ a - b }}</small>{% elif a < b %}<small class="down">−{{ b - a }}</small>{% else %}<small class="muted">±0</small>{% endif %}{% endmacro %}
 <section class="anstats">
-<div class="card stat"><span class="muted">Sign-ups <small>(people)</small></span><b>{{ cur.signups }}</b>{{ delta(cur.signups, prev.signups) }}</div>
-<div class="card stat"><span class="muted">Verified among them <small>(people)</small></span><b>{{ cur.verified }}</b>{{ delta(cur.verified, prev.verified) }}</div>
-<div class="card stat"><span class="muted">Projects published</span><b>{{ cur.projects }}</b>{{ delta(cur.projects, prev.projects) }}</div>
-<div class="card stat"><span class="muted">Applications sent <small>(by {{ cur.apps_people }} people)</small></span><b>{{ cur.apps_sent }}</b>{{ delta(cur.apps_sent, prev.apps_sent) }}</div>
-<div class="card stat"><span class="muted">…of those accepted</span><b>{{ cur.apps_accepted }}</b>{{ delta(cur.apps_accepted, prev.apps_accepted) }}</div>
-<div class="card stat"><span class="muted">Projects completed</span><b>{{ cur.completed }}</b>{{ delta(cur.completed, prev.completed) }}</div>
+<div class="card anstat"><span class="muted">Sign-ups <small>(people)</small></span><b>{{ cur.signups }}</b>{{ delta(cur.signups, prev.signups) }}</div>
+<div class="card anstat"><span class="muted">Verified among them <small>(people)</small></span><b>{{ cur.verified }}</b>{{ delta(cur.verified, prev.verified) }}</div>
+<div class="card anstat"><span class="muted">Projects published</span><b>{{ cur.projects }}</b>{{ delta(cur.projects, prev.projects) }}</div>
+<div class="card anstat"><span class="muted">Applications sent <small>(by {{ cur.apps_people }} people)</small></span><b>{{ cur.apps_sent }}</b>{{ delta(cur.apps_sent, prev.apps_sent) }}</div>
+<div class="card anstat"><span class="muted">…of those accepted</span><b>{{ cur.apps_accepted }}</b>{{ delta(cur.apps_accepted, prev.apps_accepted) }}</div>
+<div class="card anstat"><span class="muted">Projects completed</span><b>{{ cur.completed }}</b>{{ delta(cur.completed, prev.completed) }}</div>
 </section>
 <p class="fine muted">Applications sent in the period, by status now: {{ cur.apps_accepted }} accepted · {{ cur.apps_pending }} waiting · {{ cur.apps_expired }} expired without an answer · the rest rejected, withdrawn or closed.</p>
 
