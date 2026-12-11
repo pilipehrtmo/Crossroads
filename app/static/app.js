@@ -545,21 +545,36 @@ document.addEventListener("click",async e=>{
  const b=e.target.closest("#storybtn");if(!b)return;
  b.disabled=true;
  try{
-  const W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const W=1080,H=1920,M=90,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#4a2170");g.addColorStop(1,"#7a3fb0");x.fillStyle=g;x.fillRect(0,0,W,H);
+  const glow=x.createRadialGradient(W*.85,H*.12,0,W*.85,H*.12,700);glow.addColorStop(0,"rgba(242,195,107,.22)");glow.addColorStop(1,"rgba(242,195,107,0)");x.fillStyle=glow;x.fillRect(0,0,W,H);
   const font=(w,s)=>`${w} ${s}px "Instrument Sans","Bricolage Grotesque",system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
-  const wrap=(t,max)=>{const out=[];let line="";for(const ch of (t.match(/[　-鿿＀-￯]|[^\s　-鿿＀-￯]+\s*|\s+/g)||[])){const tr=line+ch;if(x.measureText(tr.trim()).width>max&&line){out.push(line.trim());line=ch.trimStart()}else line=tr}if(line.trim())out.push(line.trim());return out};
-  x.fillStyle="#f2c36b";x.beginPath();x.roundRect?x.roundRect(90,150,72,72,20):x.rect(90,150,72,72);x.fill();
-  x.fillStyle="#fff";x.font=font("800",64);x.fillText("Crossroads",186,210);
-  x.fillStyle="#f2c36b";x.font=font("700",40);x.fillText(b.dataset.kind||"",90,380);
-  x.fillStyle="#fff";x.font=font("700",92);let y=500;const lines=wrap(b.dataset.title||"",900).slice(0,5);for(const l of lines){x.fillText(l,90,y);y+=112}
-  const seats=(b.dataset.seats||"").split("|").filter(Boolean);
-  if(seats.length){y+=50;x.fillStyle="#ece2f7";x.font=font("600",40);x.fillText(b.dataset.open,90,y);y+=30;
-   for(const s of seats){x.font=font("600",44);const w=Math.min(900,x.measureText(s).width+64);y+=26;x.fillStyle="rgba(255,255,255,.14)";x.beginPath();x.roundRect?x.roundRect(90,y,w,84,42):x.rect(90,y,w,84);x.fill();x.fillStyle="#fff";x.fillText(wrap(s,830)[0]||s,122,y+58);y+=84}}
-  if(b.dataset.days!==""){y+=90;x.fillStyle="#f2c36b";x.font=font("700",48);x.fillText(b.dataset.days+" "+b.dataset.left,90,y)}
-  const img=new Image();img.src=b.dataset.qr;await img.decode();
-  x.fillStyle="#fff";x.beginPath();x.roundRect?x.roundRect(90,1450,360,360,28):x.rect(90,1450,360,360);x.fill();x.drawImage(img,110,1470,320,320);
-  x.fillStyle="#fff";x.font=font("700",52);x.fillText(b.dataset.cta,500,1600);x.fillStyle="#c79bf2";x.font=font("500",34);x.fillText((b.dataset.url||"").replace(/^https?:\/\//,""),500,1660);
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)};
+  const wrap=(t,max,f)=>{x.font=f;const out=[];let line="";for(const ch of (String(t).match(/[\u3000-\u9fff\uff00-\uffef]|[^\s\u3000-\u9fff\uff00-\uffef]+\s*|\s+/g)||[])){const tr=line+ch;if(x.measureText(tr.trim()).width>max&&line.trim()){out.push(line.trim());line=ch.trimStart()}else line=tr}if(line.trim())out.push(line.trim());return out};
+  const clip=(ls,n,f)=>{if(ls.length<=n)return ls;const o=ls.slice(0,n);x.font=f;let l=o[n-1];while(l&&x.measureText(l+"…").width>W-2*M)l=l.slice(0,-1);o[n-1]=l.replace(/\s+$/,"")+"…";return o};
+  const d=b.dataset,max=W-2*M,seats=(d.seats||"").split("|").filter(Boolean);
+  /* header */
+  x.fillStyle="#f2c36b";rr(M,140,72,72,20);x.fill();x.fillStyle="#fff";x.font=font("800",64);x.fillText("Crossroads",M+96,200);
+  /* body: measured first, then centred between the header and the QR block */
+  let ts=92,title=wrap(d.title||"",max,font("700",ts));if(title.length>3){ts=76;title=wrap(d.title||"",max,font("700",ts))}title=clip(title,4,font("700",ts));
+  const sum=clip(wrap(d.summary||"",max,font("500",40)),5,font("500",40));
+  const blocks=[];let h=0;const add=(hh,fn)=>{blocks.push([h,fn]);h+=hh};
+  add(64,y=>{x.fillStyle="#f2c36b";x.font=font("700",40);x.fillText([d.kind,d.hours].filter(Boolean).join("  ·  "),M,y+44)});
+  add(title.length*ts*1.18+20,y=>{x.fillStyle="#fff";x.font=font("700",ts);title.forEach((l,k)=>x.fillText(l,M,y+ts+k*ts*1.18))});
+  if(sum.length)add(sum.length*56+30,y=>{x.fillStyle="#ece2f7";x.font=font("500",40);sum.forEach((l,k)=>x.fillText(l,M,y+40+k*56))});
+  if(d.by)add(76,y=>{x.fillStyle="#c79bf2";x.font=font("600",36);x.fillText(clip(wrap(d.by,max,font("600",36)),1,font("600",36))[0]||"",M,y+44)});
+  if(seats.length){add(70,y=>{x.fillStyle="#ece2f7";x.font=font("700",38);x.fillText(d.open,M,y+50)});
+   seats.forEach(s=>add(104,y=>{x.font=font("600",44);const t=clip(wrap(s,max-64,font("600",44)),1,font("600",44))[0]||s;const w=Math.min(max,x.measureText(t).width+64);x.fillStyle="rgba(255,255,255,.14)";rr(M,y+10,w,84,42);x.fill();x.fillStyle="#fff";x.fillText(t,M+32,y+68)}))}
+  if(d.days!=="")add(96,y=>{x.fillStyle="#f2c36b";x.font=font("700",48);x.fillText(d.days+" "+d.left,M,y+70)});
+  const top=300,bottom=1380,y0=top+Math.max(0,(bottom-top-h)/2.4);
+  blocks.forEach(([o,fn])=>fn(y0+o));
+  /* QR and call to action; the link wraps instead of running off the edge */
+  const img=new Image();img.src=d.qr;await img.decode();
+  x.fillStyle="#fff";rr(M,1450,360,360,28);x.fill();x.drawImage(img,M+20,1470,320,320);
+  const cx=M+360+48,cw=W-cx-M;x.fillStyle="#fff";x.font=font("700",50);const cta=wrap(d.cta,cw,font("700",50));cta.forEach((l,k)=>x.fillText(l,cx,1570+k*62));
+  const u=(d.url||"").replace(/^https?:\/\//,""),cut=u.indexOf("/"),parts=cut>0?[u.slice(0,cut),u.slice(cut)]:[u];
+  x.fillStyle="#c79bf2";let us=34;x.font=font("500",us);while(us>22&&Math.max(...parts.map(p=>x.measureText(p).width))>cw){us-=2;x.font=font("500",us)}
+  parts.forEach((p,k)=>x.fillText(p,cx,1570+cta.length*62+14+k*(us+10)));
   const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const file=new File([blob],"crossroads-project.png",{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({files:[file]})}catch(_){}}
   else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
