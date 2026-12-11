@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block body %}<p class="muted"><a href="/admin">← Admin</a></p>
+<h1>Analytics</h1>
+<p class="muted">Real people and projects only: sample and demo content, admins and banned accounts are left out ({{ snap.left_out_people }} accounts and {{ snap.left_out_projects }} projects not counted). Every number is a count of rows.</p>
+<form method="get" class="anform"><label>From <input type="date" name="frm" value="{{ start }}"></label><label>To <input type="date" name="to" value="{{ end }}"></label>
+<label>Group by <select name="by"><option value="week" {{ "selected" if by == "week" }}>Week</option><option value="month" {{ "selected" if by == "month" }}>Month</option></select></label><button class="sm">Show</button></form>
+<p class="fine muted">{{ start }} to {{ end }} ({{ length }} days), compared with the {{ length }} days before.</p>
+
+{% macro delta(a, b) %}{% if a > b %}<small class="up">+{{ a - b }}</small>{% elif a < b %}<small class="down">−{{ b - a }}</small>{% else %}<small class="muted">±0</small>{% endif %}{% endmacro %}
+<section class="anstats">
+<div class="card stat"><span class="muted">Sign-ups <small>(people)</small></span><b>{{ cur.signups }}</b>{{ delta(cur.signups, prev.signups) }}</div>
+<div class="card stat"><span class="muted">Verified among them <small>(people)</small></span><b>{{ cur.verified }}</b>{{ delta(cur.verified, prev.verified) }}</div>
+<div class="card stat"><span class="muted">Projects published</span><b>{{ cur.projects }}</b>{{ delta(cur.projects, prev.projects) }}</div>
+<div class="card stat"><span class="muted">Applications sent <small>(by {{ cur.apps_people }} people)</small></span><b>{{ cur.apps_sent }}</b>{{ delta(cur.apps_sent, prev.apps_sent) }}</div>
+<div class="card stat"><span class="muted">…of those accepted</span><b>{{ cur.apps_accepted }}</b>{{ delta(cur.apps_accepted, prev.apps_accepted) }}</div>
+<div class="card stat"><span class="muted">Projects completed</span><b>{{ cur.completed }}</b>{{ delta(cur.completed, prev.completed) }}</div>
+</section>
+<p class="fine muted">Applications sent in the period, by status now: {{ cur.apps_accepted }} accepted · {{ cur.apps_pending }} waiting · {{ cur.apps_expired }} expired without an answer · the rest rejected, withdrawn or closed.</p>
+
+<h2>Right now</h2>
+<div class="tblwrap"><table class="tbl antbl"><tr><th>People</th><th>Verified students</th><th>Verified professors</th><th>Open projects</th><th>All projects</th><th>Applications</th><th>Accepted</th><th>Completed projects</th></tr>
+<tr><td>{{ snap.people }}</td><td>{{ snap.verified_students }}</td><td>{{ snap.verified_profs }}</td><td>{{ snap.open_projects }}</td><td>{{ snap.projects }}</td><td>{{ snap.applications }}</td><td>{{ snap.accepted }}</td><td>{{ snap.completed }}</td></tr></table></div>
+
+<div class="two anfun">
+<section class="card"><h2>People who signed up in this period</h2><p class="fine muted">Each step counts only people from the step before. Applying and being accepted are counted whenever it happened.</p>
+{% for label, n, r in funnel %}<div class="fstep"><span>{{ label }}</span><span class="fbar"><i style="width:{{ (100 * n / (funnel[0][1] or 1))|round|int }}%"></i></span><b>{{ n }}</b><small class="muted">{{ "" if loop.first else ((r ~ " %") if r is not none else "–") }}</small></div>{% endfor %}</section>
+<section class="card"><h2>Projects published in this period</h2><p class="fine muted">Each step counts only projects from the step before. Advisor seats don't count as members.</p>
+{% for label, n, r in pfunnel %}<div class="fstep"><span>{{ label }}</span><span class="fbar"><i style="width:{{ (100 * n / (pfunnel[0][1] or 1))|round|int }}%"></i></span><b>{{ n }}</b><small class="muted">{{ "" if loop.first else ((r ~ " %") if r is not none else "–") }}</small></div>{% endfor %}</section></div>
+
+<h2>{{ "By week" if by == "week" else "By month" }}</h2>
+<div class="tblwrap"><table class="tbl antbl"><tr><th>{{ "Week of" if by == "week" else "Month" }}</th><th>Sign-ups</th><th>Projects</th><th>Applications</th><th>Accepted</th><th>Completed</th></tr>
+{% for r in trend %}<tr><td>{{ r.k.strftime("%Y-%m") if by == "month" else r.k }}</td>
+<td><span class="tbar"><i style="width:{{ (100 * r.signups / peak)|round|int }}%"></i></span>{{ r.signups }}</td>
+<td><span class="tbar"><i style="width:{{ (100 * r.projects / peak)|round|int }}%"></i></span>{{ r.projects }}</td>
+<td><span class="tbar"><i style="width:{{ (100 * r.applications / peak)|round|int }}%"></i></span>{{ r.applications }}</td><td>{{ r.accepted }}</td><td>{{ r.completed }}</td></tr>{% endfor %}</table></div>
+
+<h2>Universities of the people who signed up</h2>
+{% if unis %}<div class="tblwrap"><table class="tbl antbl"><tr><th>University</th><th>People</th></tr>{% for name, n in unis %}<tr><td>{{ keep(name) }}</td><td>{{ n }}</td></tr>{% endfor %}</table></div>
+{% else %}<p class="muted">No sign-ups in this period.</p>{% endif %}
+{% endblock %}

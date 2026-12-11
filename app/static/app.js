@@ -537,3 +537,31 @@ document.addEventListener("change", e => {
   });
   document.addEventListener("DOMContentLoaded", all); document.addEventListener("htmx:afterSettle", all); all();
 })();
+
+/* Share: copy a link, and draw a 1080x1920 story image of a project in the browser (share.py) */
+document.addEventListener("click",async e=>{
+ const c=e.target.closest("[data-copy]");
+ if(c){const v=c.dataset.copy,old=c.textContent;try{await navigator.clipboard.writeText(v);c.textContent=c.dataset.done||"Copied ✓"}catch(_){window.prompt("",v)}setTimeout(()=>c.textContent=old,1800);return}
+ const b=e.target.closest("#storybtn");if(!b)return;
+ b.disabled=true;
+ try{
+  const W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#4a2170");g.addColorStop(1,"#7a3fb0");x.fillStyle=g;x.fillRect(0,0,W,H);
+  const font=(w,s)=>`${w} ${s}px "Instrument Sans","Bricolage Grotesque",system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
+  const wrap=(t,max)=>{const out=[];let line="";for(const ch of (t.match(/[　-鿿＀-￯]|[^\s　-鿿＀-￯]+\s*|\s+/g)||[])){const tr=line+ch;if(x.measureText(tr.trim()).width>max&&line){out.push(line.trim());line=ch.trimStart()}else line=tr}if(line.trim())out.push(line.trim());return out};
+  x.fillStyle="#f2c36b";x.beginPath();x.roundRect?x.roundRect(90,150,72,72,20):x.rect(90,150,72,72);x.fill();
+  x.fillStyle="#fff";x.font=font("800",64);x.fillText("Crossroads",186,210);
+  x.fillStyle="#f2c36b";x.font=font("700",40);x.fillText(b.dataset.kind||"",90,380);
+  x.fillStyle="#fff";x.font=font("700",92);let y=500;const lines=wrap(b.dataset.title||"",900).slice(0,5);for(const l of lines){x.fillText(l,90,y);y+=112}
+  const seats=(b.dataset.seats||"").split("|").filter(Boolean);
+  if(seats.length){y+=50;x.fillStyle="#ece2f7";x.font=font("600",40);x.fillText(b.dataset.open,90,y);y+=30;
+   for(const s of seats){x.font=font("600",44);const w=Math.min(900,x.measureText(s).width+64);y+=26;x.fillStyle="rgba(255,255,255,.14)";x.beginPath();x.roundRect?x.roundRect(90,y,w,84,42):x.rect(90,y,w,84);x.fill();x.fillStyle="#fff";x.fillText(wrap(s,830)[0]||s,122,y+58);y+=84}}
+  if(b.dataset.days!==""){y+=90;x.fillStyle="#f2c36b";x.font=font("700",48);x.fillText(b.dataset.days+" "+b.dataset.left,90,y)}
+  const img=new Image();img.src=b.dataset.qr;await img.decode();
+  x.fillStyle="#fff";x.beginPath();x.roundRect?x.roundRect(90,1450,360,360,28):x.rect(90,1450,360,360);x.fill();x.drawImage(img,110,1470,320,320);
+  x.fillStyle="#fff";x.font=font("700",52);x.fillText(b.dataset.cta,500,1600);x.fillStyle="#c79bf2";x.font=font("500",34);x.fillText((b.dataset.url||"").replace(/^https?:\/\//,""),500,1660);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const file=new File([blob],"crossroads-project.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({files:[file]})}catch(_){}}
+  else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+ }catch(err){console.error(err)}finally{b.disabled=false}
+});

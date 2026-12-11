@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<section class="card"><h1>Projects that fit your skills</h1>
+<p class="muted">Projects from the last 60 days with a seat whose must-have skills are all on your profile. <a href="/notifications#alerts">Alert settings</a></p>
+{% if items %}<div class="dlist">{% for x in items %}<a class="drow" href="/projects/{{ x.p.id }}{{ '#seat-' ~ x.r.id if x.r }}"><span class="dmain"><b>{{ x.p.title }}</b>
+<small class="muted">{% if x.r %}{{ x.r.name }} · {% endif %}{{ x.a.created|ago }}</small></span>
+<span class="badge {{ 'b-open' if x.open else 'b-closed' }}">{{ "Recruiting" if x.open else "No longer recruiting" }}</span></a>{% endfor %}</div>
+{% else %}<p class="muted">Nothing yet. {% if not user.verified %}Alerts start once your student verification is approved.{% elif not user.skills.strip() %}Add skills to your <a href="/profile">profile</a> so we can compare them with new seats.{% elif user.project_alerts == "off" %}Project alerts are switched off.{% else %}We'll list projects here when one fits.{% endif %}</p>{% endif %}
+</section>{% endblock %}

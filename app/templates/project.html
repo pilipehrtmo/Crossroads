@@ -1,4 +1,11 @@
-{% extends "base.html" %}{% from "_links.html" import pro_links, contact_list %}{% block body %}{% set k = kind_of(pr) %}
+{% extends "base.html" %}{% from "_links.html" import pro_links, contact_list %}
+{% block title %}{{ pr.title }} · Crossroads{% endblock %}
+{% block meta %}<meta name="description" content="{{ share.summary }}"><meta property="og:site_name" content="Crossroads"><meta property="og:type" content="website">
+<meta property="og:title" content="{{ pr.title }}"><meta property="og:description" content="{{ (share.seats|join(', ') ~ ' · ' if share.seats else '') ~ share.summary }}">
+<meta property="og:url" content="{{ share.url }}"><meta property="og:image" content="{{ base_url }}/static/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{ share.url }}">{% if not share.ok %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block body %}{% set k = kind_of(pr) %}
+{% if not user %}<section class="card joincta"><p><b>Crossroads</b> helps students across Taiwan's universities find teammates, projects and advisors.</p><p class="acts"><a class="btn" href="/signup">Sign up to apply</a><a class="btn ghost" href="/login">Log in</a></p></section>{% endif %}
 {% if notice == "joined" %}<p class="box ok" role="status">You joined the team. Your contacts are now visible to each other.</p>
 {% elif notice == "limit3" %}<p class="err" role="alert">You already have 3 applications waiting for an answer. Until your student verification is approved, you can have at most 3 at a time. <a href="/verify-student">Get verified</a> or wait for a reply.</p>
 {% elif notice == "sent" %}<p class="box ok" role="status">Application sent. You can follow it on your <a href="/activity">Activity</a> page.</p>
@@ -9,6 +16,7 @@
 {% elif notice == "notelig_member" %}<p class="err" role="alert">That person can't be accepted: this is professor-led research, and only students of {{ only_inst or "the professor's university" }} can join.</p>
 {% elif notice == "facultyonly" %}<p class="box" role="status">Only verified professors can apply for an advisor seat.</p>
 {% elif notice == "withdrawn" %}<p class="box" role="status">Application withdrawn. You can apply again while the seat is open.</p>
+{% elif notice == "sample" %}<p class="err" role="status">This is an example project, so it doesn't take applications.</p>
 {% elif notice == "closed" %}<p class="err" role="status">This seat or project is no longer taking applications.</p>
 {% elif notice == "seatfull" %}<p class="err" role="alert">This seat was filled a moment ago, so that application was not accepted.</p>
 {% elif notice == "removed" %}<p class="box" role="status">Removed from the seat. The seat is open again.</p>
@@ -23,6 +31,7 @@
 {% elif notice == "noendorse" %}<p class="box" role="status">Choose at least one strength to endorse.</p>
 {% elif notice == "nodelete" %}<p class="err" role="alert">A completed project is part of the team's record, so it can't be deleted. Ask an admin if it must be removed.</p>{% endif %}
 {% if err %}<p class="err" role="alert">{{ err }}</p>{% endif %}
+{% if is_sample(pr) %}<p class="box warn" role="note"><b>Example project.</b> The Crossroads team posted it to show what a project page looks like. It isn't a real team and doesn't take applications.</p>{% endif %}
 <section class="card head"><div class="phead"><h1>{{ pr.title }}</h1>{% if user and not is_owner %}<form method="post" action="/save/project/{{ pr.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="/projects/{{ pr.id }}"><button class="ghost sm" aria-pressed="{{ 'true' if saved else 'false' }}">{{ "Saved ✓" if saved else "Save" }}</button></form>{% endif %}</div>
 <div class="meta"><span class="pill kindpill">{{ k }}</span>{% if pr.kind == "Research" %}{% if pr.research_mode == "advisor" %}<span class="pill rlead adv" title="Only students of this university can apply">Professor-led · {{ only_inst or "university not set" }} students only</span>{% elif pr.research_mode == "student" %}<span class="pill rlead">Student-led · open to every university</span>{% endif %}{% endif %}{% if pr.category %}<span class="pill">{{ pr.category }}</span>{% endif %}{% if pr.stage %}<span class="pill">Stage: {{ pr.stage }}</span>{% endif %}
 <span class="byline">{{ pic(owner, "av xs") }}<span>by <a href="/u/{{ owner.handle }}">{{ owner|dn }}</a></span>{{ idtags(owner, lang) }}{% if owner.verified %}<span class="pill ok">✔ verified</span>{% endif %}</span><span class="phours">{{ pr.hours_per_week }} h/week</span>{% if resp %}<span class="presp" title="Counted from this lead's applications in the last 6 months: accepted or rejected counts as answered; applications that expired after 14 days without an answer do not.">Answered {{ resp.answered }} of {{ resp.total }} applications{% if resp.median_days is not none and resp.timed >= 3 %} · {{ "usually the same day" if resp.median_days == 0 else ("usually within 1 day" if resp.median_days == 1 else "usually within " ~ resp.median_days ~ " days") }}{% endif %}</span>{% endif %}
@@ -91,6 +100,19 @@
 {% if is_owner and a.status == "accepted" %}<p class="app-contact">Contact: {{ contact_list(u) }}</p>
 {% if u.id != user.id %}<form method="post" action="/applications/{{ a.id }}/removed" hx-confirm="Remove {{ u|dn }} from this seat? They lose access to the team's feedback and documents, and the seat opens again."><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn sm">Remove from the {{ "advisor seat" if x.r.advisor else "team" }}</button></form>{% endif %}{% endif %}</div></div>{% endfor %}</div>{% endif %}
 </article>{% endfor %}</div></section>
+{% if share.ok and pr.status != "completed" %}<section class="card sharebox" id="share"><h2>Share this project</h2>
+<p class="muted fine">The link shows only what anyone can see on this page: no contacts, applications or documents.</p>
+<div class="shareacts"><button type="button" class="ghost sm" data-copy="{{ share.url }}" data-done="{{ 'Copied ✓' }}">Copy link</button>
+<a class="btn ghost sm" href="https://social-plugins.line.me/lineit/share?url={{ share.url|urlencode }}" target="_blank" rel="noopener noreferrer">Share on LINE</a>
+<button type="button" class="ghost sm" id="storybtn" data-title="{{ pr.title }}" data-kind="{{ k }}" data-seats="{{ share.seats|join('|') }}" data-days="{{ '' if days is none or days < 0 else days }}" data-qr="/projects/{{ pr.id }}/qr.png" data-url="{{ share.url }}" data-open="{{ 'Open seats' }}" data-left="{{ 'days left to join' }}" data-cta="{{ 'Apply on Crossroads' }}">Download story image</button></div>
+<details class="shareqr"><summary>QR code</summary><img src="/projects/{{ pr.id }}/qr.svg" alt="QR code for this project's link" width="180" height="180" loading="lazy"><p class="muted fine">Print it on a poster or show it at a club fair.</p></details></section>{% endif %}
+{% if tasks is not none %}<section class="card workspace" id="workspace"><h2>Team checklist</h2>
+<p class="muted fine">Only your team, advisors and admins see this. For shared files and boards, add a link marked “Team only” when you edit the project.</p>
+{% if notice == "taskshort" %}<p class="err" role="alert">Write at least 2 characters.</p>{% elif notice == "taskmax" %}<p class="err" role="alert">The checklist is full (60 items). Delete finished ones first.</p>{% endif %}
+{% if tasks %}<ul class="tasks">{% for t in tasks %}<li class="{{ 'done' if t.done }}"><form method="post" action="/tasks/{{ t.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="tchk" aria-pressed="{{ 'true' if t.done else 'false' }}" aria-label="{{ 'Mark as not done' if t.done else 'Mark as done' }}">{{ "✓" if t.done else "" }}</button></form>
+<span class="ttl">{{ t.title }}</span>{% if user and (user.id in (t.created_by, pr.owner_id) or user.is_admin) %}<form method="post" action="/tasks/{{ t.id }}/delete"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ms-del" aria-label="Delete item">✕</button></form>{% endif %}</li>{% endfor %}</ul>
+{% else %}<p class="muted">Nothing on the list yet. Add the first steps your team agreed on.</p>{% endif %}
+<form method="post" action="/projects/{{ pr.id }}/tasks" class="taskadd"><input type="hidden" name="csrf" value="{{ csrf }}"><label for="tk" class="vh">New item</label><input id="tk" name="title" maxlength="140" required minlength="2" placeholder="e.g. Book a room for Friday's meeting"><button class="sm">Add</button></form></section>{% endif %}
 {% include "_complete.html" %}
 {% if docsec %}{% include "_docs.html" %}{% endif %}
 {% if user %}<section class="card ptalk" id="discuss"><div class="sup-head"><h2>Discussions about this project</h2><a class="btn ghost sm" href="/discuss/new?project={{ pr.id }}">Start a discussion</a></div>

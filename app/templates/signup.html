@@ -7,7 +7,7 @@
 <div class="kinds" role="radiogroup" aria-label="Account type"><label class="kind"><input type="radio" name="role" value="student" {{ "checked" if f.get("role", "student") != "faculty" }}><span>Student</span></label>
 <label class="kind"><input type="radio" name="role" value="faculty" {{ "checked" if f.get("role") == "faculty" }}><span>Professor or advisor</span></label></div>
 <label for="e" id="elabel">Email</label><input id="e" name="email" type="email" required autocapitalize="none" spellcheck="false" value="{{ f.get('email', '') }}" autocomplete="email" data-suggest-email>
-<p class="muted fine" id="ehint" hidden>Use your institutional email, such as name@cs.nthu.edu.tw. A @gapp.nthu.edu.tw address, or another university's address for a joint or visiting appointment, also works; an admin then confirms you by hand.</p>
+<p class="muted fine" id="ehint" hidden>Use your university email, for example name@cs.nthu.edu.tw at NTHU or name@ntu.edu.tw at NTU. An address students also hold (such as @gapp.nthu.edu.tw), or another university's address for a joint or visiting appointment, also works; an admin then confirms you by hand.</p>
 {% if multi_school and schools %}{{ school_picker(schools, cur=f.get("institution", "0002") if f.get("institution") is not none else "0002") }}{% endif %}
 <div class="two"><div><label for="n">Full name</label><input id="n" name="name" autocomplete="name" required value="{{ f.get('name', '') }}"></div>
 <div class="r-student"><label for="s">Student ID</label><input id="s" name="student_id" inputmode="numeric" pattern="[0-9]{9}" minlength="9" maxlength="9" autocomplete="off" placeholder="e.g. 115006212" title="Exactly 9 digits, for example 115006212" aria-describedby="sidh" value="{{ f.get('sid', '') }}"><p class="muted fine" id="sidh">9 digits, as on your student card.</p></div>
@@ -30,8 +30,8 @@ const sync=async()=>{const n=i.value==="0002"||!i.value,fac=document.querySelect
  else{s.setAttribute("pattern","[A-Za-z0-9-]{4,20}");s.minLength=4;s.maxLength=20;s.inputMode="text";h.textContent={{ "As printed on your student card. An admin checks it."|tr|tojson }}}};
 window.schoolSync=sync;i.addEventListener("change",sync);document.querySelectorAll("input[name=role]").forEach(r=>r.addEventListener("change",sync));sync()})()</script>{% endif %}
 <div class="r-faculty" hidden>
-<label for="pg">Official faculty page on your university's website <small class="muted">(recommended)</small></label><input id="pg" name="page" type="url" value="{{ f.get('page', '') }}" placeholder="https://….nthu.edu.tw/…">
-<p class="muted fine">Your entry on your department's faculty list, or your page on nthu.edu.tw. We open it and compare your name, title, department and email with what it shows. If you don't have one yet, leave it empty and add a note below.</p>
+<label for="pg">Official faculty page on your university's website <small class="muted">(recommended)</small></label><input id="pg" name="page" type="url" value="{{ f.get('page', '') }}" placeholder="https://…edu.tw/…">
+<p class="muted fine">Your entry on your department's faculty list, or your page on your university's official website. We open it and compare your name, title, department and email with what it shows. If you don't have one yet, leave it empty and add a note below.</p>
 <label for="ev">Note for the reviewer <small class="muted">(optional)</small></label><textarea id="ev" name="evidence" rows="2" maxlength="1000" placeholder="e.g. Adjunct in Electrical Engineering since 2025; the department office can confirm">{{ f.get('evidence', '') }}</textarea>
 <p class="muted fine">Your account works right away. You can fill in your profile and browse projects; supervising projects, research positions and the advisor dashboard open once you are verified. Please don't upload or paste ID documents.</p></div>
 <section class="r-student vstep" id="vstep" aria-labelledby="vsh"><h2 id="vsh">Verify your student status</h2>
