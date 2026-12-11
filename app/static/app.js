@@ -539,12 +539,7 @@ document.addEventListener("change", e => {
 })();
 
 /* Share: copy a link, and draw a 1080x1920 story image of a project in the browser (share.py) */
-document.addEventListener("click",async e=>{
- const c=e.target.closest("[data-copy]");
- if(c){const v=c.dataset.copy,old=c.textContent;try{await navigator.clipboard.writeText(v);c.textContent=c.dataset.done||"Copied ✓"}catch(_){window.prompt("",v)}setTimeout(()=>c.textContent=old,1800);return}
- const b=e.target.closest("#storybtn");if(!b)return;
- b.disabled=true;
- try{
+async function storyBlob(src){
   const W=1080,H=1920,M=90,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#4a2170");g.addColorStop(1,"#7a3fb0");x.fillStyle=g;x.fillRect(0,0,W,H);
   const glow=x.createRadialGradient(W*.85,H*.12,0,W*.85,H*.12,700);glow.addColorStop(0,"rgba(242,195,107,.22)");glow.addColorStop(1,"rgba(242,195,107,0)");x.fillStyle=glow;x.fillRect(0,0,W,H);
@@ -552,7 +547,7 @@ document.addEventListener("click",async e=>{
   const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)};
   const wrap=(t,max,f)=>{x.font=f;const out=[];let line="";for(const ch of (String(t).match(/[\u3000-\u9fff\uff00-\uffef]|[^\s\u3000-\u9fff\uff00-\uffef]+\s*|\s+/g)||[])){const tr=line+ch;if(x.measureText(tr.trim()).width>max&&line.trim()){out.push(line.trim());line=ch.trimStart()}else line=tr}if(line.trim())out.push(line.trim());return out};
   const clip=(ls,n,f)=>{if(ls.length<=n)return ls;const o=ls.slice(0,n);x.font=f;let l=o[n-1];while(l&&x.measureText(l+"…").width>W-2*M)l=l.slice(0,-1);o[n-1]=l.replace(/\s+$/,"")+"…";return o};
-  const d=b.dataset,max=W-2*M,seats=(d.seats||"").split("|").filter(Boolean);
+  const d=src.dataset,max=W-2*M,seats=(d.seats||"").split("|").filter(Boolean);
   /* header */
   x.fillStyle="#f2c36b";rr(M,140,72,72,20);x.fill();x.fillStyle="#fff";x.font=font("800",64);x.fillText("Crossroads",M+96,200);
   /* body: measured first, then centred between the header and the QR block */
@@ -575,9 +570,25 @@ document.addEventListener("click",async e=>{
   const u=(d.url||"").replace(/^https?:\/\//,""),cut=u.indexOf("/"),parts=cut>0?[u.slice(0,cut),u.slice(cut)]:[u];
   x.fillStyle="#c79bf2";let us=34;x.font=font("500",us);while(us>22&&Math.max(...parts.map(p=>x.measureText(p).width))>cw){us-=2;x.font=font("500",us)}
   parts.forEach((p,k)=>x.fillText(p,cx,1570+cta.length*62+14+k*(us+10)));
-  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const file=new File([blob],"crossroads-project.png",{type:"image/png"});
-  if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({files:[file]})}catch(_){}}
-  else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+  return await new Promise(r=>cv.toBlob(r,"image/png"));
+}
+function shareMsg(t){const m=document.getElementById("shmsg");if(m){m.textContent=t;clearTimeout(m._t);m._t=setTimeout(()=>m.textContent="",6000)}}
+function saveBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+document.addEventListener("click",async e=>{
+ const c=e.target.closest("[data-copy]");
+ if(c){const v=c.dataset.copy,done=c.dataset.done||"Copied ✓";let ok=true;try{await navigator.clipboard.writeText(v)}catch(_){ok=false;window.prompt("",v)}
+  if(c.dataset.target){if(ok)shareMsg(done)}else{const old=c.textContent;c.textContent=done;setTimeout(()=>c.textContent=old,1800)}return}
+ const b=e.target.closest("[data-story]");if(!b)return;
+ const src=document.getElementById("storydata");if(!src)return;
+ b.disabled=true;
+ try{
+  const blob=await storyBlob(src),file=new File([blob],"crossroads-story.png",{type:"image/png"});
+  if(b.dataset.story==="download"){saveBlob(blob,file.name);shareMsg(src.dataset.saved);return}
+  /* Instagram: on a phone the share sheet opens with the image, pick Instagram > Story. A website cannot open the Story
+     editor directly, so on a computer the image is saved for you to post from your phone. */
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia("(pointer:coarse)").matches){
+   try{await navigator.share({files:[file]});shareMsg(src.dataset.igpick)}catch(_){}}
+  else{saveBlob(blob,file.name);shareMsg(src.dataset.igdesk)}
  }catch(err){console.error(err)}finally{b.disabled=false}
 });
 
