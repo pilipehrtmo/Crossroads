@@ -6,7 +6,8 @@ DECISIONS (students). Deterministic rules and probabilistic risk are kept apart:
           verification was approved or withdrawn. The student is told why and can appeal (an admin decides the appeal).
   PASS    every mandatory rule holds AND the risk score is below RISK_PASS AND automatic approval is on (globally:
           VERIFY_AUTO, and for this university: VerifyProfile.auto_student). Mandatory rules:
-            email confirmed · document type wording · the chosen university (and no other fits better) · the student
+            email confirmed · a confirmed UNIVERSITY email on this university's reviewed student domains (the account
+            email or a second school address confirmed by code; registry domains only, never free mail) · document type wording · the chosen university (and no other fits better) · the student
             number typed at sign-up · the account name · not every date in the past · not a reused file ·
             enough text read · the student number fits the university's documented format (when one is on file) ·
             the university's template words (when configured)
@@ -15,13 +16,12 @@ DECISIONS (students). Deterministic rules and probabilistic risk are kept apart:
 
 RISK (0-100, only ever FLAGs, never rejects): editing software in the file's metadata (images: EXIF Software; PDFs:
 producer/creator), a PDF saved again after it was made (incremental updates), photo metadata changed after capture,
-a near-duplicate image (perceptual hash) on another account, and no independent corroboration (no confirmed email on
-the university's reviewed domains). OCR proves what a document SAYS, never that it is genuine or current: that is why
+and a near-duplicate image (perceptual hash) on another account. OCR proves what a document SAYS, never that it is genuine or current: that is why
 risk signals, duplicates and random post-approval audits exist, and why stronger evidence (university email, official
 QR verification, SSO) is recorded per university in VerifyProfile and used where a university offers it.
 
-AUDITS. A random share of automatic approvals (VerifyProfile.audit_rate, at least AUDIT_UNCORROBORATED % when there
-is no corroborating evidence) goes to the admin audit queue. Audit outcomes measure auto-approval precision.
+AUDITS. A random share of automatic approvals (VerifyProfile.audit_rate; every automatic approval now has a
+university email, AUDIT_UNCORROBORATED % stays as a floor should that rule ever be relaxed) goes to the admin audit queue. Audit outcomes measure auto-approval precision.
 Two overturned automatic approvals for one university within 30 days pause automatic approval for THAT university
 only (VerifyProfile.auto_student = False), and admins are told; the other universities keep working.
 
@@ -117,12 +117,29 @@ def global_auto() -> bool:
     return os.getenv("VERIFY_AUTO", "1") != "0"
 
 
-def corroborated(s, u, inst) -> bool:
-    """Independent evidence beside the document: the confirmed email is on a reviewed domain of THIS university."""
-    if not (u.email_verified and inst): return False
+def university_email(s, u, inst) -> str:
+    """The confirmed address of this person that is on a reviewed STUDENT domain of THIS university, or "".
+    Domains come only from the registry (InstitutionDomain, reviewed by admins), never from what the person typed:
+    the account email counts once it is confirmed, a second school address once its emailed code was entered."""
+    if not inst: return ""
     from .faculty import institution_of_email
-    ei, _, aud = institution_of_email(s, u.email)
-    return bool(ei and ei.id == inst.id)
+    for addr, ok in ((u.email, u.email_verified), (getattr(u, "school_email", ""), getattr(u, "school_email_ok", False))):
+        if not (addr and ok): continue
+        ei, _, aud = institution_of_email(s, addr)
+        if not (ei and ei.id == inst.id and aud in ("student", "both")): continue
+        a = addr.strip().lower()
+        shared = s.exec(select(User).where(User.id != u.id, (User.email == a) | ((User.school_email == a) & (User.school_email_ok == True)))).first()
+        if not shared: return addr     # one inbox vouches for one account only
+    return ""
+
+
+def corroborated(s, u, inst) -> bool:
+    """Independent evidence beside the document: a confirmed address on this university's reviewed student domains."""
+    return bool(university_email(s, u, inst))
+
+
+NO_UNI_EMAIL = ("No confirmed university email on this university's reviewed domains. Automatic approval needs one: "
+                "the student can confirm their school address on the verification page, otherwise a person reviews the document.")
 
 
 # ---------- the student decision ----------
@@ -169,8 +186,7 @@ def decide_student(s, r, u, inst, res, meta=()):
             osid = ((oa.student_id if oa else "") or (s.get(User, o.user_id).student_id if s.get(User, o.user_id) else "") or "").strip().upper()
             if sid_ok and sid and osid and osid != sid.upper(): continue
             signals.append(("near_duplicate", 40, "A nearly identical image (a re-saved or resized copy) was sent by another account.")); break
-    if not corroborated(s, u, inst):
-        signals.append(("uncorroborated", 10, "No independent evidence beside the document (no confirmed email on this university's domains)."))
+    if inst and not corroborated(s, u, inst): reasons.append(NO_UNI_EMAIL)   # a mandatory rule, not a risk point: OCR alone never passes
     risk = min(100, sum(w for _, w, _ in signals))
     auto_on = global_auto() and (not inst or p.auto_student)
     if reject and auto_on: return "reject", [reject], risk, signals

@@ -180,6 +180,17 @@ async def security_headers(request: Request, call_next):
     if "session" in request.scope and request.session.get("uid") and not request.url.path.startswith(("/static", "/avatar/")):
         h.setdefault("Cache-Control", "private, no-store")   # pages with someone's data are never kept by shared caches
     return resp
+# Every /admin page and action needs a confirmed two-step code (mfa.py), checked here before any route runs,
+# so no admin route can be reached without it, whatever a page shows or hides. Runs inside SessionMiddleware.
+@app.middleware("http")
+async def admin_two_step(request: Request, call_next):
+    p = request.url.path
+    if p == "/admin" or p.startswith("/admin/"):
+        from starlette.concurrency import run_in_threadpool
+        from .mfa import admin_guard
+        r = await run_in_threadpool(admin_guard, request)
+        if r is not None: return r
+    return await call_next(request)
 @app.get("/healthz", include_in_schema=False)
 def healthz(): return Response("ok", media_type="text/plain")   # tiny page for the keep-awake ping: no database, no login
 app.add_middleware(SessionMiddleware, secret_key=SECRET, max_age=60 * 60 * 24 * 30, https_only=PUBLIC, same_site="lax")

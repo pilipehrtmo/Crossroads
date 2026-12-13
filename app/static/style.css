@@ -1467,4 +1467,6 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 .vcase .vc-top{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:0 0 .4rem}.vc-why{margin:.2rem 0 .6rem 1.1rem;padding:0}.vc-why li{margin:.15rem 0}
 .vc-acts{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.vc-acts input{flex:1;min-width:200px}
 .mfaqr{background:#fff;border-radius:12px;padding:10px;width:220px;margin:1rem 0}.mfaqr svg{width:200px;height:200px;display:block}
+.mfacodes{font-family:var(--mono,ui-monospace,monospace);font-size:1.05rem;line-height:1.9;letter-spacing:.06em;padding:12px 16px;border:1px solid var(--line,#ddd);border-radius:12px;columns:2;max-width:360px}
+.mfabox{margin:.8rem 0}.mfabox summary{cursor:pointer}
 .vreasons{margin:.3rem 0 .4rem 1.1rem;padding:0;font-size:.9rem}.vreasons li{margin:.1rem 0}

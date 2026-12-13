@@ -179,10 +179,10 @@ def test_same_template_cards_of_two_students_both_pass(w):
     assert req_of(w["cat"]).outcome == "pass" and "near_duplicate" not in req_of(w["cat"]).signals
 
 
-def test_uncorroborated_pass_still_passes_but_is_marked(w):
-    send(login("bob@gmail.com"), img(5))                              # gmail: no university email beside the document
-    r = req_of(w["bob"]); _, sig = AV.explain(r.signals)
-    assert r.outcome == "pass" and any(x["id"] == "uncorroborated" for x in sig)
+def test_personal_email_alone_is_flagged_never_passed_or_rejected(w):
+    send(login("bob@gmail.com"), img(5))                              # gmail: OCR matches, but no university email
+    r = req_of(w["bob"]); reasons, _ = AV.explain(r.signals)
+    assert r.outcome == "flag" and r.state == "needs_review" and AV.NO_UNI_EMAIL in reasons and not user(w["bob"]).verified
 
 
 # ---------- audits, kill switches ----------
@@ -310,9 +310,9 @@ def test_admin_needs_a_two_step_code_for_documents_and_decisions(w, monkeypatch)
     assert req_of(w["ann"]).state == "needs_review"                   # no decision without the code
     page = adm.get("/mfa/setup").text
     sec = re.search(r"<code>([A-Z2-7]+)</code>", page)[1]
-    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), code="000000" if mfa.totp(sec) != "000000" else "111111"))
+    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), password=PW, code="000000" if mfa.totp(sec) != "000000" else "111111"))
     assert not user(w["adm"]).mfa_on
-    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), code=mfa.totp(sec)))
+    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), password=PW, code=mfa.totp(sec)))
     assert user(w["adm"]).mfa_on and sec not in user(w["adm"]).mfa_secret
     assert adm.get(f"/admin/verification/{r.id}/file", follow_redirects=False).status_code == 200
     fresh = login("adm@x.tw")                                         # a new browser session needs the code again
@@ -325,13 +325,13 @@ def test_codes_are_single_use_and_setup_cannot_replace_an_authenticator(w, monke
     adm = login("adm@x.tw")
     sec = re.search(r"<code>([A-Z2-7]+)</code>", adm.get("/mfa/setup").text)[1]
     code = mfa.totp(sec)
-    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), code=code))
+    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), password=PW, code=code))
     assert user(w["adm"]).mfa_on
     other = login("adm@x.tw")
     other.post("/mfa/verify", data=dict(csrf=tok(other, "/mfa/verify"), code=code))      # the same code again: refused
     assert other.get("/admin/verification/exceptions").status_code == 200
     assert other.post("/admin/vcases/bulk/resolve", data=dict(csrf=tok(other, "/admin/verification/exceptions")), follow_redirects=False).headers["location"].startswith("/mfa/verify")
-    other.post("/mfa/setup", data=dict(csrf=tok(other, "/mfa/verify"), code="123456"))   # cannot swap in a new authenticator
+    other.post("/mfa/setup", data=dict(csrf=tok(other, "/mfa/verify"), password=PW, code="123456"))   # cannot swap in a new authenticator
     assert mfa.unseal(user(w["adm"]).mfa_secret) == sec
 
 

@@ -295,7 +295,7 @@ def admin_domain_add(req: Request, inst: str = Form(""), domain: str = Form(""),
                      user=Depends(me), s: Session = Depends(get_session)):
     if not (user and user.is_admin): raise HTTPException(404)
     from .mfa import gate
-    g = gate(req, user)
+    g = gate(req, user, recent=True)   # changes the reviewed domains: a recent code
     if g: return g
     from .faculty import clean_domain
     i = s.exec(select(Institution).where(Institution.moe_code == inst.strip())).first()
@@ -316,7 +316,7 @@ def admin_domain_add(req: Request, inst: str = Form(""), domain: str = Form(""),
 def admin_domain_edit(req: Request, did: int, action: str, audience: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
     if not (user and user.is_admin): raise HTTPException(404)
     from .mfa import gate
-    g = gate(req, user)
+    g = gate(req, user, recent=True)   # changes the reviewed domains: a recent code
     if g: return g
     d = s.get(InstitutionDomain, did)
     if not d or action not in ("disable", "enable", "audience"): raise HTTPException(404)

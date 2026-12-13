@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 from sqlmodel import Session, select
 from app.main import app
 from app.db import engine, init_db
-from app.models import User, StudentVerification as SV, VerificationEvent as VE, Institution, Affiliation, Notification
+from app.models import User, StudentVerification as SV, VerificationEvent as VE, Institution, Affiliation, Notification, InstitutionDomain
 from app.security import hash_password
 from app import storage, idocr, idcheck
 
@@ -34,15 +34,16 @@ def env():
     from app.main import HITS; HITS.clear()
     storage.set_verify_backend(storage.LocalStorage(tempfile.mkdtemp()))
     with Session(engine) as s:
-        for t in (Notification, VE, SV, Affiliation, User, Institution):
+        for t in (Notification, VE, SV, Affiliation, User, InstitutionDomain, Institution):
             for row in s.exec(select(t)).all(): s.delete(row)
         s.commit()
         nthu = Institution(moe_code="0002", name_zh="國立清華大學", name_en="National Tsing Hua University")
         ntu = Institution(moe_code="0001", name_zh="國立臺灣大學", name_en="National Taiwan University")
         s.add(nthu); s.add(ntu); s.commit(); s.refresh(nthu); s.refresh(ntu)
+        s.add(InstitutionDomain(institution_id=nthu.id, domain="gapp.nthu.edu.tw", audience="student")); s.commit()   # automatic approval needs a university email
         ids = {}
         for h, name, sid in (("ming", "Wang Xiao-Ming", "112062512"), ("mei", "Chen Mei-Ling", "112062513")):
-            u = User(email=f"{h}@x.tw", handle=h, name=name, password_hash=hash_password(PW), email_verified=True, student_id=sid)
+            u = User(email=f"{h}@gapp.nthu.edu.tw", handle=h, name=name, password_hash=hash_password(PW), email_verified=True, student_id=sid)
             s.add(u); s.commit(); s.refresh(u)
             s.add(Affiliation(user_id=u.id, institution_id=nthu.id, student_id=sid, sid_norm=sid, kind="student")); ids[h] = u.id
         a = User(email="adm@x.tw", handle="adm", name="Adm", password_hash=hash_password(PW), email_verified=True, is_admin=True)
@@ -63,7 +64,7 @@ def send(c, data):
 
 @needs_ocr
 def test_matching_card_is_approved_automatically_and_no_text_is_kept(env):
-    send(login("ming@x.tw"), card())
+    send(login("ming@gapp.nthu.edu.tw"), card())
     with Session(engine) as s:
         u = s.get(User, env["ming"]); r = s.exec(select(SV).where(SV.user_id == u.id)).one()
         assert u.verified and u.student_status == "verified" and r.state == "verified" and r.reviewer_id is None
@@ -80,7 +81,7 @@ def test_matching_card_is_approved_automatically_and_no_text_is_kept(env):
     (dict(valid="2021/08/31"), "not_expired"),
 ])
 def test_any_mismatch_waits_for_an_admin(env, kw, failed):
-    send(login("ming@x.tw"), card(**kw))
+    send(login("ming@gapp.nthu.edu.tw"), card(**kw))
     with Session(engine) as s:
         u = s.get(User, env["ming"]); r = s.exec(select(SV).where(SV.user_id == u.id)).one()
         assert not u.verified and u.student_status == "needs_review" and r.state == "needs_review"
@@ -91,8 +92,8 @@ def test_any_mismatch_waits_for_an_admin(env, kw, failed):
 @needs_ocr
 def test_same_file_from_another_account_waits(env):
     data = card()
-    send(login("ming@x.tw"), data)
-    send(login("mei@x.tw"), data)          # Mei sends Ming's card: number and name differ, and the file is reused
+    send(login("ming@gapp.nthu.edu.tw"), data)
+    send(login("mei@gapp.nthu.edu.tw"), data)          # Mei sends Ming's card: number and name differ, and the file is reused
     with Session(engine) as s:
         r = s.exec(select(SV).where(SV.user_id == env["mei"])).one()
         bad = [c["id"] for c in json.loads(r.auto_check)["checks"] if not c["ok"]]
@@ -107,7 +108,7 @@ def test_same_file_from_another_account_waits(env):
 def test_auto_approval_can_be_switched_off(env, monkeypatch):
     monkeypatch.setenv("VERIFY_AUTO", "0")
     if not (idocr.available() and os.path.exists(FONT)): pytest.skip("needs OCR")
-    send(login("ming@x.tw"), card())
+    send(login("ming@gapp.nthu.edu.tw"), card())
     with Session(engine) as s:
         r = s.exec(select(SV).where(SV.user_id == env["ming"])).one()
         assert r.state == "needs_review" and json.loads(r.auto_check)["verdict"] == "approve"
@@ -115,7 +116,7 @@ def test_auto_approval_can_be_switched_off(env, monkeypatch):
 
 def test_admin_panel_shows_waiting_documents_and_can_rerun_the_check(env, monkeypatch):
     monkeypatch.setenv("VERIFY_OCR", "0")      # unreadable: stays waiting
-    send(login("ming@x.tw"), card())
+    send(login("ming@gapp.nthu.edu.tw"), card())
     a = login("adm@x.tw")
     page = a.get("/admin").text
     assert "1 student document waiting for you" in page and "Wang Xiao-Ming" in page and "ID sent · waiting review" in page
@@ -138,8 +139,8 @@ def test_dates_and_roc_years():
 @needs_ocr
 def test_admins_get_a_bell_only_when_the_check_needs_a_person(env):
     bells = lambda: [n.text for n in Session(engine).exec(select(Notification).where(Notification.user_id == env["adm"], Notification.kind == "verify_queue")).all()]
-    send(login("ming@x.tw"), card())                       # passes: approved, nobody is bothered
+    send(login("ming@gapp.nthu.edu.tw"), card())                       # passes: approved, nobody is bothered
     assert bells() == []
-    send(login("mei@x.tw"), card(name="陳美玲  CHEN, MEI-LING", sid="112062599"))   # number differs: a person must look
+    send(login("mei@gapp.nthu.edu.tw"), card(name="陳美玲  CHEN, MEI-LING", sid="112062599"))   # number differs: a person must look
     b = bells()
     assert len(b) == 1 and "Mei-Ling" in b[0] and "student number" in b[0]

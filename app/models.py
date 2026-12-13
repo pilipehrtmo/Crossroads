@@ -55,7 +55,13 @@ class User(SQLModel, table=True):
     faculty_recheck_misses: int = 0                       # consecutive re-checks where the official source no longer listed them
     mfa_secret: str = ""        # sealed TOTP secret (mfa.py); "" = no authenticator set up
     mfa_on: bool = False
-    mfa_last_step: int = 0      # the last accepted 30-second step (a code is accepted once: no replay)   # new projects that match their skills (alerts.py): off / instant / weekly
+    mfa_last_step: int = 0      # the last accepted 30-second step (a code is accepted once: no replay)
+    mfa_recovery: str = ""      # JSON list of salted SHA-256 hashes of unused recovery codes (the codes themselves are shown once, never stored)
+    mfa_fails: int = 0          # wrong codes in a row; MFA_LOCK_AFTER of them lock code entry for MFA_LOCK_MIN minutes
+    mfa_locked_until: Optional[NaiveDatetime] = None
+    school_email: str = ""      # a second, university address a student confirmed with a code (account email stays as it is)
+    school_email_ok: bool = False
+    school_email_at: Optional[NaiveDatetime] = None   # new projects that match their skills (alerts.py): off / instant / weekly
     lang: str = ""             # interface language chosen in the profile menu: en / zh ("" = not chosen yet)
     competitions: str = ""    # one per line: competitions they entered (public)
     past_projects: str = ""   # one per line: projects they built (public)

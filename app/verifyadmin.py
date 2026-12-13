@@ -19,9 +19,9 @@ def admin(user):
     if not (user and user.is_admin): raise HTTPException(404)
 
 
-def gated(req, user):
+def gated(req, user, recent=False):
     from .mfa import gate
-    return gate(req, user)
+    return gate(req, user, recent)
 
 
 @app.get("/admin/verification/exceptions")
@@ -115,7 +115,7 @@ def profiles(req: Request, q: str = "", user=Depends(me), s: Session = Depends(g
 async def profile_save(req: Request, iid: int, user=Depends(me), s: Session = Depends(get_session)):
     """Save one university's profile. Faculty directories must be on its reviewed domains; QR hosts under them."""
     admin(user)
-    g = gated(req, user)
+    g = gated(req, user, recent=True)   # changes verification rules: a code from the last 10 minutes
     if g: return g
     inst = s.get(Institution, iid)
     if not inst: raise HTTPException(404)

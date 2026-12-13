@@ -21,7 +21,7 @@ Security: documents live in a separate PRIVATE bucket (storage.verify_backend), 
 page, email or URL ever contains the storage key. Images are re-encoded (removes location and camera data); PDFs with
 scripts, attachments or launch actions are refused.
 """
-import io, json, os, secrets
+import hmac, io, json, os, re, secrets
 from datetime import datetime, timedelta
 from fastapi import Request, Depends, Form, HTTPException, UploadFile, File
 from fastapi.responses import Response
@@ -122,7 +122,10 @@ _tpl.env.globals["vstate"] = state
 def page(req: Request, user=Depends(me), s: Session = Depends(get_session)):
     if not user: return go("/login?next=/verify-student")
     reqs = s.exec(select(SV).where(SV.user_id == user.id).order_by(SV.submitted_at.desc()).limit(10)).all()
+    from .autoverify import university_email
+    home = _home(s, user)
     return render(req, "verify_student.html", user, st=state(user), legacy=legacy(user), reqs=reqs, types=DOC_TYPES,
+                  uni_email=university_email(s, user, home), home=home,
                   can_upload=is_student(user) and state(user) in OPEN_STATES and storage.verify_backend() is not None,
                   stored=storage.verify_backend() is not None, notice=req.query_params.get("n", ""), err=req.query_params.get("e", ""))
 
@@ -400,14 +403,10 @@ def give_user(req: Request, uid: int, user=Depends(me), s: Session = Depends(get
 
 @app.post("/admin/users-verify-all")
 def give_all(req: Request, user=Depends(me), s: Session = Depends(get_session)):
+    """Removed: a bulk badge for everyone would skip every mandatory check. Badges without a document are given one
+    person at a time (give_user), each logged with the admin who gave it."""
     admin_only(user)
-    from .mfa import gate
-    g = gate(req, user)
-    if g: return g
-    for u in s.exec(select(User)).all():
-        if _can_badge(u): give_badge(s, u, user.id)
-    s.commit()
-    return go("/admin?un=verified#users")
+    return go("/admin?un=bulkoff#users")
 
 
 # ---------- daily job: delete documents past their retention date, expire badges past their renewal date ----------
@@ -451,3 +450,90 @@ def appeal(rid: int, text: str = Form(""), user=Depends(me), s: Session = Depend
     notify(s, [a.id for a in s.exec(select(User).where(User.is_admin == True)).all()], "verify_queue",
            f"{user.name or user.handle} appealed an automatic verification rejection", "/admin/verification/exceptions", None, user.id)
     return go("/verify-student?n=appeal")
+
+
+# ---------- a university email for students who signed up with a personal address ----------
+# Automatic approval needs a confirmed address on a reviewed student domain of the student's own university
+# (autoverify.university_email). Students who signed up with Gmail or similar keep their account email and confirm
+# their school address here with a 6-digit code. Without one, their document goes to a person; it is never rejected.
+SCHOOL_CODE_MIN = 15
+
+
+def _sv_back(n="", e=""):
+    from urllib.parse import quote
+    return go("/verify-student" + ("?n=" + n if n else "?e=mail&m=" + quote(e) if e else "") + "#school-email")
+
+
+def _home(s, u):
+    from .models import Affiliation, Institution
+    aff = s.exec(select(Affiliation).where(Affiliation.user_id == u.id, Affiliation.current == True)).first()
+    return s.get(Institution, aff.institution_id) if aff else None
+
+
+def school_email_problem(s, u, addr: str) -> str:
+    """"" when this address can be confirmed for this student, else why not (in words the student sees)."""
+    from .faculty import institution_of_email, email_domain, FREEMAIL
+    if not re.fullmatch(r"[^@\s]{1,64}@[a-z0-9.-]{3,190}", addr or ""): return "That does not look like an email address."
+    if email_domain(addr) in FREEMAIL: return "That is a personal address. Use the address your university gave you."
+    inst = _home(s, u)
+    if not inst: return "Add your university to your profile first."
+    ei, _, aud = institution_of_email(s, addr)
+    if not ei or ei.id != inst.id or aud not in ("student", "both"):
+        return ("That address is not on a student email domain we have on file for your university. If it is your real school "
+                "address, upload your document anyway: a person will review it.")
+    taken = s.exec(select(User).where(User.id != u.id, (User.email == addr) | ((User.school_email == addr) & (User.school_email_ok == True)))).first()
+    if taken: return "That address already belongs to another account."
+    return ""
+
+
+@app.post("/verify-student/school-email/send", dependencies=[limited("schoolmail", 10, 3600)])
+def school_email_send(email: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
+    from .main import wait_left, note, wait_text, send_mail
+    from .models import AuthToken
+    from .security import token_hash
+    if not user: return go("/login")
+    if not is_student(user): return go("/verify-student")
+    addr = (email or "").strip().lower()
+    why = school_email_problem(s, user, addr)
+    if why: return _sv_back(e=why)
+    w = wait_left(f"schoolcode:{user.id}", 3, 3600)
+    if w: return _sv_back(e=f"We already sent 3 codes this hour. Please wait {wait_text(w)}, and check your spam folder.")
+    note(f"schoolcode:{user.id}")
+    for x in s.exec(select(AuthToken).where(AuthToken.user_id == user.id, AuthToken.kind == "schoolcode", AuthToken.used == False)).all(): x.used = True
+    code = f"{secrets.randbelow(10**6):06d}"
+    tok = AuthToken(user_id=user.id, kind="schoolcode", token_hash=secrets.token_hex(24), expires=datetime.utcnow() + timedelta(minutes=SCHOOL_CODE_MIN))
+    s.add(tok); s.flush()
+    tok.token_hash = token_hash(f"schoolcode:{tok.id}:{addr}:{code}")   # bound to this address; the code itself is never stored
+    user.school_email, user.school_email_ok = addr, False
+    s.add(user); s.commit()
+    try: send_mail(addr, "Your Crossroads university email code",
+                   f"Hi {user.name or ''},\n\nYour code is {code}\n\nEnter it on the verification page within {SCHOOL_CODE_MIN} minutes. "
+                   "If you did not ask for it, ignore this email.")
+    except Exception as e:
+        print(">>> SCHOOL CODE EMAIL FAILED", type(e).__name__, e)
+        return _sv_back(e="We could not send the email just now. Try again in a minute.")
+    return _sv_back(n="mailsent")
+
+
+@app.post("/verify-student/school-email/check", dependencies=[limited("schoolcheck", 20, 3600)])
+def school_email_check(code: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
+    from .main import wait_left, note, wait_text
+    from .models import AuthToken
+    from .security import token_hash
+    if not user: return go("/login")
+    if not is_student(user) or not user.school_email or user.school_email_ok: return go("/verify-student")
+    w = wait_left(f"schoolbad:{user.id}", 5, 900)
+    if w: return _sv_back(e=f"Too many wrong codes. Please wait {wait_text(w)} and ask for a new one.")
+    code = re.sub(r"\D", "", code or "")[:6]
+    tok = s.exec(select(AuthToken).where(AuthToken.user_id == user.id, AuthToken.kind == "schoolcode", AuthToken.used == False)).first()
+    if not tok or tok.expires < datetime.utcnow() or not hmac.compare_digest(tok.token_hash, token_hash(f"schoolcode:{tok.id}:{user.school_email}:{code}")):
+        note(f"schoolbad:{user.id}")
+        return _sv_back(e="That code is wrong or has expired. Check the latest email, or ask for a new code.")
+    why = school_email_problem(s, user, user.school_email)   # still on a reviewed domain and not taken meanwhile
+    tok.used = True
+    if why: s.commit(); return _sv_back(e=why)
+    user.school_email_ok, user.school_email_at = True, datetime.utcnow()
+    s.add(user); log(s, user.id, "school_email", user.id, None, "university email confirmed with a code"); s.commit()
+    r = s.exec(select(SV).where(SV.user_id == user.id, SV.state == "needs_review").order_by(SV.id.desc())).first()
+    if r and state(user) == "needs_review": start_check(r.id)   # a document waiting for a person is decided again, automatically
+    return _sv_back(n="mailok")
