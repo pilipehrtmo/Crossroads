@@ -125,7 +125,7 @@ def check(lines, *, doc_type, user_name, sid, inst, all_insts, file_hash, dup_ha
 
     add("unique", not dup_hash, "First time this exact file was sent" if not dup_hash else "Another account already sent this exact file")
     verdict = "approve" if all(c["ok"] for c in C) else "review"
-    return {"verdict": verdict, "checks": C, "text": text[:400], "hash": file_hash}
+    return {"verdict": verdict, "checks": C, "text": text[:400], "full_text": text, "hash": file_hash}   # callers drop both texts before storing
 
 
 def file_hash(data: bytes) -> str:

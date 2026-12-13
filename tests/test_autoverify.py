@@ -24,6 +24,10 @@ def result(fail=(), text="國立臺灣大學 學生證 STUDENT ID"):
             "checks": [{"id": c, "ok": c not in fail, "note": f"{c} {'ok' if c not in fail else 'failed'}"} for c in ALL_OK], "text": text}
 
 
+def resized(data, size=(330, 205)):
+    b = io.BytesIO(); Image.open(io.BytesIO(data)).resize(size).save(b, "JPEG", quality=80); return b.getvalue()
+
+
 def img(seed=0, size=(320, 200)):
     im = Image.new("RGB", size, (240, 240, 235))
     for x in range(0, size[0], 16):
@@ -92,8 +96,8 @@ def test_editing_software_and_resaved_pdf_are_signals():
 
 
 def test_perceptual_hash_finds_near_copies():
-    a = AV.dhash(img(1)); b = AV.dhash(img(1, (330, 205))); c = AV.dhash(img(4))
-    assert AV.hamming(a, b) <= 6 and AV.hamming(a, c) > 6
+    a = AV.dhash(img(1)); b = AV.dhash(resized(img(1))); c = AV.dhash(img(4))
+    assert len(a) == 256 and AV.hamming(a, b) <= AV.NEAR_BITS and AV.hamming(a, c) > AV.NEAR_BITS
 
 
 # ---------- PASS / FLAG / REJECT ----------
@@ -163,9 +167,16 @@ def test_exact_copy_of_a_verified_document_is_rejected_and_can_be_appealed(w):
 
 def test_near_duplicate_on_another_account_is_flagged(w):
     send(login("ann@ntu.edu.tw"), img(1))
-    send(login("cat@ntu.edu.tw"), img(1, (330, 205)))
+    w["state"]["res"] = result(fail=("student_no",))                # a resized copy of Ann's card shows Ann's number, not Cat's
+    send(login("cat@ntu.edu.tw"), resized(img(1)), "card.jpg", "image/jpeg")
     r = req_of(w["cat"])
     assert r.outcome == "flag" and "near_duplicate" in r.signals
+
+
+def test_same_template_cards_of_two_students_both_pass(w):
+    send(login("ann@ntu.edu.tw"), img(1))
+    send(login("cat@ntu.edu.tw"), resized(img(1)), "card.jpg", "image/jpeg")   # looks alike, but shows Cat's own number (check passed)
+    assert req_of(w["cat"]).outcome == "pass" and "near_duplicate" not in req_of(w["cat"]).signals
 
 
 def test_uncorroborated_pass_still_passes_but_is_marked(w):
@@ -306,3 +317,53 @@ def test_admin_needs_a_two_step_code_for_documents_and_decisions(w, monkeypatch)
     assert adm.get(f"/admin/verification/{r.id}/file", follow_redirects=False).status_code == 200
     fresh = login("adm@x.tw")                                         # a new browser session needs the code again
     assert fresh.get(f"/admin/verification/{r.id}/file", follow_redirects=False).headers["location"].startswith("/mfa/verify")
+
+
+# ---------- fixes from the independent review ----------
+def test_codes_are_single_use_and_setup_cannot_replace_an_authenticator(w, monkeypatch):
+    monkeypatch.setenv("MFA_REQUIRED", "1")
+    adm = login("adm@x.tw")
+    sec = re.search(r"<code>([A-Z2-7]+)</code>", adm.get("/mfa/setup").text)[1]
+    code = mfa.totp(sec)
+    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), code=code))
+    assert user(w["adm"]).mfa_on
+    other = login("adm@x.tw")
+    other.post("/mfa/verify", data=dict(csrf=tok(other, "/mfa/verify"), code=code))      # the same code again: refused
+    assert other.get("/admin/verification/exceptions").status_code == 200
+    assert other.post("/admin/vcases/bulk/resolve", data=dict(csrf=tok(other, "/admin/verification/exceptions")), follow_redirects=False).headers["location"].startswith("/mfa/verify")
+    other.post("/mfa/setup", data=dict(csrf=tok(other, "/mfa/verify"), code="123456"))   # cannot swap in a new authenticator
+    assert mfa.unseal(user(w["adm"]).mfa_secret) == sec
+
+
+def test_duplicate_rejection_respects_switches_and_deleted_accounts(w, monkeypatch):
+    data = img(1)
+    send(login("ann@ntu.edu.tw"), data)
+    with Session(engine) as s: p = s.get(VerifyProfile, w["ntu"]); p.auto_student = False; s.add(p); s.commit()
+    send(login("bob@gmail.com"), data)
+    assert req_of(w["bob"]).outcome == "flag"                          # switched off: a person decides, even a duplicate
+    with Session(engine) as s:
+        p = s.get(VerifyProfile, w["ntu"]); p.auto_student = True; s.add(p)
+        s.delete(s.get(User, w["ann"])); s.commit()                     # the first account no longer exists
+    send(login("cat@ntu.edu.tw"), data)
+    assert req_of(w["cat"]).outcome == "flag"
+
+
+def test_metrics_count_each_document_once(w):
+    data = img(1)
+    send(login("ann@ntu.edu.tw"), data); send(login("bob@gmail.com"), data)   # pass, then an automatic rejection
+    bob = login("bob@gmail.com"); r = req_of(w["bob"])
+    bob.post(f"/verify-student/{r.id}/appeal", data=dict(csrf=tok(bob), text="It really is mine, please check again."))
+    with Session(engine) as s: cid = s.exec(select(VerifyCase).where(VerifyCase.kind == "appeal")).one().id
+    adm = login("adm@x.tw"); adm.post(f"/admin/vcase/{cid}/overturn", data=dict(csrf=tok(adm, "/admin/verification/exceptions"), note="Confirmed by phone."))
+    with Session(engine) as s: m = AV.metrics(s)
+    assert m["decided"] == 2 and m["auto"] == 2 and m["automated_rate"] == 100.0 and m["frr"] == 100.0 and m["far"] == 0.0
+
+
+def test_signup_document_is_decided_once_the_email_is_confirmed(w):
+    with Session(engine) as s: u = s.get(User, w["ann"]); u.email_verified = False; s.add(u); s.commit()
+    send(login("ann@ntu.edu.tw"), img(1))
+    assert req_of(w["ann"]).outcome == "flag"
+    with Session(engine) as s:
+        u = s.get(User, w["ann"]); u.email_verified = True; s.add(u); s.commit()
+        PV.on_email_verified(s, u, "test")
+    assert req_of(w["ann"]).state == "verified"

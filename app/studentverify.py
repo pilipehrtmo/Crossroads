@@ -227,7 +227,7 @@ def run_check(rid: int, auto: bool = True, tell_admins: bool = True) -> dict | N
         try: meta = [tuple(m) for m in json.loads(r.signals or "{}").get("meta", [])]
         except Exception: meta = []
         outcome, reasons, risk, sig = AV.decide_student(s, r, u, inst, res, meta)   # reads the text once, here; it is never stored
-        res.pop("text", None)                                   # never keep what the document says
+        res.pop("text", None); res.pop("full_text", None)       # never keep what the document says
         r.auto_check = json.dumps(res, ensure_ascii=False)
         AV.record(r, outcome, reasons, risk, sig)
         r.signals = json.dumps(dict(json.loads(r.signals), meta=[list(m) for m in meta]), ensure_ascii=False)

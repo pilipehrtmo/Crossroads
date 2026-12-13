@@ -123,6 +123,12 @@ def run_check(s, u):
     s.add(u); s.commit()
 
 def on_email_verified(s, u, how):
+    if u.role != "faculty":   # a student document sent at sign-up waits for the confirmed email: decide it now (autoverify.py)
+        from .studentverify import start_check, state
+        from .models import StudentVerification
+        r = s.exec(select(StudentVerification).where(StudentVerification.user_id == u.id, StudentVerification.state == "needs_review")
+                   .order_by(StudentVerification.id.desc())).first()
+        if r and state(u) == "needs_review": start_check(r.id)
     if u.role == "faculty" and status_of(u) in ("pending", "more_info"):
         audit(s, u, "email_verified", u.id, u.faculty_status, u.faculty_status, how); s.commit()
         run_check(s, u)

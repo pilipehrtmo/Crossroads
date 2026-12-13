@@ -1638,10 +1638,13 @@ def admin_affiliations(req: Request, user=Depends(me), s: Session = Depends(get_
 
 
 @app.post("/admin/affiliations/{aid}", dependencies=[limited("affilfix", 300, 3600)])
-def admin_affiliation_fix(aid: int, action: str = Form(""), unit_key: str = Form(""), unit_text: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
+def admin_affiliation_fix(req: Request, aid: int, action: str = Form(""), unit_key: str = Form(""), unit_text: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
     """Link a typed department to the school's official unit, or confirm it as typed. The university, the student ID and
     the person's account never change here; every decision is logged."""
     if not user or not user.is_admin: raise HTTPException(403)
+    from .mfa import gate
+    g = gate(req, user)
+    if g: return g
     from .models import Affiliation, VerificationEvent
     from . import academics as AC
     a = s.get(Affiliation, aid)

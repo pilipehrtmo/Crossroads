@@ -54,7 +54,8 @@ class User(SQLModel, table=True):
     faculty_checked_at: Optional[NaiveDatetime] = None   # autoverify.py: last periodic re-check of a verified professor
     faculty_recheck_misses: int = 0                       # consecutive re-checks where the official source no longer listed them
     mfa_secret: str = ""        # sealed TOTP secret (mfa.py); "" = no authenticator set up
-    mfa_on: bool = False   # new projects that match their skills (alerts.py): off / instant / weekly
+    mfa_on: bool = False
+    mfa_last_step: int = 0      # the last accepted 30-second step (a code is accepted once: no replay)   # new projects that match their skills (alerts.py): off / instant / weekly
     lang: str = ""             # interface language chosen in the profile menu: en / zh ("" = not chosen yet)
     competitions: str = ""    # one per line: competitions they entered (public)
     past_projects: str = ""   # one per line: projects they built (public)

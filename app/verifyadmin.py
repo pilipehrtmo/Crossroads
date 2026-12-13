@@ -72,7 +72,7 @@ def case_action(req: Request, cid: int, action: str, note: str = Form(""), user=
         set_status(s, u, "suspended", "suspended", user.id, note)
     if c.kind == "paused" and action == "resume" and c.institution_id:
         p = s.get(VerifyProfile, c.institution_id)
-        if p: p.auto_student, p.paused_reason, p.paused_at = True, "", None; s.add(p)
+        if p: p.auto_student, p.paused_reason, p.paused_at = True, "", now; s.add(p)   # paused_at now marks the switch-on: older overturns no longer count
     c.status, c.outcome, c.note, c.closed_at, c.closed_by = "closed", outcome, note, now, user.id
     s.add(c); s.commit()
     if c.kind == "audit" and action == "overturn": AV.overturned(s, c.institution_id, "audit overturned", user.id)
@@ -142,7 +142,10 @@ async def profile_save(req: Request, iid: int, user=Depends(me), s: Session = De
     p.auto_student, p.auto_prof = f.get("auto_student") == "1", f.get("auto_prof") == "1"
     if (p.auto_student, p.auto_prof) != was:
         p.paused_reason = "" if p.auto_student and p.auto_prof else (p.paused_reason or f"switched off by {user.name or 'an admin'}")
-        p.paused_at = None if p.auto_student and p.auto_prof else datetime.utcnow()
+        p.paused_at = datetime.utcnow()   # either way: the moment of the last switch (overturns before a switch-on no longer count)
+        if p.auto_student and not was[0]:
+            for c in s.exec(select(VerifyCase).where(VerifyCase.kind == "paused", VerifyCase.institution_id == iid, VerifyCase.status == "open")).all():
+                c.status, c.outcome, c.closed_at, c.closed_by, c.note = "closed", "resolved", datetime.utcnow(), user.id, "switched back on in the registry"; s.add(c)
     p.validated_at, p.updated_by = datetime.utcnow(), user.id
     s.add(p); s.commit()
     return go(f"/admin/verification/profiles?q={inst.moe_code}&n=saved")
