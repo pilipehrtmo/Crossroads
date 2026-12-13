@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}<p class="muted"><a href="/admin/verification/exceptions">← Exceptions</a></p>
+<h1>Verification measurement</h1>
+<p class="muted">Counted from real student verification records in the last {{ days }} days (sample and demo accounts are left out). A rate shows “–” when there is no data yet. Targets: at least 95 % decided automatically, at least 99 % auto-approval precision (measured by post-approval audits), no rejection because of uncertainty.</p>
+<form method="get" class="anform"><label>Period <select name="days">{% for d, l in ((30, "30 days"), (90, "90 days"), (365, "1 year"), (3650, "All time")) %}<option value="{{ d }}" {{ "selected" if d == days }}>{{ l }}</option>{% endfor %}</select></label><button class="sm">Show</button></form>
+{% macro pct(v) %}{{ "–" if v is none else (v ~ " %") }}{% endmacro %}
+<section class="anstats">
+<div class="card anstat"><span class="muted">Decided automatically</span><b>{{ pct(m.automated_rate) }}</b><small class="muted">{{ m.auto }} of {{ m.decided }}</small></div>
+<div class="card anstat"><span class="muted">Handled by a person</span><b>{{ pct(m.manual_rate) }}</b><small class="muted">{{ m.manual }} of {{ m.decided }} · {{ m.waiting }} waiting</small></div>
+<div class="card anstat"><span class="muted">Auto-approval precision</span><b>{{ pct(m.precision) }}</b><small class="muted">{{ m.audits_confirmed }} of {{ m.audits_done }} audits confirmed{% if m.audits_done < 30 %} · too few audits to rely on{% endif %}</small></div>
+<div class="card anstat"><span class="muted">False acceptance</span><b>{{ pct(m.far) }}</b><small class="muted">automatic approvals later overturned</small></div>
+<div class="card anstat"><span class="muted">False rejection</span><b>{{ pct(m.frr) }}</b><small class="muted">{{ m.auto_rejects }} automatic rejections, {{ m.appeals_done }} appeals decided</small></div>
+<div class="card anstat"><span class="muted">Median time to decision</span><b>{{ "–" if m.latency_median_min is none else (m.latency_median_min ~ " min") }}</b></div>
+</section>
+<p class="fine muted">Text reader: {{ ocr }} · Failing integrations: {{ m.integrations_failing }} · Open cases: {% for k, n in m.open_cases.items() %}{{ kinds.get(k, k) }} {{ n }}{{ ", " if not loop.last }}{% else %}none{% endfor %}</p>
+<div class="two"><section class="card"><h2>By university</h2>{% if m.by_inst %}<div class="tblwrap"><table class="tbl antbl"><tr><th>University</th><th>Automatic</th><th>Person</th></tr>{% for n, a, b in m.by_inst %}<tr><td>{{ keep(n) }}</td><td>{{ a }}</td><td>{{ b }}</td></tr>{% endfor %}</table></div>{% else %}<p class="muted">No decisions yet.</p>{% endif %}</section>
+<section class="card"><h2>By document type</h2>{% if m.by_doc %}<div class="tblwrap"><table class="tbl antbl"><tr><th>Document</th><th>Automatic</th><th>Person</th></tr>{% for n, a, b in m.by_doc %}<tr><td>{{ n }}</td><td>{{ a }}</td><td>{{ b }}</td></tr>{% endfor %}</table></div>{% else %}<p class="muted">No decisions yet.</p>{% endif %}</section></div>
+{% endblock %}

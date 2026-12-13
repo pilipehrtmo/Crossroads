@@ -11,6 +11,9 @@
 {% elif st == "needs_review" %}<p><b>Waiting for review</b></p><p class="muted fine">Your document is being checked. If the automatic check can't confirm everything, an admin looks at it soon. You don't need to do anything.</p>
 {% elif st == "action_required" %}<p><b>Please send a clearer document</b></p>{% set last = reqs[0] if reqs else none %}{% if last and last.reason %}<p class="box warn">{{ last.reason }}</p>{% endif %}
 {% elif st == "rejected" %}<p><b>Not approved</b></p>{% set last = reqs[0] if reqs else none %}{% if last and last.reason %}<p class="box warn">{{ last.reason }}</p>{% endif %}<p class="muted fine">You can send a different document below.</p>
+{% if last and last.outcome == "reject" and not last.reviewer_id %}{% if last.appeal %}<p class="box">Your appeal was sent. An admin will look at it and you will get a notification.</p>
+{% else %}<details class="card"><summary>Think this is a mistake? Appeal</summary><form method="post" action="/verify-student/{{ last.id }}/appeal"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="apl">What should the admin know?</label><textarea id="apl" name="text" required minlength="10" maxlength="800" rows="4"></textarea><p><button class="sm">Send appeal</button></p></form></details>{% endif %}{% endif %}
 {% elif st == "expired" %}<p><b>Expired</b></p><p class="muted fine">A new academic year started. Upload a current document to get the badge back.</p>
 {% elif st == "revoked" %}<p><b>Badge withdrawn</b></p><p class="muted fine">An admin withdrew your badge. If you think this is a mistake, contact the admins from their profile page.</p>
 {% else %}<p><b>Not verified yet</b></p>{% endif %}</div>

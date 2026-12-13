@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block body %}<p class="muted"><a href="/admin/verification/exceptions">← Exceptions</a></p>
+<h1>University verification registry</h1>
+<p class="muted">What each university supports and what the automatic checks may trust. Names, domains, student-number formats and renewal dates come from the reviewed data (MOE directory, <a href="/admin/domains">email domains</a>). Add only sources you checked on the university's own pages, and give them below. Official QR verification and university sign-in (SSO) stay off until an integration has been built and tested for that university.</p>
+{% if n == "saved" %}<p class="box ok" role="status">Saved.</p>{% endif %}
+{% if err %}<p class="err" role="alert">{{ {"dirs": "Faculty directories must be links on this university's reviewed domains.", "qr": "QR hosts must be under this university's reviewed domains.", "rate": "The audit rate must be a number from 0 to 100.", "sources": "Give the https link(s) where you confirmed these settings."}.get(err, "Not saved.") }}</p>{% endif %}
+<p class="fine">{{ total }} universit{{ "y" if total == 1 else "ies" }}{% if paused %} · <span class="warn-txt">{{ paused }} with automatic approval paused</span>{% endif %}</p>
+<form method="get" class="searchrow"><label for="pq" class="vh">Search</label><input id="pq" name="q" value="{{ q }}" placeholder="University name or MOE code"><button class="sm">Search</button></form>
+{% if one %}{% set i = one %}{% set p = P(i.id) %}<section class="card">
+<h2>{{ keep(i.name_zh) }} <small class="muted">{{ i.name_en }} · {{ i.moe_code }}</small></h2>
+<p class="fine muted">Domains: {% for d in doms.get(i.id, []) %}{{ d.domain }} ({{ d.audience }}){{ ", " if not loop.last }}{% else %}none{% endfor %} · Student-number formats: {% for r in rules.get(i.id, []) %}<code>{{ r.pattern }}</code>{{ ", " if not loop.last }}{% else %}none on file (no format check){% endfor %} · Renewal: {{ i.renewal_mmdd or "site default (08-31)" }} · Last reviewed: {{ p.validated_at.strftime("%Y-%m-%d") if p.validated_at else "never" }}</p>
+{% if p.paused_reason %}<p class="box warn">Paused: {{ p.paused_reason }}</p>{% endif %}
+<form method="post" action="/admin/vreg/{{ i.id }}/save"><input type="hidden" name="csrf" value="{{ csrf }}">
+<fieldset><legend>Automatic approval</legend><label class="chk"><input type="checkbox" name="auto_student" value="1" {{ "checked" if p.auto_student }}> <span>Students of this university</span></label>
+<label class="chk"><input type="checkbox" name="auto_prof" value="1" {{ "checked" if p.auto_prof }}> <span>Professors of this university</span></label></fieldset>
+<fieldset><legend>Student evidence this university supports</legend>{% for k, label in methods.items() %}<label class="chk"><input type="checkbox" name="methods" value="{{ k }}" {{ "checked" if k in p.student_methods.split(",") }} {{ "disabled" if k in ("qr", "sso") }}> <span>{{ label }}{% if k in ("qr", "sso") %} <small class="muted">(no tested integration yet)</small>{% endif %}</span></label>{% endfor %}</fieldset>
+<label for="kw1">Words always printed on its student ID card <small class="muted">(comma separated; empty = no template check)</small></label><input id="kw1" name="kw_student_card" value="{{ (p.doc_keywords and (p.doc_keywords|fromjson).get('student_card', [])|join(', ')) or '' }}">
+<label for="kw2">Words always printed on its enrollment certificate</label><input id="kw2" name="kw_enrollment_certificate" value="{{ (p.doc_keywords and (p.doc_keywords|fromjson).get('enrollment_certificate', [])|join(', ')) or '' }}">
+<label for="fd">Official faculty directory pages <small class="muted">(one per line, on its reviewed domains)</small></label><textarea id="fd" name="faculty_dirs" rows="3">{{ p.faculty_dirs }}</textarea>
+<label for="qh">Hosts its official document QR codes point to <small class="muted">(for a future QR check)</small></label><textarea id="qh" name="qr_hosts" rows="2">{{ p.qr_hosts }}</textarea>
+<label for="ar">Post-approval audit rate (%)</label><input id="ar" name="audit_rate" type="number" min="0" max="100" value="{{ p.audit_rate }}">
+<label for="src">Sources <small class="muted">(the university pages where you confirmed these settings)</small></label><textarea id="src" name="sources" rows="2">{{ p.sources }}</textarea>
+{% if p.health %}<p class="fine muted">Directory health: {% for u, h in (p.health|fromjson).items() %}{{ u }}: {{ "ok" if h.ok else ("failing " ~ h.fails ~ " day(s): " ~ h.error) }}{{ " · " if not loop.last }}{% endfor %}</p>{% endif %}
+<p><button class="sm">Save</button></p></form></section>
+{% else %}<div class="tblwrap"><table class="tbl"><tr><th>Code</th><th>University</th><th>Evidence</th><th>Automatic</th><th>Reviewed</th></tr>
+{% for i in insts %}{% set p = P(i.id) %}<tr><td><a href="?q={{ i.moe_code }}">{{ i.moe_code }}</a></td><td><a href="?q={{ i.moe_code }}">{{ keep(i.name_zh) }}</a></td><td>{{ p.student_methods }}{% if p.faculty_dirs %} · directories{% endif %}{% if p.doc_keywords %} · template{% endif %}</td>
+<td>{{ "students" if p.auto_student else "<b class='warn-txt'>students paused</b>"|safe }} · {{ "professors" if p.auto_prof else "<b class='warn-txt'>professors paused</b>"|safe }}</td><td>{{ p.validated_at.strftime("%Y-%m-%d") if p.validated_at else "–" }}</td></tr>{% endfor %}</table></div>
+{% if total > 60 %}<p class="fine muted">Showing 60 of {{ total }}: search to find one.</p>{% endif %}{% endif %}
+{% endblock %}

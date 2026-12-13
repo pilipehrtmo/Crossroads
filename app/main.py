@@ -110,7 +110,9 @@ async def lifespan(app):
     sch.add_job(weekly_job, "cron", day_of_week="mon", hour=1, minute=30)
     sch.add_job(lifecycle_job, "cron", minute=23); sch.add_job(lifecycle_job, "date", run_date=datetime.now() + timedelta(minutes=5))
     from .studentverify import daily as verify_daily
-    sch.add_job(verify_daily, "cron", hour=3, minute=11)   # delete verification documents past retention; expire old badges
+    sch.add_job(verify_daily, "cron", hour=3, minute=11)
+    from .autoverify import daily_job as av_daily   # professor re-checks and faculty-directory health: daily 04:41 UTC
+    sch.add_job(av_daily, "cron", hour=4, minute=41)   # delete verification documents past retention; expire old badges
     sch.add_job(fundscan.run, "date", run_date=datetime.now() + timedelta(minutes=2))   # set KEEP_AWAKE=0 on Render to let it sleep again
     sch.start()
     yield
@@ -511,7 +513,8 @@ def signup(req: Request, email: str = Form(""), name: str = Form(""), student_id
     vsent = ""   # "" skipped / "sent" stored for review / "failed" could not be stored (the account is fine; upload later)
     if vclean is not None:
         from .studentverify import submit_clean
-        vsent = "sent" if submit_clean(s, u, doc_type, vclean, "at sign-up") else "failed"
+        from .autoverify import meta_signals
+        vsent = "sent" if submit_clean(s, u, doc_type, vclean, "at sign-up", meta=meta_signals(doc)) else "failed"
     req.session["signup_doc"] = vsent or ("skip" if role != "faculty" else "")
     if role == "faculty":
         from .profverify import new_application
@@ -1708,5 +1711,5 @@ def admin_act(req: Request, action: str, oid: int, user=Depends(me), s: Session 
     s.commit(); return go("/admin")
 
 from . import advisor   # noqa: E402,F401  research supervision, professor dashboard, research positions (registers its routes on app)
-from . import notify, docs, opps, profverify, tour, onboard, whatsnew, reputation, invites, studentverify, alerts, analytics, share, workspace   # notifications, research documents, competitions and saved items (after advisor: they use its rules)
+from . import notify, docs, opps, profverify, tour, onboard, whatsnew, reputation, invites, studentverify, alerts, analytics, share, workspace, mfa, verifyadmin   # notifications, research documents, competitions and saved items (after advisor: they use its rules)
 

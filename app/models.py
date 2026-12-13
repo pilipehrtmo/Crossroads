@@ -50,7 +50,11 @@ class User(SQLModel, table=True):
     lab_url: str = ""          # professors: lab website (public, https)
     orcid: str = ""            # professors: ORCID link (public); Google Scholar uses the "scholar" field
     email_pref: str = "off"    # notification emails: off / daily (one digest a day) / instant
-    project_alerts: str = Field(default="weekly", sa_column_kwargs={"server_default": "weekly"})   # new projects that match their skills (alerts.py): off / instant / weekly
+    project_alerts: str = Field(default="weekly", sa_column_kwargs={"server_default": "weekly"})
+    faculty_checked_at: Optional[NaiveDatetime] = None   # autoverify.py: last periodic re-check of a verified professor
+    faculty_recheck_misses: int = 0                       # consecutive re-checks where the official source no longer listed them
+    mfa_secret: str = ""        # sealed TOTP secret (mfa.py); "" = no authenticator set up
+    mfa_on: bool = False   # new projects that match their skills (alerts.py): off / instant / weekly
     lang: str = ""             # interface language chosen in the profile menu: en / zh ("" = not chosen yet)
     competitions: str = ""    # one per line: competitions they entered (public)
     past_projects: str = ""   # one per line: projects they built (public)
@@ -465,6 +469,12 @@ class StudentVerification(SQLModel, table=True):   # one uploaded proof of enrol
     delete_after: Optional[NaiveDatetime] = None   # the original file is removed after this (14 days after approval, 30 after rejection)
     deleted_at: Optional[NaiveDatetime] = None
     auto_check: str = ""        # JSON from idcheck.check(): verdict + each check (no document text is kept)
+    outcome: str = ""           # autoverify.py decision: pass / flag / reject ("" = decided before the engine existed)
+    risk: int = 0               # 0-100 fraud-risk score (probabilistic signals only; never a reason to reject)
+    signals: str = ""           # JSON: the deterministic reasons and risk signals behind the outcome
+    phash: str = ""             # perceptual hash (64-bit dHash, hex) of the document image, for near-duplicate detection
+    sha256: str = ""            # exact file hash
+    appeal: str = ""            # the student's appeal text after an automatic rejection
 
 class VerificationEvent(SQLModel, table=True):   # append-only log: every upload, view, decision and deletion
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -606,3 +616,39 @@ class SiteSetting(SQLModel, table=True):   # small admin switches (e.g. hide_exa
     value: str = ""
     updated_by: Optional[int] = None
     updated: NaiveDatetime = Field(default_factory=datetime.utcnow)
+
+
+class VerifyProfile(SQLModel, table=True):   # autoverify.py: one university's verification configuration (the "university intelligence" registry)
+    __tablename__ = "verify_profile"
+    institution_id: int = Field(primary_key=True)
+    student_methods: str = "document"   # comma list of what this university supports: document, email, qr, sso
+    doc_keywords: str = ""     # JSON {doc_type: [words that this university's official template always prints]}; "" = not configured
+    qr_hosts: str = ""         # newline list of reviewed hosts that official QR codes on its documents point to
+    sso: str = "none"          # none / planned / live (only "live" after a tested integration)
+    faculty_dirs: str = ""     # newline list of reviewed official faculty-directory URLs (must be on its reviewed domains)
+    auto_student: bool = True  # kill switch: automatic approval of student documents for this university
+    auto_prof: bool = True     # kill switch: automatic approval of professors for this university
+    audit_rate: int = 10       # % of automatic approvals sampled for a post-approval audit (more when uncorroborated)
+    paused_reason: str = ""
+    paused_at: Optional[NaiveDatetime] = None
+    sources: str = ""          # where each setting was confirmed (links)
+    validated_at: Optional[NaiveDatetime] = None   # when an admin last reviewed this profile
+    health: str = ""           # JSON: last health check of its integrations (faculty directories, QR hosts)
+    health_at: Optional[NaiveDatetime] = None
+    updated_by: Optional[int] = None
+
+
+class VerifyCase(SQLModel, table=True):   # autoverify.py: the admin exception queue besides flagged documents
+    __tablename__ = "verify_case"
+    id: Optional[int] = Field(default=None, primary_key=True)
+    kind: str = Field(index=True)    # audit / appeal / prof_recheck / integration / paused / duplicate / fraud
+    user_id: Optional[int] = Field(default=None, index=True)
+    institution_id: Optional[int] = None
+    ref_id: Optional[int] = None     # StudentVerification id, when it is about one document
+    reasons: str = ""                # JSON list of plain-language reasons shown to admins
+    status: str = Field(default="open", index=True)   # open / closed
+    outcome: str = ""                # audit: confirmed / overturned; appeal: upheld / overturned; others: resolved
+    note: str = ""
+    created: NaiveDatetime = Field(default_factory=datetime.utcnow)
+    closed_at: Optional[NaiveDatetime] = None
+    closed_by: Optional[int] = None

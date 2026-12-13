@@ -96,7 +96,12 @@ def test_same_file_from_another_account_waits(env):
     with Session(engine) as s:
         r = s.exec(select(SV).where(SV.user_id == env["mei"])).one()
         bad = [c["id"] for c in json.loads(r.auto_check)["checks"] if not c["ok"]]
-        assert r.state == "needs_review" and {"unique", "student_no", "name"} <= set(bad)
+        assert {"unique", "student_no", "name"} <= set(bad)
+        ming = s.exec(select(SV).where(SV.user_id == env["ming"])).one()
+        if ming.state == "verified":   # Ming's card was approved, so the same file on another account is a deterministic rejection (autoverify.py)
+            assert r.state == "rejected" and r.outcome == "reject" and r.reviewer_id is None and "already verified another account" in r.reason
+        else:
+            assert r.state == "needs_review" and r.outcome == "flag"
 
 
 def test_auto_approval_can_be_switched_off(env, monkeypatch):
