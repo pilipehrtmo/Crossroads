@@ -17,7 +17,8 @@
 {% elif st == "expired" %}<p><b>Expired</b></p><p class="muted fine">A new academic year started. Upload a current document to get the badge back.</p>
 {% elif st == "revoked" %}<p><b>Badge withdrawn</b></p><p class="muted fine">An admin withdrew your badge. If you think this is a mistake, contact the admins from their profile page.</p>
 {% else %}<p><b>Not verified yet</b></p>{% endif %}</div>
-{% if is_student(user) and st != "verified" %}<div class="card" id="school-email"><p class="req-h">University email</p>
+{% if is_student(user) %}<div class="card" id="school-email"><p class="req-h">University email</p>
+{% if st == "verified" and user.verify_expires_at %}<p class="muted fine">Your badge stays until {{ user.verify_expires_at.strftime("%Y-%m-%d") }}. Then you send a current document{% if uni_email %}, checked automatically{% else %}: with a confirmed university email it is checked automatically, without one a person reviews it{% endif %}.</p>{% endif %}
 {% if notice == "mailok" %}<p class="box ok" role="status">University email confirmed.{% if st == "needs_review" %} Your document is being checked again now.{% endif %}</p>{% endif %}
 {% if err == "mail" %}<p class="err" role="alert">{{ request.query_params.get("m", "That address can't be used.")[:300]|tr }}</p>{% endif %}
 {% if uni_email %}<p>✔ Confirmed: <b>{{ uni_email }}</b></p><p class="muted fine">Your document can be approved automatically once every check passes.</p>
@@ -25,7 +26,7 @@
 {% if user.school_email and not user.school_email_ok %}{% if notice == "mailsent" %}<p class="box ok" role="status">We sent a code to {{ user.school_email }}. It works for 15 minutes and may land in spam.</p>{% endif %}
 <form method="post" action="/verify-student/school-email/check"><input type="hidden" name="csrf" value="{{ csrf }}"><label for="sc">Code sent to {{ user.school_email }}</label><input id="sc" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required><button class="sm">Confirm</button></form>{% endif %}
 <form method="post" action="/verify-student/school-email/send"><input type="hidden" name="csrf" value="{{ csrf }}"><label for="se">Your university email{% if home and (home.name_en or home.name_zh) %} ({{ home.name_en or home.name_zh }}){% endif %}</label><input id="se" type="email" name="email" required maxlength="254" value="{{ user.school_email if not user.school_email_ok else '' }}"><button class="sm">{{ "Send a new code" if user.school_email else "Send code" }}</button></form>
-<p class="muted fine">No access to a university email? Upload your document anyway. A person reviews it instead, usually within two days. You are never rejected for this.</p>{% endif %}</div>{% endif %}
+{% if st != "verified" %}<p class="muted fine">No access to a university email? Upload your document anyway. A person reviews it instead, usually within two days. You are never rejected for this.</p>{% endif %}{% endif %}</div>{% endif %}
 {% if not is_student(user) %}<p class="box">Professor and researcher accounts are verified on the <a href="/verification">professor verification page</a> instead.</p>
 {% elif can_upload %}
 <form method="post" action="/verify-student/upload" enctype="multipart/form-data" class="card vform"><input type="hidden" name="csrf" value="{{ csrf }}">

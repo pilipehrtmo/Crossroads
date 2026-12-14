@@ -33,6 +33,8 @@ def init_db():
             c.execute(text("UPDATE remark SET state = 'resolved' WHERE status = 'resolved' AND state <> 'resolved'"))
     else:   # Postgres: same tiny migration, and keep every table closed to Supabase's public API
         with engine.begin() as c:
+            # one transaction: all of it or none of it; a lock held too long fails this start (the running version keeps serving)
+            c.execute(text("SET LOCAL lock_timeout = '15s'"))
             for table, cols in NEW_COLS.items():
                 for col, ddl in cols:
                     ddl = ddl.replace("BOOLEAN DEFAULT 0", "BOOLEAN DEFAULT false").replace("BOOLEAN DEFAULT 1", "BOOLEAN DEFAULT true")

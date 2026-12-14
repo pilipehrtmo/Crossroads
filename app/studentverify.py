@@ -377,6 +377,23 @@ def revoke_user(req: Request, uid: int, reason: str = Form(""), user=Depends(me)
     return go("/admin/verification?n=done")
 
 
+@app.post("/admin/users/{uid}/name/change", dependencies=[limited("adminrename", 60, 3600)])
+def admin_rename(req: Request, uid: int, name: str = Form(""), reason: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
+    """Verified people cannot change their own name (it was checked against their document or page): an admin does it,
+    with a reason, and it is logged with the old and new name."""
+    admin_only(user)
+    from .mfa import gate
+    g = gate(req, user)
+    if g: return g
+    from . import validate as V
+    u = s.get(User, uid); name = " ".join((name or "").split()); reason = " ".join((reason or "").split())[:300]
+    if not u or u.is_admin: raise HTTPException(404)
+    if V.name_problem(name) or len(reason) < 5: return go("/admin?un=namebad#users")
+    log(s, u.id, "name_changed", user.id, None, f"{u.name!r} -> {name!r}: {reason}")
+    u.name = name; s.add(u); s.commit()
+    return go("/admin?un=named#users")
+
+
 def give_badge(s, u, admin_id, note="Verified by an admin without a document"):
     """An admin gives the badge directly (they know the student). Logged as 'manual' with who did it."""
     from .notify import notify
@@ -409,6 +426,47 @@ def give_all(req: Request, user=Depends(me), s: Session = Depends(get_session)):
     return go("/admin?un=bulkoff#users")
 
 
+# ---------- badges given before document checks: keep them, add the normal renewal date (once) ----------
+def set_legacy_renewal(s=None, now=None) -> int:
+    """Real verified students without a renewal date get the usual next one (e.g. 2027-08-31). The badge itself is
+    untouched. Each is told once, in the app, what renewal needs. Safe to run again: only rows with no date change."""
+    now = now or datetime.utcnow(); own = s is None; s = s or Session(engine); n = 0
+    try:
+        from .notify import notify
+        for u in s.exec(select(User).where(User.verified == True, User.verify_expires_at == None, User.is_admin == False)).all():
+            if (u.origin or "real") != "real" or u.role == "faculty" or u.is_faculty: continue
+            u.verify_expires_at = expiry(now, renewal_for(u)); s.add(u)
+            day = u.verify_expires_at.strftime("%Y-%m-%d")
+            log(s, u.id, "renewal_set", None, None, f"badge from before document checks kept; renews on {day}")
+            notify(s, [u.id], "verification", f"Your Verified student badge stays. It renews on {day}: to renew it automatically then, "
+                   "confirm your university email on the verification page (otherwise a person reviews your document).", "/verify-student")
+            n += 1
+        s.commit(); return n
+    finally:
+        if own: s.close()
+
+
+RENEW_NOTICE = timedelta(days=30)
+
+
+def renewal_reminders(s, now):
+    """30 days before a badge expires: one reminder, saying what renewal needs."""
+    from .notify import notify
+    from .autoverify import university_email
+    n = 0
+    for u in s.exec(select(User).where(User.student_status.in_(["verified", ""]), User.verified == True, User.verify_expires_at != None,
+                                       User.verify_expires_at < now + RENEW_NOTICE, User.verify_expires_at > now)).all():
+        day = u.verify_expires_at.strftime("%Y-%m-%d")
+        if s.exec(select(VE).where(VE.user_id == u.id, VE.action == "renew_reminder", VE.note == day)).first(): continue   # once per renewal date
+        has = bool(university_email(s, u, _home(s, u)))
+        notify(s, [u.id], "verification", f"Your Verified student badge renews on {day}: on that day you will be asked for a current document. "
+               + ("It is checked automatically, because your university email is confirmed." if has
+                  else "Confirm your university email on the verification page now, so it can be checked automatically; otherwise a person reviews it."),
+               "/verify-student")
+        log(s, u.id, "renew_reminder", None, None, day); n += 1
+    return n
+
+
 # ---------- daily job: delete documents past their retention date, expire badges past their renewal date ----------
 def daily(now=None, s=None):
     now = now or datetime.utcnow(); own = s is None
@@ -419,8 +477,9 @@ def daily(now=None, s=None):
                 try: st.delete(r.storage_key)
                 except storage.StorageError: continue   # try again tomorrow; never mark a file deleted that is still there
             r.storage_key, r.deleted_at = "", now; log(s, r.user_id, "deleted", None, r.id); deleted += 1
+        renewal_reminders(s, now); s.commit()
         gone = []
-        for u in s.exec(select(User).where(User.student_status == "verified", User.verify_expires_at != None, User.verify_expires_at < now)).all():
+        for u in s.exec(select(User).where(User.student_status.in_(["verified", ""]), User.verified == True, User.verify_expires_at != None, User.verify_expires_at < now)).all():
             u.student_status, u.verified, u.open_to_join = "expired", False, False
             log(s, u.id, "expired"); gone.append(u.id); expired += 1
         s.commit()

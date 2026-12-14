@@ -172,7 +172,7 @@ def decide_student(s, r, u, inst, res, meta=()):
     if r.sha256:
         for o in s.exec(select(SV).where(SV.sha256 == r.sha256, SV.user_id != u.id)).all():
             other = s.get(User, o.user_id)
-            if o.state in ("verified", "revoked") and other is not None:
+            if o.state in ("verified", "revoked") and other is not None and other.handle != "former-member":   # a deleted account's file: a person decides
                 reject = "This exact document already verified another account. If this is a mistake, send an appeal."
             else:
                 reasons.append("Another account (or a deleted one) sent this exact file.")
@@ -311,8 +311,9 @@ def health_check(now=None, engine=None, fetch=None):
             except Exception: h = {}
             for d in dirs:
                 _, _, err = fetch(d, allowed=lambda x, i=p.institution_id: official_url(s, x, i))
-                e = h.get(d, {"fails": 0})
-                e = {"ok": not err, "error": err, "fails": 0 if not err else e.get("fails", 0) + 1, "at": now.isoformat(timespec="minutes")}
+                e = h.get(d, {"fails": 0}); today = now.date().isoformat()
+                same_day = (e.get("at") or "")[:10] == today and not e.get("ok", True)   # a second run on one day is not a second failed day
+                e = {"ok": not err, "error": err, "fails": 0 if not err else e.get("fails", 0) + (0 if same_day else 1), "at": now.isoformat(timespec="minutes")}
                 h[d] = e; out["ok" if not err else "failed"] += 1
                 if e["fails"] >= 3 and not s.exec(select(VerifyCase).where(VerifyCase.kind == "integration", VerifyCase.institution_id == p.institution_id,
                                                                             VerifyCase.status == "open", VerifyCase.note == d)).first():

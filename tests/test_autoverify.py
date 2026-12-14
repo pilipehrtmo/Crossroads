@@ -10,7 +10,7 @@ from sqlmodel import Session, select
 from app.main import app
 from app.db import engine, init_db
 from app.models import (User, StudentVerification as SV, VerificationEvent as VE, Institution, Affiliation, Notification, VerifyProfile,
-                        VerifyCase, StudentIdRule, FacultyAudit, InstitutionDomain, DataVersion, AcademicUnit, DomainEvent)
+                        VerifyCase, StudentIdRule, FacultyAudit, InstitutionDomain, DataVersion, AcademicUnit, DomainEvent, AuthToken)
 from app.security import hash_password
 from app import storage, idocr, idcheck, autoverify as AV, mfa, academics as AC, profverify as PV
 
@@ -46,7 +46,7 @@ def w(monkeypatch):
     state = {"res": result()}
     monkeypatch.setattr(idcheck, "check", lambda *a, **k: json.loads(json.dumps(state["res"])))
     with Session(engine) as s:
-        for t in (VerifyCase, VerifyProfile, Notification, VE, SV, FacultyAudit, Affiliation, StudentIdRule, DomainEvent, InstitutionDomain, AcademicUnit, Institution, User):
+        for t in (VerifyCase, VerifyProfile, Notification, VE, SV, FacultyAudit, Affiliation, AuthToken, StudentIdRule, DomainEvent, InstitutionDomain, AcademicUnit, Institution, User):
             for row in s.exec(select(t)).all(): s.delete(row)
         dv = s.get(DataVersion, AC.DOMAINS_KEY)
         if dv: s.delete(dv)
@@ -83,6 +83,11 @@ def req_of(uid):
 
 def user(uid):
     with Session(engine) as s: return s.get(User, uid)
+
+
+def setup_code(uid):
+    """A one-time setup code for this admin, as another admin or the console would issue it."""
+    with Session(engine) as s: return mfa.make_setup_code(s, s.get(User, uid), 0, "issued in a test")
 
 
 # ---------- forensics ----------
@@ -310,9 +315,10 @@ def test_admin_needs_a_two_step_code_for_documents_and_decisions(w, monkeypatch)
     assert req_of(w["ann"]).state == "needs_review"                   # no decision without the code
     page = adm.get("/mfa/setup").text
     sec = re.search(r"<code>([A-Z2-7]+)</code>", page)[1]
-    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), password=PW, code="000000" if mfa.totp(sec) != "000000" else "111111"))
+    sc = setup_code(w["adm"])
+    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), password=PW, setup_code=sc, code="000000" if mfa.totp(sec) != "000000" else "111111"))
     assert not user(w["adm"]).mfa_on
-    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), password=PW, code=mfa.totp(sec)))
+    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), password=PW, setup_code=sc, code=mfa.totp(sec)))
     assert user(w["adm"]).mfa_on and sec not in user(w["adm"]).mfa_secret
     assert adm.get(f"/admin/verification/{r.id}/file", follow_redirects=False).status_code == 200
     fresh = login("adm@x.tw")                                         # a new browser session needs the code again
@@ -325,13 +331,13 @@ def test_codes_are_single_use_and_setup_cannot_replace_an_authenticator(w, monke
     adm = login("adm@x.tw")
     sec = re.search(r"<code>([A-Z2-7]+)</code>", adm.get("/mfa/setup").text)[1]
     code = mfa.totp(sec)
-    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), password=PW, code=code))
+    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), password=PW, setup_code=setup_code(w["adm"]), code=code))
     assert user(w["adm"]).mfa_on
     other = login("adm@x.tw")
     other.post("/mfa/verify", data=dict(csrf=tok(other, "/mfa/verify"), code=code))      # the same code again: refused
     assert other.get("/admin/verification/exceptions").status_code == 200
     assert other.post("/admin/vcases/bulk/resolve", data=dict(csrf=tok(other, "/admin/verification/exceptions")), follow_redirects=False).headers["location"].startswith("/mfa/verify")
-    other.post("/mfa/setup", data=dict(csrf=tok(other, "/mfa/verify"), password=PW, code="123456"))   # cannot swap in a new authenticator
+    other.post("/mfa/setup", data=dict(csrf=tok(other, "/mfa/verify"), password=PW, setup_code=setup_code(w["adm"]), code="123456"))   # cannot swap in a new authenticator
     assert mfa.unseal(user(w["adm"]).mfa_secret) == sec
 
 

@@ -3,17 +3,27 @@
 /admin path by admin_guard (called from a middleware in main.py), and again inside the sensitive routes (gate()),
 so a hidden button or a direct request makes no difference.
 
-Setup: password again + the first code from the app (proves the app works) -> 10 recovery codes shown ONCE.
+ENROLLMENT needs three things: the account password, a ONE-TIME SETUP CODE, and the first code from the app.
+A password alone (a phished or reused one) can therefore never claim an admin account's two-step sign-in.
+Setup codes come only from places a password thief cannot reach:
+  * MFA_SETUP_CODE in the server settings (Render dashboard): the FIRST admin only, once, and only while no admin
+    has two-step sign-in yet. After that it is dead even if it is left in the settings.
+  * an enrolled admin (with a code from the last 10 minutes) issuing one for another admin account: 24 hours, bound
+    to that account, single-use. Every admin is emailed when one is issued.
+  * the server console: `python scripts/mfa_admin.py invite <email>` (needs the production database settings).
+  * right after a recovery code was used (with the password): 15 minutes to set up the new phone, same browser.
+Then 10 recovery codes are shown ONCE.
 Secrets: the TOTP secret is sealed with a key derived from SECRET_KEY (HMAC-SHA256 keystream, encrypt-then-MAC);
-recovery codes are kept only as salted HMAC-SHA256 hashes. A database copy alone reveals neither.
-Codes are single-use (no replay). 5 wrong codes in a row lock code entry for 15 minutes (stored in the database,
-so a restart does not reset it). A confirmed code counts for this browser for 12 hours; rule changes, a reset of
-another admin's authenticator and new recovery codes need a code from the last 10 minutes (step-up).
-Lost phone: a recovery code (with the password) removes the old authenticator and goes straight to setup; another
-admin can also reset it; with no admin able to sign in, someone with server access runs
-`python scripts/mfa_reset.py <email>` (logged). There is no switch that turns the requirement off on the public site:
-MFA_REQUIRED=0 only works on a local, non-https setup (tests, development).
-Every enrollment, confirmation, failure, lock, recovery, reset and new set of codes is written to VerificationEvent.
+recovery codes and setup codes are kept only as hashes. A database copy alone reveals none of them.
+Codes are single-use (no replay). 5 wrong codes (or passwords, or setup codes) in a row lock entry for 15 minutes
+(stored in the database). A confirmed code counts for this browser for 12 hours; rule changes, resets, setup codes for
+others and new recovery codes need a code from the last 10 minutes (step-up).
+Lost phone: a recovery code; or another admin resets it, which issues a new setup code and emails every admin (so one
+compromised admin cannot do it silently, and still cannot sign in as the other: that also needs their password);
+with no admin able to sign in, the console script. There is no switch that turns the requirement off on the public
+site: MFA_REQUIRED=0 only works on a local, non-https setup (tests, development).
+Every enrollment, confirmation, failure, lock, recovery, reset, setup code and new set of codes is written to
+VerificationEvent.
 """
 import base64, hashlib, hmac, io, json, os, secrets, struct, sys, time
 from datetime import datetime, timedelta
@@ -124,6 +134,66 @@ from .main import templates as _tpl
 _tpl.env.globals["mfa_codes_left"] = codes_left
 
 
+# ---------- one-time setup codes ----------
+SETUP_HOURS = 24
+REENROLL = 15 * 60
+
+
+def _flat(code: str) -> str: return "".join(c for c in (code or "").upper() if c in ALPHA)
+
+
+def any_enrolled(s) -> bool:
+    return s.exec(select(User).where(User.is_admin == True, User.mfa_on == True)).first() is not None
+
+
+def make_setup_code(s, target, actor_id, why) -> str:
+    """A fresh one-time setup code for one admin account (older unused ones stop working). Returns it once, in the clear."""
+    from .models import AuthToken
+    from .security import token_hash
+    for x in s.exec(select(AuthToken).where(AuthToken.user_id == target.id, AuthToken.kind == "mfasetup", AuthToken.used == False)).all():
+        x.used = True; s.add(x)
+    code = "".join(secrets.choice(ALPHA) for _ in range(12))
+    tok = AuthToken(user_id=target.id, kind="mfasetup", token_hash=secrets.token_hex(24), expires=datetime.utcnow() + timedelta(hours=SETUP_HOURS))
+    s.add(tok); s.flush()
+    tok.token_hash = token_hash(f"mfasetup:{tok.id}:{code}")
+    event(s, target, "mfa_setup_code_issued", why, actor=actor_id); s.commit()
+    return f"{code[:4]}-{code[4:8]}-{code[8:]}"
+
+
+def _bootstrap_digest(code: str) -> str: return hashlib.sha256(("bootstrap:" + code.strip()).encode()).hexdigest()[:32]
+
+
+def setup_claim(s, req, user, code):
+    """What lets this admin enroll now: ("reenroll", None) / ("code", token) / ("bootstrap", digest) / (None, None).
+    Nothing is used up here; claim_done() does that after the authenticator code was also right."""
+    from .models import AuthToken
+    from .security import token_hash
+    w = req.session.get("mfa_reenroll")
+    if w and w[0] == user.id and time.time() - w[1] < REENROLL: return "reenroll", None
+    flat = _flat(code)
+    if len(flat) == 12:
+        for tok in s.exec(select(AuthToken).where(AuthToken.user_id == user.id, AuthToken.kind == "mfasetup", AuthToken.used == False)).all():
+            if tok.expires > datetime.utcnow() and hmac.compare_digest(tok.token_hash, token_hash(f"mfasetup:{tok.id}:{flat}")):
+                return "code", tok
+    boot = os.getenv("MFA_SETUP_CODE", "").strip()
+    if len(boot) >= 20 and code and hmac.compare_digest(code.strip().encode(), boot.encode()) and not any_enrolled(s):
+        d = _bootstrap_digest(boot)
+        if not s.exec(select(VerificationEvent).where(VerificationEvent.action == "mfa_bootstrap_used", VerificationEvent.note == d)).first():
+            return "bootstrap", d
+    return None, None
+
+
+def claim_done(s, req, user, kind, ref):
+    if kind == "code": ref.used = True; s.add(ref)
+    elif kind == "bootstrap": event(s, user, "mfa_bootstrap_used", ref)   # the server-settings code never works again
+    req.session.pop("mfa_reenroll", None)
+
+
+def _tell_admins(s, subject, text, skip=()):
+    for a in s.exec(select(User).where(User.is_admin == True)).all():
+        if a.id not in skip: _tell(a, subject, text)
+
+
 # ---------- log, lock ----------
 def event(s, user, action, note="", actor=None):
     s.add(VerificationEvent(user_id=user.id, actor_id=user.id if actor is None else actor, action=action, note=note[:300]))
@@ -215,11 +285,14 @@ def setup_page(req: Request, next: str = "/admin/verification", user=Depends(me)
         sec = base64.b32encode(secrets.token_bytes(20)).decode().rstrip("=")
         req.session["mfa_new"] = seal(sec)        # the cookie holds it sealed, never in the clear
     uri = f"otpauth://totp/Crossroads:{user.email}?secret={sec}&issuer=Crossroads"
-    return render(req, "mfa.html", user, mode="setup", svg=_qr(uri), secret=sec, next=_next(next), err=req.query_params.get("e", ""))
+    w = req.session.get("mfa_reenroll")
+    reenroll = bool(w and w[0] == user.id and time.time() - w[1] < REENROLL)
+    return render(req, "mfa.html", user, mode="setup", svg=_qr(uri), secret=sec, next=_next(next), err=req.query_params.get("e", ""),
+                  reenroll=reenroll, locked=(locked_for(user) + 59) // 60)
 
 
 @app.post("/mfa/setup", dependencies=[limited("mfasetup", 10, 3600)])
-def setup_confirm(req: Request, code: str = Form(""), password: str = Form(""), next: str = Form("/admin/verification"),
+def setup_confirm(req: Request, code: str = Form(""), password: str = Form(""), setup_code: str = Form(""), next: str = Form("/admin/verification"),
                   user=Depends(me), s: Session = Depends(get_session)):
     _admin(user)
     nx = _next(next)
@@ -228,17 +301,21 @@ def setup_confirm(req: Request, code: str = Form(""), password: str = Form(""), 
     if lk: return lk
     if not check_password(password, user.password_hash):
         failed(s, user, "setup (password)"); return go("/mfa/setup?e=pw&next=" + nx)
+    kind, ref = setup_claim(s, req, user, setup_code)
+    if not kind:
+        failed(s, user, "setup (setup code)"); return go("/mfa/setup?e=sc&next=" + nx)
     try: sec = unseal(req.session.get("mfa_new", ""))
     except Exception: return go("/mfa/setup?e=1&next=" + nx)
     if not use(user, sec, code):
         failed(s, user, "setup"); return go("/mfa/setup?e=1&next=" + nx)
     user.mfa_secret, user.mfa_on = seal(sec), True
     codes = new_codes(user)
-    ok(s, req, user, "mfa_enrolled", "authenticator app set up; 10 recovery codes issued")
+    claim_done(s, req, user, kind, ref)
+    ok(s, req, user, "mfa_enrolled", f"authenticator app set up ({ {'code': 'one-time setup code', 'bootstrap': 'first-admin setup code from the server settings', 'reenroll': 'after a recovery code'}[kind] }); 10 recovery codes issued")
     req.session.pop("mfa_new", None)
-    _tell(user, "Two-step sign-in was turned on for your Crossroads admin account",
-          "An authenticator app was just set up on your admin account. If this was not you, change your password now and "
-          "ask another admin to reset your two-step sign-in.")
+    _tell_admins(s, "Two-step sign-in was turned on for a Crossroads admin account",
+                 f"An authenticator app was just set up on the admin account {user.email}. If this was not expected, "
+                 "change that account's password now and reset its two-step sign-in.")
     return render(req, "mfa.html", user, mode="codes", codes=codes, next=nx)   # shown this once, never stored in the clear
 
 
@@ -283,9 +360,10 @@ def recover(req: Request, code: str = Form(""), password: str = Form(""), next: 
     user.mfa_fails, user.mfa_locked_until = 0, None
     s.add(user); s.commit()
     req.session.pop("mfa_at", None); req.session.pop("mfa_new", None)
-    _tell(user, "A recovery code was used on your Crossroads admin account",
-          "A recovery code was just used to remove the authenticator app from your admin account. If this was not you, "
-          "change your password now and ask another admin to reset your two-step sign-in.")
+    req.session["mfa_reenroll"] = [user.id, time.time()]   # 15 minutes to set up the new phone in this browser, no setup code needed
+    _tell_admins(s, "A recovery code was used on a Crossroads admin account",
+                 f"A recovery code was just used to remove the authenticator app from the admin account {user.email}. "
+                 "If this was not expected, change that account's password now and reset its two-step sign-in.")
     return go("/mfa/setup?next=" + nx)
 
 
@@ -311,7 +389,9 @@ def _tell(user, subject, text):
 
 @app.post("/admin/users/{uid}/mfa/reset", dependencies=[limited("mfareset", 10, 3600)])
 def mfa_reset(req: Request, uid: int, user=Depends(me), s: Session = Depends(get_session)):
-    """Lost phone and no recovery code: ANOTHER admin, with a code from the last 10 minutes, removes the authenticator."""
+    """Lost phone and no recovery code: ANOTHER admin, with a code from the last 10 minutes, removes the authenticator.
+    A new one-time setup code is shown to that admin to hand over in person; EVERY admin is emailed, so a compromised
+    admin cannot do this silently (and still cannot sign in as the other: that also needs the other's password)."""
     if not (user and user.is_admin) or uid == user.id: raise HTTPException(404)
     g = gate(req, user, recent=True)
     if g: return g
@@ -319,9 +399,26 @@ def mfa_reset(req: Request, uid: int, user=Depends(me), s: Session = Depends(get
     if not u or not u.is_admin: raise HTTPException(404)
     u.mfa_secret, u.mfa_on, u.mfa_last_step, u.mfa_recovery, u.mfa_fails, u.mfa_locked_until = "", False, 0, "", 0, None
     s.add(u); event(s, u, "mfa_reset", "two-step authenticator removed by another admin", actor=user.id); s.commit()
-    _tell(u, "Your Crossroads two-step sign-in was reset",
-          "Another admin removed the authenticator app from your account. You will set up a new one the next time you open an admin page.")
-    return go("/admin?n=mfareset")
+    code = make_setup_code(s, u, user.id, f"issued with a reset by {user.email}")
+    _tell_admins(s, "An admin's two-step sign-in was reset on Crossroads",
+                 f"{user.email} removed the authenticator app from the admin account {u.email} and received a one-time setup code "
+                 "for it. If this was not agreed, change both accounts' passwords now.")
+    return render(req, "mfa.html", user, mode="issued", issued=code, target=u, hours=SETUP_HOURS)
+
+
+@app.post("/admin/users/{uid}/mfa/setup-code", dependencies=[limited("mfainvite", 10, 3600)])
+def mfa_setup_code(req: Request, uid: int, user=Depends(me), s: Session = Depends(get_session)):
+    """A one-time setup code for ANOTHER admin account that has no authenticator yet (a new second admin)."""
+    if not (user and user.is_admin) or uid == user.id: raise HTTPException(404)
+    g = gate(req, user, recent=True)
+    if g: return g
+    u = s.get(User, uid)
+    if not u or not u.is_admin or u.mfa_on: raise HTTPException(404)
+    code = make_setup_code(s, u, user.id, f"issued by {user.email}")
+    _tell_admins(s, "A two-step setup code was issued on Crossroads",
+                 f"{user.email} issued a one-time setup code for the admin account {u.email}. It works for {SETUP_HOURS} hours, once. "
+                 "If this was not agreed, change both accounts' passwords now.")
+    return render(req, "mfa.html", user, mode="issued", issued=code, target=u, hours=SETUP_HOURS)
 
 
 # ---------- break glass: someone with server access, when no admin can sign in ----------
@@ -333,3 +430,13 @@ def console_reset(email: str) -> bool:
         s.add(u); event(s, u, "mfa_reset", "two-step authenticator removed from the server console (break-glass)", actor=0); s.commit()
         return True
 
+
+def console_setup_code(email: str):
+    """A one-time setup code for an admin account without an authenticator, from the server console. None if not possible."""
+    with Session(engine) as s:
+        u = s.exec(select(User).where(User.email == email.strip().lower())).first()
+        if not u or not u.is_admin or u.mfa_on: return None
+        code = make_setup_code(s, u, 0, "issued from the server console")
+        _tell_admins(s, "A two-step setup code was issued on Crossroads",
+                     f"A one-time setup code for the admin account {u.email} was issued from the server console.")
+        return code

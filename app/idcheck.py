@@ -115,7 +115,9 @@ def check(lines, *, doc_type, user_name, sid, inst, all_insts, file_hash, dup_ha
     words = [w for w in latin_words(user_name or "") if len(w) >= 2]
     zname = zh(user_name or "")
     lat_ok = bool(words) and sum(1 for w in words if w in flat_lat.split() or best_sub_ratio(w, flat_lat.replace(" ", "")) >= 0.9) >= min(2, len(words))
-    zh_ok = len(zname) >= 2 and best_sub_ratio(zname, flat_zh) >= (len(zname) - 1) / len(zname) - 1e-9
+    # Chinese names of 2-3 characters must appear exactly: one wrong character is another person (王小明 vs 王小華).
+    # Longer names may have one character misread. A miss only sends the document to a person.
+    zh_ok = len(zname) >= 2 and (zname in flat_zh if len(zname) <= 3 else best_sub_ratio(zname, flat_zh) >= (len(zname) - 1) / len(zname) - 1e-9)
     add("name", lat_ok or zh_ok, "Account name found on the document" if (lat_ok or zh_ok) else "The account name was not found on the document (it may be written differently)")
 
     # validity

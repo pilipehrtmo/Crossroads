@@ -75,6 +75,11 @@ async def lifespan(app):
         print(">>> DATABASE CONNECTION FAILED:", type(e).__name__, str(e).splitlines()[0][:300], flush=True); raise
     print(">>> startup: database ready, seeding", flush=True)
     seed(); seed_starter(); seed_programs(); name_handles()
+    try:   # badges from before document checks keep their badge and get the normal renewal date (once; then a no-op)
+        from .studentverify import set_legacy_renewal
+        n = set_legacy_renewal()
+        if n: print(">>> startup: renewal date added to", n, "older badges", flush=True)
+    except Exception as e: print(">>> startup: renewal dates skipped:", type(e).__name__, str(e)[:200], flush=True)
     from .config import MULTI_SCHOOL
     if MULTI_SCHOOL:   # one-time load of the bilingual directory (no-op once departments exist), see academics.bootstrap
         try:
@@ -113,6 +118,9 @@ async def lifespan(app):
     sch.add_job(verify_daily, "cron", hour=3, minute=11)
     from .autoverify import daily_job as av_daily   # professor re-checks and faculty-directory health: daily 04:41 UTC
     sch.add_job(av_daily, "cron", hour=4, minute=41)   # delete verification documents past retention; expire old badges
+    # the free server may be asleep at those times: catch up once soon after every start (both jobs are safe to repeat)
+    sch.add_job(verify_daily, "date", run_date=datetime.now() + timedelta(minutes=3))
+    sch.add_job(av_daily, "date", run_date=datetime.now() + timedelta(minutes=6))
     sch.add_job(fundscan.run, "date", run_date=datetime.now() + timedelta(minutes=2))   # set KEEP_AWAKE=0 on Render to let it sleep again
     sch.start()
     yield
@@ -654,6 +662,11 @@ def profile(req: Request, user=Depends(me)):
 
 def _strip_old(v): return (v or "").strip().lstrip("@~").lower()
 
+def name_locked(u) -> bool:
+    """A verified student's or professor's name was matched against their document or official page."""
+    return bool(u) and not u.is_admin and (u.verified or u.student_status == "verified" or u.faculty_status == "verified")
+templates.env.globals["name_locked"] = name_locked
+
 @app.post("/profile")
 async def profile_save(req: Request, name: str = Form(...), bio: str = Form(""), skills: str = Form(""),
                  contact: str = Form(""), faculty: str = Form(""), hours: int = Form(4), dept_sel: str = Form(""), dept_track: str = Form(""),
@@ -665,6 +678,8 @@ async def profile_save(req: Request, name: str = Form(...), bio: str = Form(""),
     skill_list = V.split_skills(skills)
     handles, errs = {}, []
     if name != user.name: errs.append(V.name_problem(name))   # an older name that breaks today's rules can still be kept as it is
+    if name != user.name and name_locked(user):   # the badge was given to this name: a new one would carry it to someone else
+        errs.append("Your name was checked when you were verified, so only an admin can change it. Ask an admin from their profile page.")
     errs.append(V.length_problem(bio, 0, V.BIO_MAX, "Your bio"))
     errs.append(V.skills_problem(skill_list))
     interest_list, role_list = V.split_skills(str(form.get("interests", ""))), V.split_skills(str(form.get("roles_wanted", "")))
@@ -796,6 +811,8 @@ def delete_account(req: Request, confirm: str = Form(""), user=Depends(me), s: S
                 for a in s.exec(select(Application).where(Application.role_id == r.id)): s.delete(a)
                 s.delete(r)
             purge_project_docs(s, pid)
+            from .models import Invitation as _Inv, Endorsement as _End, Contribution as _Con, TeamTask as _TT
+            for _t in (_Inv, _End, _Con, _TT): s.exec(delete(_t).where(_t.project_id == pid))   # rows that point at the project (Postgres refuses otherwise)
             s.exec(delete(Remark).where(Remark.project_id == pid)); s.exec(delete(Milestone).where(Milestone.project_id == pid)); s.delete(s.get(Project, pid))
         for a in s.exec(select(Application).where(Application.user_id == user.id)): s.delete(a)
         # Feedback, replies and document versions on other people's projects stay, credited to "Former member",
@@ -816,6 +833,21 @@ def delete_account(req: Request, confirm: str = Form(""), user=Depends(me), s: S
             s.exec(delete(OpeningApp).where(OpeningApp.opening_id == o.id)); s.delete(o)
         s.exec(delete(OpeningApp).where(OpeningApp.user_id == user.id))
         s.exec(delete(Avatar).where(Avatar.user_id == user.id))
+        # Every row that points at the account (Postgres refuses to delete it otherwise):
+        # verification documents: the file goes at the next daily run; the row stays, credited to "Former member", without the file,
+        # so a reused file is still caught (autoverify never rejects because of a former member's document: a person decides)
+        from .models import StudentVerification as _SV, AuthToken as _AT, Affiliation as _Aff, Block as _Bl, Invitation as _Inv, \
+            Endorsement as _End, Contribution as _Con
+        for r in s.exec(select(_SV).where(_SV.user_id == user.id)).all():
+            if not r.deleted_at: r.delete_after = datetime.utcnow()
+            r.user_id = gone; s.add(r)
+        s.exec(delete(_AT).where(_AT.user_id == user.id))   # one-time links and codes are useless without the account
+        s.exec(delete(_Aff).where(_Aff.user_id == user.id))
+        s.exec(delete(_Bl).where((_Bl.blocker_id == user.id) | (_Bl.blocked_id == user.id)))
+        s.exec(delete(_Inv).where((_Inv.user_id == user.id) | (_Inv.from_id == user.id)))
+        s.exec(delete(_End).where((_End.from_id == user.id) | (_End.to_id == user.id)))
+        for x in s.exec(select(_Con).where(_Con.user_id == user.id)).all(): s.delete(x)
+        for x in s.exec(select(Comment).where(Comment.author_id == user.id)).all(): x.author_id = gone; s.add(x)   # already "[deleted]"
         s.exec(delete(SignupLog).where(SignupLog.email == email)); s.delete(user); s.commit(); req.session.clear()
     return go("/")
 

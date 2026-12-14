@@ -9,7 +9,7 @@ from app.db import engine
 from app.models import User, StudentVerification as SV, VerificationEvent as VE, Institution, InstitutionDomain, VerifyProfile, AuthToken
 from app.security import hash_password
 from app import autoverify as AV, mfa, studentverify as SVmod
-from tests.test_autoverify import w, login, tok, send, img, req_of, user, result, PW   # noqa: F401  (w is the fixture)
+from tests.test_autoverify import w, login, tok, send, img, req_of, user, result, PW, setup_code   # noqa: F401  (w is the fixture)
 
 
 @pytest.fixture()
@@ -107,7 +107,7 @@ def test_existing_verified_gmail_students_keep_their_badge(w):
 def enroll(c, uid):
     page = c.get("/mfa/setup").text
     sec = re.search(r"<code>([A-Z2-7]+)</code>", page)[1]
-    r = c.post("/mfa/setup", data=dict(csrf=tok(c, "/mfa/setup"), password=PW, code=mfa.totp(sec)))
+    r = c.post("/mfa/setup", data=dict(csrf=tok(c, "/mfa/setup"), password=PW, setup_code=setup_code(uid), code=mfa.totp(sec)))
     codes = re.findall(r"\b([A-Z2-9]{5}-[A-Z2-9]{5})\b", r.text)
     return sec, codes
 
@@ -171,10 +171,11 @@ def test_enrollment_needs_the_password_and_a_working_code_and_stores_no_plain_se
     monkeypatch.setenv("MFA_REQUIRED", "1")
     adm = login("adm@x.tw")
     sec = re.search(r"<code>([A-Z2-7]+)</code>", adm.get("/mfa/setup").text)[1]
-    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), password="wrong-password", code=mfa.totp(sec)))
+    sc = setup_code(w["adm"])
+    adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), password="wrong-password", setup_code=sc, code=mfa.totp(sec)))
     assert not user(w["adm"]).mfa_on and events(w["adm"], "mfa_failed")
     assert sec not in adm.cookies.get("session", "")                   # the pending secret is sealed in the cookie
-    r = adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), password=PW, code=mfa.totp(sec)))
+    r = adm.post("/mfa/setup", data=dict(csrf=tok(adm, "/mfa/setup"), password=PW, setup_code=sc, code=mfa.totp(sec)))
     codes = re.findall(r"\b([A-Z2-9]{5}-[A-Z2-9]{5})\b", r.text)
     u = user(w["adm"])
     assert u.mfa_on and len(codes) == 10 and len(set(codes)) == 10 and events(w["adm"], "mfa_enrolled")

@@ -22,7 +22,12 @@ for who in ("anon","amy","admin"):
                 if not (r.status_code==303 and r.headers["location"].startswith("/mfa/")): bad.append((who,lang,"admin without two-step",r.status_code))
                 pg=c.get(r.headers["location"]); tok=re.search(r'name="csrf" value="([^"]+)"',pg.text)[1]
                 m=re.search(r"<code>([A-Z2-7]+)</code>",pg.text)
-                if m: sec=m[1]; c.post("/mfa/setup",data=dict(csrf=tok,password="Tr0ub4dor&3xyz",code=totp(sec)))
+                if m:   # a one-time setup code from the console, as on a real first deployment without MFA_SETUP_CODE
+                    import os as _o
+                    env=dict(_o.environ, DB_URL=f"postgresql+psycopg2://postgres@127.0.0.1:5433/{DB}", SECRET_KEY="audit-secret")
+                    out=subprocess.run([sys.executable,"scripts/mfa_admin.py","setup-code","admin@audit.test"],capture_output=True,text=True,env=env,cwd=_o.path.dirname(_o.path.dirname(_o.path.abspath(__file__)))).stdout
+                    sc=re.search(r"([A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4})",out)[1]
+                    sec=m[1]; c.post("/mfa/setup",data=dict(csrf=tok,password="Tr0ub4dor&3xyz",setup_code=sc,code=totp(sec)))
                 else: c.post("/mfa/verify",data=dict(csrf=tok,code=totp(sec,time.time()+30)))
                 if c.get("/admin/verification",follow_redirects=False).status_code!=200: bad.append((who,lang,"two-step did not open admin",0))
         for p in pages+(authed if who!="anon" else []):
