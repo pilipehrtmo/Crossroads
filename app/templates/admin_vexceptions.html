@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}<p class="muted"><a href="/admin">← Admin</a> · <a href="/admin/verification">Flagged documents ({{ flagged }})</a> · <a href="/admin/verification/profiles">University registry</a> · <a href="/admin/verification/metrics">Measurement</a></p>
+<h1>Verification exceptions</h1>
+<p class="muted">Normal applications are decided automatically. Only cases that need a person are listed here, each with the exact reasons. Flagged student documents are on <a href="/admin/verification">their own page</a>.</p>
+{% if n == "done" %}<p class="box ok" role="status">Saved.</p>{% elif n == "reason" %}<p class="err" role="alert">Write a reason (at least 5 characters) for that action.</p>{% endif %}
+<div class="chips"><a class="chip {{ 'on' if not kind }}" href="/admin/verification/exceptions">All ({{ counts.values()|sum }})</a>{% for k, label in kinds.items() %}{% if counts.get(k) %}<a class="chip {{ 'on' if kind == k }}" href="?kind={{ k }}">{{ label }} ({{ counts[k] }})</a>{% endif %}{% endfor %}</div>
+{% if cases %}<form method="post" action="/admin/vcases/bulk/resolve" id="bulkf"><input type="hidden" name="csrf" value="{{ csrf }}"></form>
+{% for c in cases %}{% set u = people.get(c.user_id) %}{% set r = reqs.get(c.ref_id) %}<section class="card vcase">
+<p class="vc-top"><span class="badge">{{ kinds.get(c.kind, c.kind) }}</span>{% if u %} <a href="/u/{{ u.handle }}">{{ u.name or u.handle }}</a>{% endif %}{% if c.institution_id in insts %} · {{ keep(insts[c.institution_id].name_zh) }}{% endif %} <small class="muted">· {{ c.created|ago }}</small>
+{% if c.kind == "integration" %}<label class="fine"><input type="checkbox" name="ids" value="{{ c.id }}" form="bulkf"> select</label>{% endif %}</p>
+<ul class="vc-why">{% for w in why(c) %}<li>{{ w }}</li>{% endfor %}</ul>
+{% if r %}<p class="fine muted">Document #{{ r.id }} · {{ r.doc_type }} · outcome {{ r.outcome or "–" }} · risk {{ r.risk }}{% if r.storage_key %} · <a href="/admin/verification/{{ r.id }}/file" target="_blank" rel="noopener">open the document</a>{% else %} · file already deleted{% endif %}</p>{% endif %}
+<form method="post" class="vc-acts"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="vh" for="vn{{ c.id }}">Reason</label><input id="vn{{ c.id }}" name="note" maxlength="300" placeholder="Reason (needed to overturn or suspend)">
+{% set acts = {"audit": [("confirm", "Approval was right"), ("overturn", "Overturn: withdraw badge")], "appeal": [("overturn", "Accept appeal: approve"), ("uphold", "Keep the rejection")], "prof_recheck": [("keep", "Still valid"), ("suspend", "Suspend")], "paused": [("resume", "Switch automatic approval back on"), ("resolve", "Keep it off")]}.get(c.kind, [("resolve", "Resolved")]) %}
+{% for a, label in acts %}<button class="sm {{ 'no' if a in ('overturn', 'suspend') and c.kind != 'appeal' else ('ghost' if not loop.first else '') }}" formaction="/admin/vcase/{{ c.id }}/{{ a }}">{{ label }}</button>{% endfor %}</form></section>{% endfor %}
+{% if counts.get("integration") %}<p><button class="sm ghost" form="bulkf">Mark selected integration cases resolved</button> <small class="muted">Maintenance only: nothing here can approve anyone.</small></p>{% endif %}
+{% else %}<p class="box ok">No open exceptions.</p>{% endif %}
+{% endblock %}

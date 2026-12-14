@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block body %}
+<section class="card" style="max-width:520px;margin:2rem auto">
+{% if locked %}<h1>Too many wrong codes</h1>
+<p class="err" role="alert">Code entry is locked for {{ locked }} more minute{{ "" if locked == 1 else "s" }}. This protects the account if someone is guessing.</p>
+<p class="muted">Wait, then try the newest code from your authenticator app. Every attempt is logged.</p>
+{% elif mode == "codes" %}<h1>Save your recovery codes</h1>
+<p class="muted">If you lose your phone, one of these codes (with your password) lets you set up the authenticator again. Each code works once. They are shown only now: save them in a password manager or print them.</p>
+<pre class="mfacodes">{% for c in codes %}{{ c }}
+{% endfor %}</pre>
+<p class="fine muted">Lost them? While signed in, you can make new ones (the old ones then stop working).</p>
+<p><a class="btn" href="{{ next }}">I saved them, continue</a></p>
+{% elif mode == "issued" %}<h1>One-time setup code</h1>
+<p class="muted">For <b>{{ target.name or target.email }}</b> ({{ target.email }}). Give it to them in person or by a message only they read. It works once, for {{ hours }} hours, and only for that account. Every admin was emailed about it.</p>
+<pre class="mfacodes" style="columns:1">{{ issued }}</pre>
+<p class="fine muted">They also need their own password and a phone with an authenticator app. This code alone signs no one in.</p>
+<p><a class="btn" href="/admin#users">Done</a></p>
+{% elif mode == "setup" %}<h1>Set up two-step sign-in</h1>
+<p class="muted">Every admin page needs a code from an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password and others). Scan this with the app, then type your password and the 6-digit code it shows.</p>
+<div class="mfaqr">{{ svg|safe }}</div>
+<p class="fine muted">Can't scan? Enter this key in the app: <code>{{ secret }}</code></p>
+{% if err == "pw" %}<p class="err" role="alert">That password is not right.</p>{% elif err == "sc" %}<p class="err" role="alert">That setup code is not right, was already used, or has expired.</p>{% elif err %}<p class="err" role="alert">That code didn't work. Check the time on your phone and try the newest code.</p>{% endif %}
+<form method="post" action="/mfa/setup"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ next }}">
+<label for="mp">Your password</label><input id="mp" type="password" name="password" autocomplete="current-password" required>
+{% if reenroll %}<p class="fine muted">You used a recovery code in this browser, so no setup code is needed for the next 15 minutes.</p>
+{% else %}<label for="ms">One-time setup code</label><input id="ms" name="setup_code" autocomplete="off" maxlength="80" required>
+<p class="fine muted">A password alone can't turn this on. The first admin uses the setup code from the server settings (MFA_SETUP_CODE). Every other admin gets one from an admin who already has two-step sign-in.</p>{% endif %}
+<label for="mc">Code from the app</label><input id="mc" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required>
+<p><button>Turn on</button></p></form>
+{% else %}<h1>Confirm it's you</h1>
+<p class="muted">{% if again %}This action changes verification rules or another admin's sign-in, so it needs a code from the last 10 minutes.{% else %}Type the 6-digit code from your authenticator app. It stays confirmed in this browser for 12 hours.{% endif %}</p>
+{% if err == "rec" %}<p class="err" role="alert">That password or recovery code is not right.</p>{% elif err == "pw" %}<p class="err" role="alert">That password is not right.</p>{% elif err %}<p class="err" role="alert">That code didn't work. Check the time on your phone and try the newest code.</p>{% endif %}
+<form method="post" action="/mfa/verify"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ next }}">
+<label for="mc">Code</label><input id="mc" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus>
+<p><button>Confirm</button></p></form>
+<details><summary>Lost your phone?</summary>
+<p class="fine muted">Use one of your recovery codes ({{ left }} left). It removes the old authenticator and you set up a new one right away. Your email gets a notice.</p>
+<form method="post" action="/mfa/recover"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ next }}">
+<label for="rp">Your password</label><input id="rp" type="password" name="password" autocomplete="current-password" required>
+<label for="rc">Recovery code</label><input id="rc" name="code" autocomplete="off" maxlength="12" required>
+<p><button class="sm">Use recovery code</button></p></form>
+<p class="fine muted">No recovery codes either? Another admin can reset your two-step sign-in.</p></details>
+{% endif %}</section>
+{% endblock %}

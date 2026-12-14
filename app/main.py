@@ -75,6 +75,14 @@ async def lifespan(app):
         print(">>> DATABASE CONNECTION FAILED:", type(e).__name__, str(e).splitlines()[0][:300], flush=True); raise
     print(">>> startup: database ready, seeding", flush=True)
     seed(); seed_starter(); seed_programs(); name_handles()
+    try:   # badges from before document checks keep their badge and get the normal renewal date (once; then a no-op)
+        from .studentverify import set_legacy_renewal, fix_old_boundary
+        with Session(engine) as s0:   # badges stored before the Taiwan-time boundary: MM-DD 23:59 UTC -> MM-DD 23:59:59 Taipei
+            nb = fix_old_boundary(s0); s0.commit()
+        if nb: print(">>> startup: expiry moved to 23:59:59 Taiwan time for", nb, "badges", flush=True)
+        n = set_legacy_renewal()
+        if n: print(">>> startup: renewal date added to", n, "older badges", flush=True)
+    except Exception as e: print(">>> startup: renewal dates skipped:", type(e).__name__, str(e)[:200], flush=True)
     from .config import MULTI_SCHOOL
     if MULTI_SCHOOL:   # one-time load of the bilingual directory (no-op once departments exist), see academics.bootstrap
         try:
@@ -110,7 +118,14 @@ async def lifespan(app):
     sch.add_job(weekly_job, "cron", day_of_week="mon", hour=1, minute=30)
     sch.add_job(lifecycle_job, "cron", minute=23); sch.add_job(lifecycle_job, "date", run_date=datetime.now() + timedelta(minutes=5))
     from .studentverify import daily as verify_daily
-    sch.add_job(verify_daily, "cron", hour=3, minute=11)   # delete verification documents past retention; expire old badges
+    sch.add_job(verify_daily, "cron", hour=3, minute=11)
+    from .studentverify import TAIPEI   # badges end at 23:59:59 Taiwan time: expire them right after midnight there
+    sch.add_job(verify_daily, "cron", hour=0, minute=0, second=30, timezone=TAIPEI)
+    from .autoverify import daily_job as av_daily   # professor re-checks and faculty-directory health: daily 04:41 UTC
+    sch.add_job(av_daily, "cron", hour=4, minute=41)   # delete verification documents past retention; expire old badges
+    # the free server may be asleep at those times: catch up once soon after every start (both jobs are safe to repeat)
+    sch.add_job(verify_daily, "date", run_date=datetime.now() + timedelta(minutes=3))
+    sch.add_job(av_daily, "date", run_date=datetime.now() + timedelta(minutes=6))
     sch.add_job(fundscan.run, "date", run_date=datetime.now() + timedelta(minutes=2))   # set KEEP_AWAKE=0 on Render to let it sleep again
     sch.start()
     yield
@@ -178,6 +193,17 @@ async def security_headers(request: Request, call_next):
     if "session" in request.scope and request.session.get("uid") and not request.url.path.startswith(("/static", "/avatar/")):
         h.setdefault("Cache-Control", "private, no-store")   # pages with someone's data are never kept by shared caches
     return resp
+# Every /admin page and action needs a confirmed two-step code (mfa.py), checked here before any route runs,
+# so no admin route can be reached without it, whatever a page shows or hides. Runs inside SessionMiddleware.
+@app.middleware("http")
+async def admin_two_step(request: Request, call_next):
+    p = request.url.path
+    if p == "/admin" or p.startswith("/admin/"):
+        from starlette.concurrency import run_in_threadpool
+        from .mfa import admin_guard
+        r = await run_in_threadpool(admin_guard, request)
+        if r is not None: return r
+    return await call_next(request)
 @app.get("/healthz", include_in_schema=False)
 def healthz(): return Response("ok", media_type="text/plain")   # tiny page for the keep-awake ping: no database, no login
 app.add_middleware(SessionMiddleware, secret_key=SECRET, max_age=60 * 60 * 24 * 30, https_only=PUBLIC, same_site="lax")
@@ -511,7 +537,8 @@ def signup(req: Request, email: str = Form(""), name: str = Form(""), student_id
     vsent = ""   # "" skipped / "sent" stored for review / "failed" could not be stored (the account is fine; upload later)
     if vclean is not None:
         from .studentverify import submit_clean
-        vsent = "sent" if submit_clean(s, u, doc_type, vclean, "at sign-up") else "failed"
+        from .autoverify import meta_signals
+        vsent = "sent" if submit_clean(s, u, doc_type, vclean, "at sign-up", meta=meta_signals(doc)) else "failed"
     req.session["signup_doc"] = vsent or ("skip" if role != "faculty" else "")
     if role == "faculty":
         from .profverify import new_application
@@ -640,6 +667,11 @@ def profile(req: Request, user=Depends(me)):
 
 def _strip_old(v): return (v or "").strip().lstrip("@~").lower()
 
+def name_locked(u) -> bool:
+    """A verified student's or professor's name was matched against their document or official page."""
+    return bool(u) and not u.is_admin and (u.verified or u.student_status == "verified" or u.faculty_status == "verified")
+templates.env.globals["name_locked"] = name_locked
+
 @app.post("/profile")
 async def profile_save(req: Request, name: str = Form(...), bio: str = Form(""), skills: str = Form(""),
                  contact: str = Form(""), faculty: str = Form(""), hours: int = Form(4), dept_sel: str = Form(""), dept_track: str = Form(""),
@@ -651,6 +683,8 @@ async def profile_save(req: Request, name: str = Form(...), bio: str = Form(""),
     skill_list = V.split_skills(skills)
     handles, errs = {}, []
     if name != user.name: errs.append(V.name_problem(name))   # an older name that breaks today's rules can still be kept as it is
+    if name != user.name and name_locked(user):   # the badge was given to this name: a new one would carry it to someone else
+        errs.append("Your name was checked when you were verified, so only an admin can change it. Ask an admin from their profile page.")
     errs.append(V.length_problem(bio, 0, V.BIO_MAX, "Your bio"))
     errs.append(V.skills_problem(skill_list))
     interest_list, role_list = V.split_skills(str(form.get("interests", ""))), V.split_skills(str(form.get("roles_wanted", "")))
@@ -782,6 +816,8 @@ def delete_account(req: Request, confirm: str = Form(""), user=Depends(me), s: S
                 for a in s.exec(select(Application).where(Application.role_id == r.id)): s.delete(a)
                 s.delete(r)
             purge_project_docs(s, pid)
+            from .models import Invitation as _Inv, Endorsement as _End, Contribution as _Con, TeamTask as _TT
+            for _t in (_Inv, _End, _Con, _TT): s.exec(delete(_t).where(_t.project_id == pid))   # rows that point at the project (Postgres refuses otherwise)
             s.exec(delete(Remark).where(Remark.project_id == pid)); s.exec(delete(Milestone).where(Milestone.project_id == pid)); s.delete(s.get(Project, pid))
         for a in s.exec(select(Application).where(Application.user_id == user.id)): s.delete(a)
         # Feedback, replies and document versions on other people's projects stay, credited to "Former member",
@@ -802,6 +838,21 @@ def delete_account(req: Request, confirm: str = Form(""), user=Depends(me), s: S
             s.exec(delete(OpeningApp).where(OpeningApp.opening_id == o.id)); s.delete(o)
         s.exec(delete(OpeningApp).where(OpeningApp.user_id == user.id))
         s.exec(delete(Avatar).where(Avatar.user_id == user.id))
+        # Every row that points at the account (Postgres refuses to delete it otherwise):
+        # verification documents: the file goes at the next daily run; the row stays, credited to "Former member", without the file,
+        # so a reused file is still caught (autoverify never rejects because of a former member's document: a person decides)
+        from .models import StudentVerification as _SV, AuthToken as _AT, Affiliation as _Aff, Block as _Bl, Invitation as _Inv, \
+            Endorsement as _End, Contribution as _Con
+        for r in s.exec(select(_SV).where(_SV.user_id == user.id)).all():
+            if not r.deleted_at: r.delete_after = datetime.utcnow()
+            r.user_id = gone; s.add(r)
+        s.exec(delete(_AT).where(_AT.user_id == user.id))   # one-time links and codes are useless without the account
+        s.exec(delete(_Aff).where(_Aff.user_id == user.id))
+        s.exec(delete(_Bl).where((_Bl.blocker_id == user.id) | (_Bl.blocked_id == user.id)))
+        s.exec(delete(_Inv).where((_Inv.user_id == user.id) | (_Inv.from_id == user.id)))
+        s.exec(delete(_End).where((_End.from_id == user.id) | (_End.to_id == user.id)))
+        for x in s.exec(select(_Con).where(_Con.user_id == user.id)).all(): s.delete(x)
+        for x in s.exec(select(Comment).where(Comment.author_id == user.id)).all(): x.author_id = gone; s.add(x)   # already "[deleted]"
         s.exec(delete(SignupLog).where(SignupLog.email == email)); s.delete(user); s.commit(); req.session.clear()
     return go("/")
 
@@ -1635,10 +1686,13 @@ def admin_affiliations(req: Request, user=Depends(me), s: Session = Depends(get_
 
 
 @app.post("/admin/affiliations/{aid}", dependencies=[limited("affilfix", 300, 3600)])
-def admin_affiliation_fix(aid: int, action: str = Form(""), unit_key: str = Form(""), unit_text: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
+def admin_affiliation_fix(req: Request, aid: int, action: str = Form(""), unit_key: str = Form(""), unit_text: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
     """Link a typed department to the school's official unit, or confirm it as typed. The university, the student ID and
     the person's account never change here; every decision is logged."""
     if not user or not user.is_admin: raise HTTPException(403)
+    from .mfa import gate
+    g = gate(req, user)
+    if g: return g
     from .models import Affiliation, VerificationEvent
     from . import academics as AC
     a = s.get(Affiliation, aid)
@@ -1708,5 +1762,5 @@ def admin_act(req: Request, action: str, oid: int, user=Depends(me), s: Session 
     s.commit(); return go("/admin")
 
 from . import advisor   # noqa: E402,F401  research supervision, professor dashboard, research positions (registers its routes on app)
-from . import notify, docs, opps, profverify, tour, onboard, whatsnew, reputation, invites, studentverify, alerts, analytics, share, workspace   # notifications, research documents, competitions and saved items (after advisor: they use its rules)
+from . import notify, docs, opps, profverify, tour, onboard, whatsnew, reputation, invites, studentverify, alerts, analytics, share, workspace, mfa, verifyadmin   # notifications, research documents, competitions and saved items (after advisor: they use its rules)
 

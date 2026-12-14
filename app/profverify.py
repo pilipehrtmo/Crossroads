@@ -86,32 +86,49 @@ def email_fit(s, u, inst=None):
 def auto_ok(s, u, found):
     """Strong enough to verify without a person: see the module docstring."""
     inst = home_inst(s, u)
-    return bool(inst and u.email_verified and email_fit(s, u, inst) == "ok" and official_url(s, u.faculty_url, inst.id)
+    return bool(inst and u.email_verified and email_fit(s, u, inst) == "ok" and (not u.faculty_url or official_url(s, u.faculty_url, inst.id))
                 and "~" not in (u.faculty_url or "") and "email" in found and "name" in found and ("title" in found or "dept" in found))
 
 def run_check(s, u):
     """Open their official page and record what is on it. May verify a pending account (never touches other statuses)."""
-    found = []; inst = home_inst(s, u)
-    if not u.faculty_url: note_ = "No official university page given yet."
-    elif not inst: note_ = "No university on record, so the page can't be checked. An admin will review it."
-    elif not official_url(s, u.faculty_url, inst.id): note_ = "The page is not on your university's official website, so it was not opened."
+    """Sources (autoverify.prof_sources): their own official page first, then the university's REVIEWED faculty
+    directories, so the check never depends only on a link the user typed. The source that matched is recorded."""
+    from .autoverify import prof_sources, profile
+    found = []; inst = home_inst(s, u); src = ""
+    srcs = prof_sources(s, u, inst) if inst else []
+    if not inst: note_ = "No university on record, so the page can't be checked. An admin will review it."
+    elif u.faculty_url and not official_url(s, u.faculty_url, inst.id) and not srcs: note_ = "The page is not on your university's official website, so it was not opened."
+    elif not srcs: note_ = "No official university page given yet."
     else:
-        text, final, err = fetch_page(u.faculty_url, allowed=lambda x, i=inst.id: official_url(s, x, i))
-        if err: note_ = err
+        note_ = ""; errs = []
+        for url, where in srcs:
+            text, final, err = fetch_page(url, allowed=lambda x, i=inst.id: official_url(s, x, i))
+            if err: errs.append(err); continue
+            f = [k for k, ok in (("email", email_on_page(u.email, text)), ("name", name_on_page(u.name, text)),
+                                 ("title", bool(u.title) and title_on_page(u.title, text)), ("dept", bool(u.faculty) and dept_on_page(u.faculty, text))) if ok]
+            if len(f) > len(found): found, src = f, where
+            if "email" in f and "name" in f and ("title" in f or "dept" in f): break
+        if found:
+            note_ = ("Found on " + src + ": " + ", ".join({"email": "your email", "name": "your name", "title": "your title", "dept": "your department"}[k] for k in found) + ".")
         else:
-            found = [k for k, ok in (("email", email_on_page(u.email, text)), ("name", name_on_page(u.name, text)),
-                                     ("title", bool(u.title) and title_on_page(u.title, text)), ("dept", bool(u.faculty) and dept_on_page(u.faculty, text))) if ok]
-            note_ = ("Found on the page: " + ", ".join({"email": "your email", "name": "your name", "title": "your title", "dept": "your department"}[k] for k in found) + "."
-                     if found else "Your email and name were not found on that page.")
+            note_ = errs[0] if errs and len(errs) == len(srcs) else "Your email and name were not found on the university's official pages."
     u.faculty_note, u.faculty_match = note_[:300], ",".join(found)
     st = status_of(u)
-    if st == "pending" and auto_ok(s, u, found):
-        set_status(s, u, "verified", "auto_check", None, "Email confirmed, and our check of the university's official page found this email, name and title or department.")
+    paused = bool(inst) and not profile(s, inst.id).auto_prof
+    if st == "pending" and auto_ok(s, u, found) and not paused:
+        set_status(s, u, "verified", "auto_check", None, f"Email confirmed, and {src} (official university website) lists this email, name and title or department.")
+        u.faculty_checked_at = datetime.utcnow()
     else:
         audit(s, u, "auto_check", None, u.faculty_status, u.faculty_status, note_)
     s.add(u); s.commit()
 
 def on_email_verified(s, u, how):
+    if u.role != "faculty":   # a student document sent at sign-up waits for the confirmed email: decide it now (autoverify.py)
+        from .studentverify import start_check, state
+        from .models import StudentVerification
+        r = s.exec(select(StudentVerification).where(StudentVerification.user_id == u.id, StudentVerification.state == "needs_review")
+                   .order_by(StudentVerification.id.desc())).first()
+        if r and state(u) == "needs_review": start_check(r.id)
     if u.role == "faculty" and status_of(u) in ("pending", "more_info"):
         audit(s, u, "email_verified", u.id, u.faculty_status, u.faculty_status, how); s.commit()
         run_check(s, u)
@@ -229,6 +246,9 @@ def queue(s, show="open"):
 @app.post("/admin/prof/{uid}/{action}")
 def admin_prof(req: Request, uid: int, action: str, reason: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
     if not (user and user.is_admin): raise HTTPException(404)
+    from .mfa import gate
+    g = gate(req, user)
+    if g: return g
     u = s.get(User, uid)
     if not u or (u.role != "faculty" and action != "approve") or action not in (*ACTIONS, "recheck"): raise HTTPException(404)
     if u.id == user.id: return go("/admin?perr=self#faculty")   # nobody decides on their own application
@@ -274,6 +294,9 @@ def admin_domains(req: Request, q: str = "", n: str = "", user=Depends(me), s: S
 def admin_domain_add(req: Request, inst: str = Form(""), domain: str = Form(""), audience: str = Form("both"), source: str = Form(""), note_text: str = Form(""),
                      user=Depends(me), s: Session = Depends(get_session)):
     if not (user and user.is_admin): raise HTTPException(404)
+    from .mfa import gate
+    g = gate(req, user, recent=True)   # changes the reviewed domains: a recent code
+    if g: return g
     from .faculty import clean_domain
     i = s.exec(select(Institution).where(Institution.moe_code == inst.strip())).first()
     d = clean_domain(domain); source = source.strip()[:300]
@@ -290,8 +313,11 @@ def admin_domain_add(req: Request, inst: str = Form(""), domain: str = Form(""),
     return go(f"/admin/domains?q={i.moe_code}&n=added")
 
 @app.post("/admin/domains/{did}/{action}", dependencies=[limited("domedit", 120, 3600)])
-def admin_domain_edit(did: int, action: str, audience: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
+def admin_domain_edit(req: Request, did: int, action: str, audience: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
     if not (user and user.is_admin): raise HTTPException(404)
+    from .mfa import gate
+    g = gate(req, user, recent=True)   # changes the reviewed domains: a recent code
+    if g: return g
     d = s.get(InstitutionDomain, did)
     if not d or action not in ("disable", "enable", "audience"): raise HTTPException(404)
     i = s.get(Institution, d.institution_id)
