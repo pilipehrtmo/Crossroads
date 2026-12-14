@@ -514,6 +514,7 @@ details.nme{margin:0}
 .hero>.ftext{position:absolute!important;left:52%;right:0;top:0;bottom:5.2rem;pointer-events:none;z-index:1;display:none}
 .ftext span{position:absolute;white-space:nowrap;font-weight:600;letter-spacing:.01em;color:#fff;opacity:.55;animation:ftdrift 7s ease-in-out infinite}
 :root[data-mode=dark] .ftext span{color:#c9b2ea;opacity:.5}
+:root[data-mode=dark] .ftext .ft3{color:var(--gold);opacity:.8}   /* the one gold word stays gold in dark mode too */
 .ftext .ft1{left:6%;top:12%;font-size:1.05rem}
 .ftext .ft2{left:46%;top:6%;font-size:.95rem;opacity:.4;animation-delay:-1.5s}
 .ftext .ft3{left:74%;top:22%;font-size:1.1rem;color:var(--gold);opacity:.75;animation-delay:-3s}
