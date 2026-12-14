@@ -22,7 +22,7 @@ page, email or URL ever contains the storage key. Images are re-encoded (removes
 scripts, attachments or launch actions are refused.
 """
 import hmac, io, json, os, re, secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from fastapi import Request, Depends, Form, HTTPException, UploadFile, File
 from fastapi.responses import Response
 from sqlmodel import Session, select
@@ -66,11 +66,43 @@ def renewal_for(u):
         return DEFAULT_RENEWAL
 
 
+# Badges are valid through the WHOLE renewal day in Taiwan: until MM-DD 23:59:59 Asia/Taipei.
+# Taiwan is UTC+8 all year (no daylight saving since 1979), so a fixed offset is exact and needs no tz database.
+# The database stores naive UTC, like every other time here: Aug 31 23:59:59 Taipei is stored as Aug 31 15:59:59.
+TAIPEI = timezone(timedelta(hours=8), "Asia/Taipei")
+
+
+def renewal_end(year: int, m: int, d: int) -> datetime:
+    """MM-DD 23:59:59 in Taipei, as naive UTC (how the database stores times)."""
+    return datetime(year, m, d, 23, 59, 59, tzinfo=TAIPEI).astimezone(timezone.utc).replace(tzinfo=None)
+
+
+def taipei_day(dt) -> str:
+    """The Taiwan calendar date of a stored (naive UTC) time, e.g. for "valid until 2027-08-31"."""
+    return dt.replace(tzinfo=timezone.utc).astimezone(TAIPEI).strftime("%Y-%m-%d") if dt else ""
+
+
 def expiry(now: datetime, mmdd: str) -> datetime:
+    """The next renewal day at least MIN_VALID away, ending 23:59:59 Taipei. now and the result are naive UTC.
+    A badge is valid while now <= this value; daily() expires it once now is past it."""
     m, d = (int(x) for x in mmdd.split("-"))
-    e = datetime(now.year, m, d, 23, 59)
-    while e - now < MIN_VALID: e = datetime(e.year + 1, m, d, 23, 59)
+    e = renewal_end(now.replace(tzinfo=timezone.utc).astimezone(TAIPEI).year, m, d)
+    while e - now < MIN_VALID: e = renewal_end(e.replace(tzinfo=timezone.utc).astimezone(TAIPEI).year + 1, m, d)
     return e
+
+
+
+def fix_old_boundary(s) -> int:
+    """Badges stored before this change end at MM-DD 23:59:00 UTC (07:59 the next morning in Taiwan). Move them to the
+    intended MM-DD 23:59:59 Taipei. Only that exact old time is touched, the date never changes; safe to run again."""
+    n = 0
+    for u in s.exec(select(User).where(User.verify_expires_at != None)).all():
+        e = u.verify_expires_at
+        if (e.hour, e.minute, e.second, e.microsecond) == (23, 59, 0, 0):
+            u.verify_expires_at = renewal_end(e.year, e.month, e.day); s.add(u)
+            log(s, u.id, "renewal_boundary", None, None, f"expiry moved from {e:%Y-%m-%d %H:%M} UTC to {taipei_day(u.verify_expires_at)} 23:59:59 Taipei")
+            n += 1
+    return n
 
 
 def check_doc(data: bytes):
@@ -115,6 +147,7 @@ def is_student(u) -> bool:
 from .main import templates as _tpl
 _tpl.env.globals["is_student"] = is_student
 _tpl.env.globals["vstate"] = state
+_tpl.env.filters["taipei_day"] = taipei_day
 
 
 # ---------- student side ----------
@@ -436,7 +469,7 @@ def set_legacy_renewal(s=None, now=None) -> int:
         for u in s.exec(select(User).where(User.verified == True, User.verify_expires_at == None, User.is_admin == False)).all():
             if (u.origin or "real") != "real" or u.role == "faculty" or u.is_faculty: continue
             u.verify_expires_at = expiry(now, renewal_for(u)); s.add(u)
-            day = u.verify_expires_at.strftime("%Y-%m-%d")
+            day = taipei_day(u.verify_expires_at)
             log(s, u.id, "renewal_set", None, None, f"badge from before document checks kept; renews on {day}")
             notify(s, [u.id], "verification", f"Your Verified student badge stays. It renews on {day}: to renew it automatically then, "
                    "confirm your university email on the verification page (otherwise a person reviews your document).", "/verify-student")
@@ -456,7 +489,7 @@ def renewal_reminders(s, now):
     n = 0
     for u in s.exec(select(User).where(User.student_status.in_(["verified", ""]), User.verified == True, User.verify_expires_at != None,
                                        User.verify_expires_at < now + RENEW_NOTICE, User.verify_expires_at > now)).all():
-        day = u.verify_expires_at.strftime("%Y-%m-%d")
+        day = taipei_day(u.verify_expires_at)
         if s.exec(select(VE).where(VE.user_id == u.id, VE.action == "renew_reminder", VE.note == day)).first(): continue   # once per renewal date
         has = bool(university_email(s, u, _home(s, u)))
         notify(s, [u.id], "verification", f"Your Verified student badge renews on {day}: on that day you will be asked for a current document. "

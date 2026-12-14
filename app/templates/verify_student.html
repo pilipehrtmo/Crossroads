@@ -7,7 +7,7 @@
 {% elif e == "store" %}<p class="err" role="alert">The upload did not go through. Please try again.</p>
 {% elif e == "file" %}<p class="err" role="alert">{{ request.query_params.get("m", "That file can't be used.")[:200]|tr }}</p>{% endif %}
 <div class="card vstate vs-{{ st }}"><p class="req-h">Your status</p>
-{% if st == "verified" %}<p><b>✔ Verified student</b>{% if legacy %} <span class="muted">(verified by an admin before document checks)</span>{% endif %}</p>{% if user.verify_expires_at %}<p class="muted fine">Valid until {{ user.verify_expires_at.strftime("%Y-%m-%d") }}. You'll be asked for a current document after that.</p>{% endif %}
+{% if st == "verified" %}<p><b>✔ Verified student</b>{% if legacy %} <span class="muted">(verified by an admin before document checks)</span>{% endif %}</p>{% if user.verify_expires_at %}<p class="muted fine">Valid until the end of {{ user.verify_expires_at|taipei_day }} (Taiwan time). You'll be asked for a current document after that.</p>{% endif %}
 {% elif st == "needs_review" %}<p><b>Waiting for review</b></p><p class="muted fine">Your document is being checked. If the automatic check can't confirm everything, an admin looks at it soon. You don't need to do anything.</p>
 {% elif st == "action_required" %}<p><b>Please send a clearer document</b></p>{% set last = reqs[0] if reqs else none %}{% if last and last.reason %}<p class="box warn">{{ last.reason }}</p>{% endif %}
 {% elif st == "rejected" %}<p><b>Not approved</b></p>{% set last = reqs[0] if reqs else none %}{% if last and last.reason %}<p class="box warn">{{ last.reason }}</p>{% endif %}<p class="muted fine">You can send a different document below.</p>
@@ -18,7 +18,7 @@
 {% elif st == "revoked" %}<p><b>Badge withdrawn</b></p><p class="muted fine">An admin withdrew your badge. If you think this is a mistake, contact the admins from their profile page.</p>
 {% else %}<p><b>Not verified yet</b></p>{% endif %}</div>
 {% if is_student(user) %}<div class="card" id="school-email"><p class="req-h">University email</p>
-{% if st == "verified" and user.verify_expires_at %}<p class="muted fine">Your badge stays until {{ user.verify_expires_at.strftime("%Y-%m-%d") }}. Then you send a current document{% if uni_email %}, checked automatically{% else %}: with a confirmed university email it is checked automatically, without one a person reviews it{% endif %}.</p>{% endif %}
+{% if st == "verified" and user.verify_expires_at %}<p class="muted fine">Your badge stays until {{ user.verify_expires_at|taipei_day }}. Then you send a current document{% if uni_email %}, checked automatically{% else %}: with a confirmed university email it is checked automatically, without one a person reviews it{% endif %}.</p>{% endif %}
 {% if notice == "mailok" %}<p class="box ok" role="status">University email confirmed.{% if st == "needs_review" %} Your document is being checked again now.{% endif %}</p>{% endif %}
 {% if err == "mail" %}<p class="err" role="alert">{{ request.query_params.get("m", "That address can't be used.")[:300]|tr }}</p>{% endif %}
 {% if uni_email %}<p>✔ Confirmed: <b>{{ uni_email }}</b></p><p class="muted fine">Your document can be approved automatically once every check passes.</p>

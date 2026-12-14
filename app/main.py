@@ -76,7 +76,10 @@ async def lifespan(app):
     print(">>> startup: database ready, seeding", flush=True)
     seed(); seed_starter(); seed_programs(); name_handles()
     try:   # badges from before document checks keep their badge and get the normal renewal date (once; then a no-op)
-        from .studentverify import set_legacy_renewal
+        from .studentverify import set_legacy_renewal, fix_old_boundary
+        with Session(engine) as s0:   # badges stored before the Taiwan-time boundary: MM-DD 23:59 UTC -> MM-DD 23:59:59 Taipei
+            nb = fix_old_boundary(s0); s0.commit()
+        if nb: print(">>> startup: expiry moved to 23:59:59 Taiwan time for", nb, "badges", flush=True)
         n = set_legacy_renewal()
         if n: print(">>> startup: renewal date added to", n, "older badges", flush=True)
     except Exception as e: print(">>> startup: renewal dates skipped:", type(e).__name__, str(e)[:200], flush=True)
@@ -116,6 +119,8 @@ async def lifespan(app):
     sch.add_job(lifecycle_job, "cron", minute=23); sch.add_job(lifecycle_job, "date", run_date=datetime.now() + timedelta(minutes=5))
     from .studentverify import daily as verify_daily
     sch.add_job(verify_daily, "cron", hour=3, minute=11)
+    from .studentverify import TAIPEI   # badges end at 23:59:59 Taiwan time: expire them right after midnight there
+    sch.add_job(verify_daily, "cron", hour=0, minute=0, second=30, timezone=TAIPEI)
     from .autoverify import daily_job as av_daily   # professor re-checks and faculty-directory health: daily 04:41 UTC
     sch.add_job(av_daily, "cron", hour=4, minute=41)   # delete verification documents past retention; expire old badges
     # the free server may be asleep at those times: catch up once soon after every start (both jobs are safe to repeat)

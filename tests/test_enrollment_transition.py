@@ -170,7 +170,7 @@ def test_older_badges_are_kept_and_get_the_normal_renewal_date_once(w):
     now = datetime(2026, 12, 13, 12, 0)
     assert SVmod.set_legacy_renewal(now=now) == 1
     bob = user(w["bob"])
-    assert bob.verified and SVmod.state(bob) == "verified" and bob.verify_expires_at.date().isoformat() == "2027-08-31"
+    assert bob.verified and SVmod.state(bob) == "verified" and bob.verify_expires_at == datetime(2027, 8, 31, 15, 59, 59)   # 23:59:59 Taipei
     assert user(w["cat"]).verify_expires_at is None                     # example accounts untouched
     with Session(engine) as s:
         n = s.exec(select(Notification).where(Notification.user_id == w["bob"])).all()
@@ -242,3 +242,63 @@ def test_deleting_an_account_schedules_its_documents_for_deletion(w):
     SVmod.daily(now=datetime.utcnow() + timedelta(seconds=5))
     with Session(engine) as s:
         r = s.get(SV, rid); assert r.deleted_at and not r.storage_key and r.sha256   # file gone, fingerprint kept
+
+
+# ---------- Taiwan-time expiry boundary: valid through the whole renewal day in Asia/Taipei ----------
+def test_expiry_is_the_end_of_the_renewal_day_in_taipei():
+    from zoneinfo import ZoneInfo
+    from datetime import timezone as tz
+    e = SVmod.expiry(datetime(2026, 12, 13, 12, 0), "08-31")
+    assert e == datetime(2027, 8, 31, 15, 59, 59)                       # stored as naive UTC
+    local = e.replace(tzinfo=tz.utc).astimezone(ZoneInfo("Asia/Taipei"))
+    assert (local.year, local.month, local.day, local.hour, local.minute, local.second) == (2027, 8, 31, 23, 59, 59)
+    assert SVmod.taipei_day(e) == "2027-08-31"
+    # approved on the evening of Aug 31 in Taiwan: less than 60 days left, so the next year's Aug 31
+    assert SVmod.expiry(datetime(2027, 8, 31, 14, 0), "08-31") == datetime(2028, 8, 31, 15, 59, 59)
+    # 01:00 on Jan 1 in Taiwan is still Dec 31 in UTC: the Taiwan year decides
+    assert SVmod.expiry(datetime(2026, 12, 31, 17, 0), "03-31") == datetime(2027, 3, 31, 15, 59, 59)
+
+
+def test_badge_holds_until_23_59_59_taipei_and_ends_one_second_later(w):
+    with Session(engine) as s:
+        u = s.get(User, w["bob"]); u.verified, u.student_status = True, "verified"
+        u.verify_expires_at = SVmod.expiry(datetime(2026, 12, 13), "08-31"); s.add(u); s.commit()
+    SVmod.daily(now=datetime(2027, 8, 31, 15, 59, 59))                  # 23:59:59 on Aug 31 in Taiwan
+    assert user(w["bob"]).verified
+    SVmod.daily(now=datetime(2027, 8, 31, 16, 0, 0))                    # 00:00:00 on Sep 1 in Taiwan
+    assert not user(w["bob"]).verified and SVmod.state(user(w["bob"])) == "expired"
+
+
+def test_reminder_and_page_show_the_taipei_date(w):
+    with Session(engine) as s:
+        u = s.get(User, w["bob"]); u.verified, u.student_status = True, "verified"
+        u.verify_expires_at = datetime(2027, 8, 31, 15, 59, 59); s.add(u); s.commit()
+    assert "until the end of 2027-08-31 (Taiwan time)" in login("bob@gmail.com").get("/verify-student").text
+    SVmod.daily(now=datetime(2027, 8, 10))
+    with Session(engine) as s:
+        n = s.exec(select(Notification).where(Notification.user_id == w["bob"])).all()
+        assert n and "renews on 2027-08-31" in n[-1].text
+
+
+def test_old_boundary_is_moved_once_and_nothing_else_changes(w):
+    with Session(engine) as s:
+        a, b, c = s.get(User, w["ann"]), s.get(User, w["bob"]), s.get(User, w["cat"])
+        a.verify_expires_at = datetime(2027, 8, 31, 23, 59)              # stored by the old code
+        b.verify_expires_at = datetime(2027, 1, 31, 15, 59, 59)          # already on the new boundary
+        c.verify_expires_at = datetime(2027, 5, 2, 10, 30)               # some other time: not ours to change
+        for x in (a, b, c): s.add(x)
+        s.commit()
+        assert SVmod.fix_old_boundary(s) == 1; s.commit()
+        assert SVmod.fix_old_boundary(s) == 0
+    assert user(w["ann"]).verify_expires_at == datetime(2027, 8, 31, 15, 59, 59)
+    assert user(w["bob"]).verify_expires_at == datetime(2027, 1, 31, 15, 59, 59)
+    assert user(w["cat"]).verify_expires_at == datetime(2027, 5, 2, 10, 30)
+    assert events(w["ann"], "renewal_boundary")
+
+
+def test_the_midnight_job_fires_right_after_midnight_in_taipei():
+    from datetime import timezone as tz
+    from apscheduler.triggers.cron import CronTrigger
+    t = CronTrigger(hour=0, minute=0, second=30, timezone=SVmod.TAIPEI)
+    nxt = t.get_next_fire_time(None, datetime(2027, 8, 31, 15, 0, tzinfo=tz.utc))
+    assert nxt.astimezone(tz.utc).replace(tzinfo=None) == datetime(2027, 8, 31, 16, 0, 30)
