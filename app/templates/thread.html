@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block body %}{% from "_vote.html" import vote %}
+{% extends "base.html" %}{% block title %}{{ p.title }} · Crossroads{% endblock %}{% block body %}{% from "_vote.html" import vote %}
 <p><a href="/discuss">← All discussions</a></p>
 <article class="card post">{{ vote("post", p.id, ptot[p.id], pmine.get(p.id), csrf, "/discuss/" ~ p.id) }}
 <div style="flex:1"><span class="pill cat">{{ p.topic }}</span>{% if about %} <a class="pill proj" href="/projects/{{ about.id }}">About: {{ about.title|truncate(50, True, "…") }}</a>{% endif %}{% if p.hidden %} <span class="pill warn">hidden (reported)</span>{% endif %}<h1 style="font-size:1.6rem;margin:.3rem 0">{{ p.title }}</h1>

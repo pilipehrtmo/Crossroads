@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block body %}
+{% extends "base.html" %}{% block title %}Projects that fit your skills · Crossroads{% endblock %}{% block body %}
 <section class="card"><h1>Projects that fit your skills</h1>
 <p class="muted">Projects from the last 60 days with a seat whose must-have skills are all on your profile. <a href="/notifications#alerts">Alert settings</a></p>
 {% if items %}<div class="dlist">{% for x in items %}<a class="drow" href="/projects/{{ x.p.id }}{{ '#seat-' ~ x.r.id if x.r }}"><span class="dmain"><b>{{ x.p.title }}</b>

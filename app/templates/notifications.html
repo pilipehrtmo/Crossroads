@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block body %}
+{% extends "base.html" %}{% block title %}Notifications · Crossroads{% endblock %}{% block body %}
 {% if request.query_params.get("n") == "saved" %}<p class="box ok" role="status">Email setting saved.</p>{% elif request.query_params.get("n") == "alerts" %}<p class="box ok" role="status">Project alert setting saved.</p>{% endif %}
 <section class="card notes"><div class="notes-h"><h1>Notifications</h1>
 {% if rows|selectattr("read_at", "none")|list %}<form method="post" action="/notifications/read"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost sm">Mark all as read</button></form>{% endif %}</div>

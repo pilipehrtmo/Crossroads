@@ -295,13 +295,14 @@ def facbadge(u):   # green badge for verified professors/advisors, showing the t
     if not (u and u.is_faculty): return ""
     return Markup(f'<span class="pill fac" title="Verified teaching staff">✔ {escape(u.title or "Faculty")}</span>')
 templates.env.filters["dn"] = dn; templates.env.globals.update(initials=initials, pic=pic, facbadge=facbadge)
-def idtags(u, lang="en"):   # university + role, shown next to a person's name everywhere they appear
-    d = AC.ident(u, lang)
+def idtags(u, lang="en", quiet=False):   # university + role, shown next to a person's name everywhere they appear
+    d = AC.ident(u, lang)   # quiet: public listings leave out "University not set" (reviewers of applicants still see it)
     if not d: return ""
-    inst = f'<span class="idt idt-inst" title="{escape(d["inst"])}">{escape(d["inst"])}</span>' if d["inst"] else f'<span class="idt idt-inst idt-none">{escape(d["none_label"])}</span>'
+    inst = f'<span class="idt idt-inst" title="{escape(d["inst"])}">{escape(d["inst"])}</span>' if d["inst"] else ("" if quiet else f'<span class="idt idt-inst idt-none">{escape(d["none_label"])}</span>')
     return Markup(f'<span class="idtags">{inst}<span class="idt idt-role idt-{d["role"]}">{escape(d["role_label"])}</span></span>')
 templates.env.globals["idtags"] = idtags
 templates.env.globals["base_url"] = BASE_URL.rstrip("/")
+templates.env.globals["names_since"] = datetime(2026, 11, 3, 6, 14)   # full names replaced handles (acd03c9, UTC): only older accounts need the notice
 templates.env.globals["on_catalog"] = AC.on_catalog
 
 def name_handles():   # one-time: users who still have a random "student-xxxxxx" address get one made from their name

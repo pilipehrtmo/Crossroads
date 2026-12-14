@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_onboard.html" import onboard_card with context %}{% block body %}<h1>Activity</h1>
+{% extends "base.html" %}{% from "_onboard.html" import onboard_card with context %}{% block title %}Activity · Crossroads{% endblock %}{% block body %}<h1>Activity</h1>
 <p class="muted">Your projects and the applications you sent, in one place.</p>
 {{ onboard_card(onboarding(user)) }}
 {% if request.query_params.get("n") == "short" %}<p class="err" role="alert">Your note is too short: write at least 20 characters about why you fit.</p>{% elif request.query_params.get("n") == "long" %}<p class="err" role="alert">Your note is too long: keep it to 1,000 characters at most.</p>{% elif request.query_params.get("n") == "edited" %}<p class="box ok" role="status">Application updated.</p>{% elif request.query_params.get("n") == "withdrawn" %}<p class="box" role="status">Application withdrawn.</p>{% endif %}

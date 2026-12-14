@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block body %}<h1>New post</h1>
+{% extends "base.html" %}{% block title %}New post · Crossroads{% endblock %}{% block body %}<h1>New post</h1>
 {% if error %}<p class="err">{{ error }}</p>{% endif %}
 <form method="post" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
 {% if pr %}<input type="hidden" name="project_id" value="{{ pr.id }}"><p class="box fine">About the project <a href="/projects/{{ pr.id }}">{{ pr.title }}</a>. This discussion is public to logged-in users.</p>{% endif %}

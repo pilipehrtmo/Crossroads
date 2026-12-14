@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block body %}
+{% extends "base.html" %}{% block title %}Research · Crossroads{% endblock %}{% block body %}
 <div class="dhead"><div><h1>Research</h1><p class="muted" style="margin:.3rem 0 0">Find a professor whose work interests you, and apply for an undergraduate research position.</p></div>
 {% if user and user.is_faculty %}<div class="acts"><a class="btn" href="/openings/new">Post a research position</a><a class="btn ghost" href="/advisor">Advisor dashboard</a></div>{% endif %}</div>
 <form class="rsearch" role="search" onsubmit="return false"><label for="rq" class="vh">Search research positions and professors</label>

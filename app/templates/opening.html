@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_links.html" import pro_links, contact_list %}{% block body %}
+{% extends "base.html" %}{% from "_links.html" import pro_links, contact_list %}{% block title %}{{ o.title }} · Crossroads{% endblock %}{% block body %}
 {% if notice == "sent" %}<p class="box ok" role="status">Application sent. You can follow it on your <a href="/activity">Activity</a> page.</p>
 {% elif notice == "edited" %}<p class="box ok" role="status">Application updated.</p>
 {% elif notice == "withdrawn" %}<p class="box" role="status">Application withdrawn. You can apply again while the position is open.</p>

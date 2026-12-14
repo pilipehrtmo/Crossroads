@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_dept.html" import dept_picker with context %}{% from "_school.html" import school_picker, unit_picker with context %}{% block body %}{% set f = form or {} %}<div class="authwrap"><h1>Create your account</h1>
+{% extends "base.html" %}{% from "_dept.html" import dept_picker with context %}{% from "_school.html" import school_picker, unit_picker with context %}{% block title %}Create your account · Crossroads{% endblock %}{% block body %}{% set f = form or {} %}<div class="authwrap"><h1>Create your account</h1>
 <p class="muted tourlinks"><button type="button" class="linkbtn tourlink" data-tour="student:role">New student? Fill it in step by step</button><button type="button" class="linkbtn tourlink" data-tour="prof:p_role">Professor? Guide me</button></p>
 <p class="muted">Already have one? <a href="/login">Log in</a>. Other students see your full name; only admins see your student ID and email.</p>
 {% if error %}<p class="err" role="alert"{% if err_field %} data-field="{{ err_field }}"{% endif %}>{{ error }}</p>{% endif %}

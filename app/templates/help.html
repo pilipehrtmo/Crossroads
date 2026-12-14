@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block body %}<div class="helpwrap">{% if lang == "zh" %}
+{% extends "base.html" %}{% block title %}How it works · Crossroads{% endblock %}{% block body %}<div class="helpwrap">{% if lang == "zh" %}
 <h1>使用說明</h1>
 {% if not (user and user.is_admin) %}<p class="helptour">{% if user %}<button type="button" class="btn" data-tour="replay">重播導覽</button>{% else %}<button type="button" class="btn" data-tour="student:start">學生導覽 · 2 分鐘</button><button type="button" class="btn ghost" data-tour="prof:p_start">教授導覽</button>{% endif %}</p>{% endif %}
 <p class="muted">Crossroads 幫你為比賽、新創、研究和課堂專案找隊友。每個專案都列出需要的職位，你直接申請適合的職位。</p>

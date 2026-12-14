@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block body %}<div class="authwrap narrow"><h1>Log in</h1>
+{% extends "base.html" %}{% block title %}Log in · Crossroads{% endblock %}{% block body %}<div class="authwrap narrow"><h1>Log in</h1>
 <p class="muted">New here? <a href="/signup">Create an account</a>.</p>
 {% if notice == "reset" %}<p class="box ok" role="status">Password saved. Log in with your new password.</p>{% endif %}
 {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}

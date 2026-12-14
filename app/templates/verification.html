@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_onboard.html" import onboard_card with context %}{% block body %}
+{% extends "base.html" %}{% from "_onboard.html" import onboard_card with context %}{% block title %}Verification · Crossroads{% endblock %}{% block body %}
 <div class="vwrap"><p class="crumb"><a href="/profile">← Your profile</a></p>
 <h1>Professor verification</h1>
 {% if n == "sent" %}<p class="box ok" role="status">Your information was saved{% if st == "verified" %} and your account is verified{% else %}. An admin will review it{% endif %}.</p>

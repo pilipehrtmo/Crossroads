@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block body %}
+{% extends "base.html" %}{% block title %}{{ c.title }} · Crossroads{% endblock %}{% block body %}
 <p class="crumb"><a href="/#comps">← Competitions &amp; grants</a></p>
 <section class="card comphead"><div class="comp-top"><span class="pill cat">{{ c.category }}</span><span class="badge cst cst-{{ st[0] }}">{{ st[1] }}{% if st[0] == "closing" %} · {{ st[2] }}d{% endif %}</span></div>
 <h1>{{ c.title }}</h1>
