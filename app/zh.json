@@ -1558,7 +1558,6 @@
     "How it works": "使用說明",
     "with your student ID. Takes a minute.": "用學號註冊，一分鐘就好。",
     "Add your skills": "加上你的技能",
-    "Every seat then shows how well you fit.": "每個職位都會顯示你有多適合。",
     "Apply for a seat": "申請職位",
     "Write one short note. You see the lead's contact once you're accepted.": "寫一段簡短留言。被接受後就能看到隊長的聯絡方式。",
     "Getting started": "新手上路",
@@ -2338,6 +2337,7 @@
     "From other universities": "來自其他大學",
     "Only from another university": "只看其他大學",
     "Tap a missing skill to find teammates who have it.": "點選缺少的技能，找有這項技能的隊友。",
-    "Find teammates who have this skill": "找有這項技能的隊友"
+    "Find teammates who have this skill": "找有這項技能的隊友",
+    "Every seat then shows which must-have skills you have.": "每個職位都會顯示你具備哪些必備技能。"
   }
 }

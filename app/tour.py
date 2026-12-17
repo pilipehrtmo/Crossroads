@@ -75,8 +75,8 @@ STUDENT = [
       ("去收信", "打開我們剛寄給你的信中的連結，它會確認你的信箱並幫你登入，導覽會接著繼續。在別的裝置上打開了嗎？在這裡登入，導覽就會繼續。如果你上傳了學生身分文件，它會等管理員審核，結果會通知你。"), need="body:not(:has(#lf input[name=student_id]))", alt=True),
     # ---- logged in
     S("skills", r"^/profile$", "#s", "input",
-      ("Add your skills", "Type 3 to 5 skills separated by commas, for example figma, python, pitching. Every seat then shows how well you fit."),
-      ("加上你的技能", "用逗號分隔輸入 3 到 5 個技能，例如 figma, python, 簡報。每個職位就會顯示你有多適合。"), need="#pform", go="/profile"),
+      ("Add your skills", "Type 3 to 5 skills separated by commas, for example figma, python, pitching. Every seat then shows which must-have skills you have."),
+      ("加上你的技能", "用逗號分隔輸入 3 到 5 個技能，例如 figma, python, 簡報。每個職位就會顯示你具備哪些必備技能。"), need="#pform", go="/profile"),
     S("s_interests", r"^/profile$", "#interests|#s", "next",
       ("Interests and roles you want", "Optional. Add topics you care about and the roles you'd like on a team. Projects, research and competitions that fit them get a For you tag."),
       ("興趣和想擔任的角色", "可以不填。加上你關心的主題和想在團隊中擔任的角色，符合的專案、研究和比賽會標上「為你推薦」。"), need="#pform", go="/profile"),
