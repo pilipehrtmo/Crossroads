@@ -22,7 +22,7 @@ from .db import get_session
 from .models import User, Project, Role, Application, Invitation, Block, Report
 from . import departments as DEP
 from . import validate as V
-from .matching import coverage, explain, order_key, label as cov_label, team_gap
+from .matching import coverage, explain, order_key, label as cov_label, count as cov_count, team_gap
 from .main import app, render, me, go, limited, days_left, team_info, take_seat, pick_lang
 
 INVITES_PER_DAY = 10
@@ -101,7 +101,7 @@ def find_teammates(req: Request, rid: int, college: str = "", degree: str = "", 
     lang = pick_lang(req)
     ok = not r.filled and not r.advisor and pr.status == "open"
     rows = candidates(s, pr, r, user, college=college, degree=degree, other_college=bool(other), other_university=bool(uni)) if ok else []
-    for x in rows: x["why"] = explain(x["cov"], lang); x["label"] = cov_label(x["cov"], lang)
+    for x in rows: x["why"] = explain(x["cov"], lang); x["label"] = cov_label(x["cov"], lang); x["count"] = cov_count(x["cov"], lang)
     sent = len(s.exec(select(Invitation.id).where(Invitation.from_id == user.id, Invitation.at > datetime.utcnow() - timedelta(days=1))).all())
     pend = len(s.exec(select(Invitation.id).where(Invitation.role_id == r.id, Invitation.status == "pending")).all())
     return render(req, "candidates.html", user, r=r, pr=pr, rows=rows, ok=ok, can=can_invite(user), sent=sent, pend=pend,

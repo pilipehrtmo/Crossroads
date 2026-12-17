@@ -1713,7 +1713,7 @@
     "· confirmed:": "· 已確認：",
     "Reopen this project? Its completion, confirmations and endorsements are removed from everyone's record.": "要重新開啟這個專案嗎？它的完成紀錄、確認和推薦都會從所有人的檔案中移除。",
     "Nothing waiting.": "沒有待處理的項目。",
-    "For you, then best match": "為你推薦優先，再依必備技能",
+    "For you, then best match": "為你推薦優先，再依符合度",
     "For you only": "只看為你推薦",
     "From other colleges": "來自其他學院",
     "Closing in 14 days": "14 天內截止",
@@ -2332,12 +2332,12 @@
     "New post · Crossroads": "發表貼文 · Crossroads",
     "Verification · Crossroads": "身分驗證 · Crossroads",
     "How it works · 3 steps": "使用說明 · 3 個步驟",
-    "So every seat can show how many of its must-have skills you have.": "這樣每個職位都能顯示你具備幾項必備技能。",
-    "Used to count the must-have skills you have for every seat, and for your recommendations. Add a few, then press Save profile below.": "用來計算你在每個職位具備幾項必備技能，也用於推薦。加上幾個技能，然後按下方的「儲存個人檔案」。",
     "From other universities": "來自其他大學",
     "Only from another university": "只看其他大學",
     "Tap a missing skill to find teammates who have it.": "點選缺少的技能，找有這項技能的隊友。",
     "Find teammates who have this skill": "找有這項技能的隊友",
-    "Every seat then shows which must-have skills you have.": "每個職位都會顯示你具備哪些必備技能。"
+    "Every seat then shows your match: the share of its must-have skills you have.": "每個職位都會顯示你的符合度：你具備的必備技能比例。",
+    "So every seat can show your match: the share of its must-have skills you have.": "這樣每個職位都能顯示你的符合度：你具備的必備技能比例。",
+    "Used for the match on every seat (the share of its must-have skills you have) and for your recommendations. Add a few, then press Save profile below.": "用來計算每個職位的符合度（你具備的必備技能比例）和推薦。加上幾個技能，然後按下方的「儲存個人檔案」。"
   }
 }

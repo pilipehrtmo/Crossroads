@@ -7,7 +7,7 @@ from app.db import engine
 from app.main import vbadge
 from app.models import User, Post, Project, Role, Affiliation, Institution
 from app import mfa
-from app.matching import coverage, label
+from app.matching import coverage, label, count
 from tests.test_autoverify import w, login, tok, PW   # noqa: F401  (w is the fixture)
 from tests.test_email_mfa import enroll, next_code
 from app.security import hash_password
@@ -25,11 +25,15 @@ def person(s, h, inst_id, **kw):
     return u
 
 
-# ---------- counts, never percentages ----------
-def test_label_is_a_count_not_a_percentage():
-    c = coverage("figma", NS(skills="figma, ui design", nice_skills=""))
-    assert label(c) == "1/2 must-have skills" and label(c, "zh") == "必備技能 1/2" and "%" not in label(c)
-    assert label(coverage("figma", NS(skills="", nice_skills=""))) is None   # no must-have skills: no claim at all
+# ---------- percentage with the exact count behind it ----------
+def test_percentage_and_count_come_from_the_same_coverage():
+    for have, need, p, n, m in (("figma", "figma, ui design", 50, 1, 2), ("a, b", "a, b, c", 67, 2, 3), ("a", "a, b, c", 33, 1, 3),
+                                ("a, b, c", "a, b, c", 100, 3, 3)):
+        c = coverage(have, NS(skills=need, nice_skills=""))
+        assert label(c) == f"{p}% match" and count(c) == f"{n} of {m} must-have skills"
+        assert round(100 * len(c["must_have"]) / len(c["must"])) == p      # one calculation, rounded only for display
+    none = coverage("figma", NS(skills="", nice_skills=""))
+    assert label(none) is None and count(none) is None                    # no must-have skills: no claim at all
 
 
 # ---------- what a badge proves ----------
@@ -54,7 +58,7 @@ def test_board_marks_and_filters_projects_from_other_universities(w):
         person(s, "near", w["ntu"], skills="figma")
     html = login("near@x.tw").get("/").text
     assert "Far team" in html and 'data-xu="1"' in html and ">Other university<" in html and 'value="xu"' in html
-    assert "1/1 must-have skills" in html and "% match" not in html
+    assert "100% match" in html and "1 of 1 must-have skills" in html and 'class="mcount"' in html
 
 
 def test_find_teammates_can_show_only_other_universities(w):
@@ -69,6 +73,7 @@ def test_find_teammates_can_show_only_other_universities(w):
     both, only = c.get(f"/roles/{rid}/candidates").text, c.get(f"/roles/{rid}/candidates?uni=1").text
     assert "Same" in both and "Away" in both
     assert "Away" in only and ">Same<" not in only and "Other university" in only
+    assert "100% match" in only and "1 of 1 must-have skills" in only
 
 
 # ---------- missing team skills lead somewhere ----------

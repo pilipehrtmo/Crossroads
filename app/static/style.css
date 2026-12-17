@@ -1250,6 +1250,9 @@ select:not([multiple]):focus-visible{outline:none;border-color:var(--pri);box-sh
 .gapcard{margin:.4rem 0 1rem;padding:1rem 1.1rem}.gapcard h3{margin:0 0 .2rem;font-size:1rem}
 .gaprow{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.45rem 0}.gaplab{font-size:.82rem;color:var(--mut);min-width:9.5rem}
 .tag.gapmiss{background:var(--warn-bg);color:var(--warn-ink)}
+.match:has(.mcount){display:inline-flex;flex-direction:column;align-items:flex-end;gap:.1rem;border-radius:12px;line-height:1.15;padding:.3rem .65rem}
+.mcount{display:block;font-size:.7rem;font-weight:500;color:var(--mut);white-space:nowrap;letter-spacing:0;text-transform:none}
+.mpill{display:inline-flex;flex-direction:column;align-items:flex-start;gap:.1rem;line-height:1.15;border-radius:10px}.mpill .mcount{color:inherit;opacity:.8}
 .tag.gaplink{text-decoration:none;border:1px solid currentColor}.tag.gaplink:hover,.tag.gaplink:focus-visible{text-decoration:underline}
 .covwhy{margin:.35rem 0 .2rem;padding-left:1.1rem;color:var(--mut);font-size:.88rem}.covwhy li{margin:.1rem 0}
 @media (max-width:560px){.gaplab{min-width:100%}}
