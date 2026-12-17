@@ -1,7 +1,7 @@
 """Skill coverage matching, aliases, team skill gap (pure logic, no database)."""
 from types import SimpleNamespace as NS
 from app import skills as SK
-from app.matching import coverage, explain, label, team_gap
+from app.matching import coverage, explain, label, count, team_gap
 
 
 def seat(must="", nice="", filled=False): return NS(skills=must, nice_skills=nice, filled=filled, advisor=False)
@@ -24,7 +24,8 @@ def test_related_skills_are_not_synonyms():
 def test_coverage_counts_only_must_have_for_the_main_score():
     c = coverage("figma, ui design", seat("figma, ui design, user research"))
     assert c["must_have"] == ["figma", "ui design"] and c["must_missing"] == ["user research"]
-    assert label(c) == "66% match" and label(c, "zh") == "66% 符合"
+    assert label(c) == "67% match" and label(c, "zh") == "67% 符合"
+    assert count(c) == "2 of 3 must-have skills" and count(c, "zh") == "符合 3 項必備技能中的 2 項"
 
 
 def test_nice_to_have_never_makes_up_for_a_missing_must_have():

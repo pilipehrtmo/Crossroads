@@ -256,14 +256,14 @@ def test_pages_render_while_the_model_is_still_loading(db):
     SEM.state["status"] = "loading"
     c = login(board_setup())
     r = c.get("/")
-    assert r.status_code == 200 and "Pitch team" in r.text and "<b>50%</b> match" in r.text   # plain coverage meanwhile
+    assert r.status_code == 200 and "Pitch team" in r.text and "50% match" in r.text and "1 of 2 must-have skills" in r.text   # plain coverage meanwhile
     assert "is close to" not in r.text
 
 
 def test_pages_render_when_the_model_failed(db):
     SEM.state.update(status="failed", reason="test")
     r = login(board_setup()).get("/")
-    assert r.status_code == 200 and "<b>50%</b> match" in r.text
+    assert r.status_code == 200 and "50% match" in r.text and "1 of 2 must-have skills" in r.text
 
 
 def test_project_page_explains_each_seat(db):
@@ -289,7 +289,7 @@ def test_board_uses_the_synonym_once_ready_and_saves_keep_vectors_fresh(db):
     with Session(engine) as s:
         assert s.exec(select(Embedding).where(Embedding.kind == "user", Embedding.ref == str(uid))).first().text_hash != old
     c = login(email); r = c.get("/")
-    assert r.status_code == 200 and "<b>100%</b> match" in r.text and "Your skill 公眾演說 is close to public speaking" in r.text
+    assert r.status_code == 200 and "100% match" in r.text and "2 of 2 must-have skills" in r.text and "Your skill 公眾演說 is close to public speaking" in r.text
     c.cookies.set("lang", "zh"); r = c.get("/")
     assert r.status_code == 200 and "你的技能「公眾演說」與「public speaking」相近" in r.text
     with Session(engine) as s:
@@ -385,7 +385,7 @@ def test_startup_backfill_encodes_everything_without_a_manual_step(db, monkeypat
     out = capsys.readouterr().out
     assert re.search(r">>> matching: backfill \d+ texts queued", out) and re.search(r">>> matching: backfill done in [0-9.]+s", out)
     r = login(email).get("/")
-    assert "<b>100%</b> match" in r.text and "Your skill 公眾演說 is close to public speaking" in r.text
+    assert "100% match" in r.text and "2 of 2 must-have skills" in r.text and "Your skill 公眾演說 is close to public speaking" in r.text
     with Session(engine) as s: assert SEM.plan(s)["todo"] == []   # nothing left; a restart queues nothing
     SEM.last_backfill.clear(); SEM.last_backfill["status"] = "none"; SEM.auto_backfill()
     assert SEM.last_backfill["status"] == "done" and SEM.last_backfill["texts"] == 0

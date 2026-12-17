@@ -21,7 +21,7 @@ from .mail import send_mail, email_enabled
 from .security import hash_password, check_password, password_problem, new_token, token_hash, expires_in
 from .scraper import run_scrapers
 from .seed import seed, seed_starter, seed_examples
-from .matching import warm, coverage, explain, order_key, label as cov_text, pct as cov_pct
+from .matching import warm, coverage, explain, order_key, label as cov_text, pct as cov_pct, count as cov_count
 from .cv import parse_cv, CVError, MAX_BYTES
 from . import validate as V
 from .links import CONTACTS, PRO_LINKS, LinkError, clean_contact, clean_handle, clean_link, short
@@ -230,7 +230,30 @@ def me(req: Request, s: Session = Depends(get_session)):
     if "pv" not in req.session: req.session["pv"] = pw_stamp(u)   # logged in before this check existed
     elif req.session["pv"] != pw_stamp(u):   # the password changed since this login (or an old cookie): log this device out
         req.session.clear(); return None
+    if u.is_admin: admin_lock(req, u)
     return u
+
+def admin_lock(req: Request, u):
+    """Admin powers anywhere on the site need the two-step code, not only on /admin pages (where the middleware already
+    asks for it). Without a confirmed code in this browser (mfa.fresh), an admin is treated as an ordinary account for
+    this request: no deleting other people's content, no applicant contacts, no hidden posts. The flag is set as a loaded
+    value (set_committed_value), so it is never written to the database. /admin and /mfa pages keep the real value:
+    the middleware guards /admin, and /mfa is where the code is entered. The menu still shows the Admin link."""
+    from . import mfa as MFA
+    path = req.url.path
+    if path.startswith("/admin") or path.startswith("/mfa") or not MFA.required() or MFA.fresh(req, u): return
+    from sqlalchemy import inspect as sa_inspect
+    from sqlalchemy.orm.attributes import set_committed_value
+    sa_inspect(u).info["admin_locked"] = True   # survives a commit: the refresh listener below puts the flag back
+    set_committed_value(u, "is_admin", False); req.state.admin_locked = True
+
+from sqlalchemy import event as _sa_event
+@_sa_event.listens_for(User, "refresh")
+def _keep_admin_lock(target, context, attrs):   # a commit expires attributes; reloading them must not restore admin powers
+    from sqlalchemy import inspect as sa_inspect
+    if sa_inspect(target).info.get("admin_locked"):
+        from sqlalchemy.orm.attributes import set_committed_value
+        set_committed_value(target, "is_admin", False)
 
 def tags(text: str):   # canonical skill names (aliases merged, English and Chinese), see skills.py
     from .skills import tags as _sk
@@ -252,7 +275,7 @@ def render(req, name, user=None, **ctx):
             bell = unread(s, user.id)
             if req.session.get("seasoned") != user.id and has_activity(s, user.id): req.session["seasoned"] = user.id
     newbie = bool(user) and not user.is_admin and req.session.get("seasoned") != user.id   # "How it works" / "Replay the tutorial" only until they've done something
-    return tpl(req).TemplateResponse(req, name, {"user": user, "csrf": req.session["csrf"], "theme": theme, "inbox": inbox, "bell": bell, "lang": pick_lang(req), "newbie": newbie, **ctx})
+    return tpl(req).TemplateResponse(req, name, {"user": user, "csrf": req.session["csrf"], "theme": theme, "inbox": inbox, "bell": bell, "lang": pick_lang(req), "newbie": newbie, "admin_locked": bool(getattr(req.state, "admin_locked", False)), **ctx})
 def has_activity(s, uid):   # applied for a seat or position, posted a project, opening, thread or comment
     for model, col in ((Application, Application.user_id), (Project, Project.owner_id), (OpeningApp, OpeningApp.user_id),
                        (Opening, Opening.owner_id), (Post, Post.author_id), (Comment, Comment.author_id)):
@@ -294,12 +317,33 @@ def pic(u, cls="av"):   # profile photo if there is one, otherwise initials
 def facbadge(u):   # green badge for verified professors/advisors, showing the title they chose at sign-up
     if not (u and u.is_faculty): return ""
     return Markup(f'<span class="pill fac" title="Verified teaching staff">✔ {escape(u.title or "Faculty")}</span>')
-templates.env.filters["dn"] = dn; templates.env.globals.update(initials=initials, pic=pic, facbadge=facbadge)
-def idtags(u, lang="en", quiet=False):   # university + role, shown next to a person's name everywhere they appear
+VB_T = {   # what a Verified student badge proves, in both site languages (shown when the badge is tapped or hovered)
+    "title": {"en": "Verified student", "zh": "已驗證學生"},
+    "doc": {"en": "An official university document was checked against this account's name, university and student number.",
+            "zh": "已用大學正式文件核對這個帳號的姓名、學校和學號。"},
+    "legacy": {"en": "Verified by an admin before document checks existed.", "zh": "在文件檢查功能推出前由管理員驗證。"},
+    "until": {"en": "Valid until {d}.", "zh": "有效期限至 {d}。"},
+    "not": {"en": "It does not prove skills, grades or anything else on the profile.", "zh": "不代表技能、成績或個人檔案上的其他內容。"},
+}
+def vbadge(u, lang="en", pill=False):   # Verified student badge that says what it proves (tap, hover or keyboard focus)
+    if not (u and u.verified): return ""
+    L = "zh" if lang == "zh" else "en"; say = lambda k, **kw: VB_T[k][L].format(**kw)
+    lines = [say("doc") if (u.student_status or "") == "verified" else say("legacy")]
+    if u.verify_expires_at:   # stored in UTC; the renewal day ends 23:59:59 Taiwan time, so show the Taiwan date
+        lines.append(say("until", d=(u.verify_expires_at + timedelta(hours=8)).strftime("%Y-%m-%d")))
+    tip = "".join(f"<span>{escape(x)}</span>" for x in lines) + f'<span class="vno">{escape(say("not"))}</span>'
+    tid = f"vb{u.id}-{secrets.token_hex(3)}"
+    face = f"✔ {escape(say('title'))}" if pill else "✔"
+    cls = "pill match vtip" if pill else "vchk vtip"
+    return Markup(f'<span class="{cls}" tabindex="0" role="button" aria-expanded="false" aria-label="{escape(say("title"))}" '
+                  f'aria-describedby="{tid}">{face}<span class="fywhy" role="tooltip" id="{tid}">{tip}</span></span>')
+templates.env.filters["dn"] = dn; templates.env.globals.update(initials=initials, pic=pic, facbadge=facbadge, vbadge=vbadge)
+def idtags(u, lang="en", quiet=False, xtag=""):   # university + role, shown next to a person's name everywhere they appear
     d = AC.ident(u, lang)   # quiet: public listings leave out "University not set" (reviewers of applicants still see it)
     if not d: return ""
     inst = f'<span class="idt idt-inst" title="{escape(d["inst"])}">{escape(d["inst"])}</span>' if d["inst"] else ("" if quiet else f'<span class="idt idt-inst idt-none">{escape(d["none_label"])}</span>')
-    return Markup(f'<span class="idtags">{inst}<span class="idt idt-role idt-{d["role"]}">{escape(d["role_label"])}</span></span>')
+    x = f'<span class="idt xtag">{escape(xtag)}</span>' if xtag else ""   # "Other university" / "Other college" on project cards
+    return Markup(f'<span class="idtags">{inst}<span class="idt idt-role idt-{d["role"]}">{escape(d["role_label"])}</span>{x}</span>')
 templates.env.globals["idtags"] = idtags
 templates.env.globals["base_url"] = BASE_URL.rstrip("/")
 templates.env.globals["names_since"] = datetime(2026, 11, 3, 6, 14)   # full names replaced handles (acd03c9, UTC): only older accounts need the notice
@@ -896,6 +940,8 @@ def board(req: Request, q: str = "", cat: str = "", kind: str = "", user=Depends
     owners = {u.id: u for u in s.exec(select(User).where(User.id.in_({p.owner_id for p in projs} or {-1})))}
     from . import foryou as FY
     lang = pick_lang(req); me_ = FY.Me(user)
+    from .academics import institution_of_factory
+    inst_of = institution_of_factory(s); my_inst = inst_of(user) if user else None   # "Other university" tag and filter
     touched = set()   # projects this person already applied to or joined: never recommended back
     if user:
         touched = set(s.exec(select(Role.project_id).join(Application, Application.role_id == Role.id)
@@ -908,20 +954,22 @@ def board(req: Request, q: str = "", cat: str = "", kind: str = "", user=Depends
         # filtering and sorting happen in the browser (instant, no reload); the page holds every open project
         owner = owners.get(pr.owner_id)
         # no match score on your own project
-        best, reason, cov_label, best_pct, bc = None, "", None, None, None
+        best, reason, cov_label, best_pct, bc, cnt = None, "", None, None, None, None
         if user and user.id != pr.owner_id and user.skills.strip():   # no skills yet: no score (a row of 0% helps nobody)
             covs = [(coverage(user.skills, r, person=user), r) for r in roles if not r.advisor or user.is_faculty]
             covs = [(c, r) for c, r in covs if c["rank"] is not None]   # seats with no must-have skills make no claim
             if covs:
                 bc, br = max(covs, key=lambda x: order_key(x[0])); best = bc["rank"]   # coverage first; MiniLM fit only breaks ties
-                cov_label = cov_text(bc, lang); best_pct = cov_pct(bc); reason = f"{br.name}: " + " · ".join(explain(bc, lang))
+                cov_label = cov_text(bc, lang); best_pct = cov_pct(bc); cnt = cov_count(bc, lang); reason = f"{br.name}: " + " · ".join(explain(bc, lang))
         fy, fy_why, other = False, [], ""
         if user and user.id != pr.owner_id and pr.id not in touched:
             fy, fy_why, other = FY.project(me_, pr, [r for r in roles if not r.advisor or user.is_faculty], owner, lang)
             if fy and bc is not None:   # the must-have details live in the For you explanation, not on the badge
                 fy_why = fy_why + [f"{br.name}: {w}" if i == 0 else w for i, w in enumerate(explain(bc, lang)[:2]) if w not in fy_why]
         fit = max((f for f in (FY.fit_of(me_, r) for r in roles if not r.advisor or user.is_faculty) if f is not None), default=0.0) if user and (fy or bc is not None) else 0.0
-        rows.append(dict(p=pr, roles=roles, owner=owner, score=best, pct=best_pct, cov_label=cov_label, total=len(allr), days=days, reason=reason, fy=fy, fy_why=fy_why, other=other,
+        oi = inst_of(owner) if owner else None
+        other_uni = bool(user and user.id != pr.owner_id and my_inst and oi and oi != my_inst)   # both known and different: never a guess
+        rows.append(dict(p=pr, roles=roles, owner=owner, score=best, pct=best_pct, cov_label=cov_label, cov_count=cnt, total=len(allr), days=days, reason=reason, fy=fy, fy_why=fy_why, other=other, other_uni=other_uni,
                          syn=bc["syn"] if bc else 0, fit=fit))
     rows.sort(key=lambda r: (not r["fy"], -(r["score"] or 0), r["syn"], -r["fit"]))   # "For you" first, then the match score; MiniLM fit only breaks ties
     soon = {}   # nearest program deadline within 30 days, per project kind
@@ -946,7 +994,7 @@ def board(req: Request, q: str = "", cat: str = "", kind: str = "", user=Depends
         start = dict(skills=bool(user.skills.strip()), act=applied or posted, joined=joined)
         if all(start.values()): start = None
     fyhint = me_.missing() if user and not user.is_faculty and not user.is_admin else []
-    return render(req, "board.html", user, start=start, fyhint=fyhint, comp_fy=comp_fy, depts=sorted({DEP.display(r["owner"], pick_lang(req)) for r in rows if r["owner"] and DEP.display(r["owner"], pick_lang(req))}), degs=[k for k in DEP.DEGREES if any(r["owner"] and r["owner"].degree == k for r in rows)], rows=rows, comps=comps, saved_c=saved_ids(s, user, "competition"), comp_cat={c.id: c.category for c in allc}, q=q, cat=cat, cats=cats, kind=kind, kinds=PROJECT_KINDS, soon=soon)
+    return render(req, "board.html", user, has_inst=bool(my_inst), start=start, fyhint=fyhint, comp_fy=comp_fy, depts=sorted({DEP.display(r["owner"], pick_lang(req)) for r in rows if r["owner"] and DEP.display(r["owner"], pick_lang(req))}), degs=[k for k in DEP.DEGREES if any(r["owner"] and r["owner"].degree == k for r in rows)], rows=rows, comps=comps, saved_c=saved_ids(s, user, "competition"), comp_cat={c.id: c.category for c in allc}, q=q, cat=cat, cats=cats, kind=kind, kinds=PROJECT_KINDS, soon=soon)
 
 RESEARCH_PLAN = [("objectives", 800), ("methodology", 800), ("outcomes", 600)]
 PITCH_FIELDS = [("tagline", 140), ("problem", 600), ("audience", 400), ("solution", 600), ("progress", 600), ("needs", 300), ("metrics", 200)]
@@ -976,6 +1024,11 @@ def team_info(s, pr):
             checks.append(dict(p=prog, lines=items, ready=not any(st == "miss" for st, _, _ in items), days=days_left(prog.next_deadline)))
     from .matching import team_gap
     gap = team_gap([s.get(User, pr.owner_id)] + [u for u, _ in members], [r for r in roles if not r.advisor])
+    from .skills import tags as _tags
+    gap["seat_for"] = {}   # missing must-have skill -> the first open seat that asks for it (the lead's "Find teammates" link)
+    for r in roles:
+        if r.advisor or r.filled: continue
+        for k in _tags(r.skills): gap["seat_for"].setdefault(k, r.id)
     return dict(members=members, advisors=advisors, open=[r for r in roles if not r.filled], checks=checks, gap=gap)
 
 def project_form(req, user, s, pr=None, seats=None, error="", **kw):
@@ -1215,8 +1268,8 @@ def project(req: Request, pid: int, user=Depends(me), s: Session = Depends(get_s
         cov = coverage(user.skills, r, team_have, person=user) if user and user.skills.strip() and not r.filled and not is_owner and not r.advisor else None
         lang = pick_lang(req)
         out.append(dict(r=r, apps=apps, mine=any(u.id == (user.id if user else 0) for _, u in apps),
-                        cov=cov, cov_label=cov_text(cov, lang) if cov and cov_pct(cov) else None, why=explain(cov, lang) if cov else [],   # no "0% match" pill: it helps nobody
-                        app_cov={a.id: cov_text(coverage(u.skills, r), lang) for a, u in apps if u and not r.advisor and (is_owner or (user and user.is_admin))},
+                        cov=cov, cov_label=cov_text(cov, lang) if cov and cov_pct(cov) else None, cov_count=cov_count(cov, lang) if cov and cov_pct(cov) else None, why=explain(cov, lang) if cov else [],   # no "0% match" pill: it helps nobody
+                        app_cov={a.id: (cov_text(coverage(u.skills, r), lang), cov_count(coverage(u.skills, r), lang)) for a, u in apps if u and not r.advisor and (is_owner or (user and user.is_admin))},
                         wait={a.id: (LC.waiting_days(a, now_), max(0, (LC.expires_at(a, lc_start) - now_).days)) for a, _ in apps if a.status == "pending" and lc_start},
                         inv_pending=len(s.exec(select(Invitation.id).where(Invitation.role_id == r.id, Invitation.status == "pending")).all()) if is_owner else 0))
     from .eligibility import for_project, project_inst, reason_text, team_universities
