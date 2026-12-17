@@ -230,7 +230,30 @@ def me(req: Request, s: Session = Depends(get_session)):
     if "pv" not in req.session: req.session["pv"] = pw_stamp(u)   # logged in before this check existed
     elif req.session["pv"] != pw_stamp(u):   # the password changed since this login (or an old cookie): log this device out
         req.session.clear(); return None
+    if u.is_admin: admin_lock(req, u)
     return u
+
+def admin_lock(req: Request, u):
+    """Admin powers anywhere on the site need the two-step code, not only on /admin pages (where the middleware already
+    asks for it). Without a confirmed code in this browser (mfa.fresh), an admin is treated as an ordinary account for
+    this request: no deleting other people's content, no applicant contacts, no hidden posts. The flag is set as a loaded
+    value (set_committed_value), so it is never written to the database. /admin and /mfa pages keep the real value:
+    the middleware guards /admin, and /mfa is where the code is entered. The menu still shows the Admin link."""
+    from . import mfa as MFA
+    path = req.url.path
+    if path.startswith("/admin") or path.startswith("/mfa") or not MFA.required() or MFA.fresh(req, u): return
+    from sqlalchemy import inspect as sa_inspect
+    from sqlalchemy.orm.attributes import set_committed_value
+    sa_inspect(u).info["admin_locked"] = True   # survives a commit: the refresh listener below puts the flag back
+    set_committed_value(u, "is_admin", False); req.state.admin_locked = True
+
+from sqlalchemy import event as _sa_event
+@_sa_event.listens_for(User, "refresh")
+def _keep_admin_lock(target, context, attrs):   # a commit expires attributes; reloading them must not restore admin powers
+    from sqlalchemy import inspect as sa_inspect
+    if sa_inspect(target).info.get("admin_locked"):
+        from sqlalchemy.orm.attributes import set_committed_value
+        set_committed_value(target, "is_admin", False)
 
 def tags(text: str):   # canonical skill names (aliases merged, English and Chinese), see skills.py
     from .skills import tags as _sk
@@ -252,7 +275,7 @@ def render(req, name, user=None, **ctx):
             bell = unread(s, user.id)
             if req.session.get("seasoned") != user.id and has_activity(s, user.id): req.session["seasoned"] = user.id
     newbie = bool(user) and not user.is_admin and req.session.get("seasoned") != user.id   # "How it works" / "Replay the tutorial" only until they've done something
-    return tpl(req).TemplateResponse(req, name, {"user": user, "csrf": req.session["csrf"], "theme": theme, "inbox": inbox, "bell": bell, "lang": pick_lang(req), "newbie": newbie, **ctx})
+    return tpl(req).TemplateResponse(req, name, {"user": user, "csrf": req.session["csrf"], "theme": theme, "inbox": inbox, "bell": bell, "lang": pick_lang(req), "newbie": newbie, "admin_locked": bool(getattr(req.state, "admin_locked", False)), **ctx})
 def has_activity(s, uid):   # applied for a seat or position, posted a project, opening, thread or comment
     for model, col in ((Application, Application.user_id), (Project, Project.owner_id), (OpeningApp, OpeningApp.user_id),
                        (Opening, Opening.owner_id), (Post, Post.author_id), (Comment, Comment.author_id)):
