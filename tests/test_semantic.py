@@ -56,7 +56,7 @@ def test_tags_mode_coverage_is_the_old_rule_even_with_vectors_around(monkeypatch
     put("skill", "資料科學", "資料科學", unit(1)); put("skill", "data science", "data science", unit(1))   # identical vectors
     c = coverage("資料科學, python", seat("data science, python"), person=person())
     assert c["must_have"] == ["python"] and c["close"] == [] and c["fit"] is None and c["syn"] == 0
-    assert label(c) == "50% match" and order_key(c) == (c["rank"], 0, 0.0)
+    assert label(c) == "1/2 must-have skills" and order_key(c) == (c["rank"], 0, 0.0)
 
 
 def test_missing_model_file_falls_back_with_a_log_line(monkeypatch, tmp_path, capsys):
@@ -87,7 +87,7 @@ def test_semantic_fit_never_beats_a_missing_must_have():
     put("role", 7, SEM.role_text(s), unit(5)); put("user", 1, SEM.user_text(has_must), unit(6)); put("user", 2, SEM.user_text(close_bio), unit(5))
     a, b = coverage(has_must.skills, s, person=has_must), coverage(close_bio.skills, s, person=close_bio)
     assert b["fit"] > 0.99 and a["fit"] < 0.3
-    assert order_key(a) > order_key(b) and label(a) == "100% match" and label(b) == "50% match"
+    assert order_key(a) > order_key(b) and label(a) == "2/2 must-have skills" and label(b) == "1/2 must-have skills"
 
 
 def test_fit_breaks_ties_between_equal_coverage():
@@ -136,7 +136,7 @@ def test_close_translation_counts_as_covered(need, have):
     assert E.load(); fake_ready(); prime(need, have)
     c = coverage(have, seat(need))
     assert c["must_have"] == [need] and c["close"][0][:2] == (need, have) and c["close"][0][2] >= SEM.SYN_T
-    assert label(c) == "100% match"
+    assert label(c) == "1/1 must-have skills"
 
 
 @needs_model
@@ -256,14 +256,14 @@ def test_pages_render_while_the_model_is_still_loading(db):
     SEM.state["status"] = "loading"
     c = login(board_setup())
     r = c.get("/")
-    assert r.status_code == 200 and "Pitch team" in r.text and "<b>50%</b> match" in r.text   # plain coverage meanwhile
+    assert r.status_code == 200 and "Pitch team" in r.text and "1/2 must-have skills" in r.text and "% match" not in r.text   # plain coverage meanwhile
     assert "is close to" not in r.text
 
 
 def test_pages_render_when_the_model_failed(db):
     SEM.state.update(status="failed", reason="test")
     r = login(board_setup()).get("/")
-    assert r.status_code == 200 and "<b>50%</b> match" in r.text
+    assert r.status_code == 200 and "1/2 must-have skills" in r.text and "% match" not in r.text
 
 
 def test_project_page_explains_each_seat(db):
@@ -289,7 +289,7 @@ def test_board_uses_the_synonym_once_ready_and_saves_keep_vectors_fresh(db):
     with Session(engine) as s:
         assert s.exec(select(Embedding).where(Embedding.kind == "user", Embedding.ref == str(uid))).first().text_hash != old
     c = login(email); r = c.get("/")
-    assert r.status_code == 200 and "<b>100%</b> match" in r.text and "Your skill 公眾演說 is close to public speaking" in r.text
+    assert r.status_code == 200 and "2/2 must-have skills" in r.text and "Your skill 公眾演說 is close to public speaking" in r.text
     c.cookies.set("lang", "zh"); r = c.get("/")
     assert r.status_code == 200 and "你的技能「公眾演說」與「public speaking」相近" in r.text
     with Session(engine) as s:
@@ -317,7 +317,7 @@ def test_backfill_is_a_dry_run_unless_applied(db):
 def test_translations_the_model_missed_are_curated_aliases(zh, en):
     """Below the 0.90 threshold on the first held-out set, so added to skills.ALIASES by hand: covered with or without the model."""
     c = coverage(zh, seat(en))
-    assert c["must_have"] == [en] and c["close"] == [] and label(c) == "100% match"
+    assert c["must_have"] == [en] and c["close"] == [] and label(c) == "1/1 must-have skills"
 
 
 def test_same_script_pairs_need_the_higher_threshold(monkeypatch):
@@ -385,7 +385,7 @@ def test_startup_backfill_encodes_everything_without_a_manual_step(db, monkeypat
     out = capsys.readouterr().out
     assert re.search(r">>> matching: backfill \d+ texts queued", out) and re.search(r">>> matching: backfill done in [0-9.]+s", out)
     r = login(email).get("/")
-    assert "<b>100%</b> match" in r.text and "Your skill 公眾演說 is close to public speaking" in r.text
+    assert "2/2 must-have skills" in r.text and "Your skill 公眾演說 is close to public speaking" in r.text
     with Session(engine) as s: assert SEM.plan(s)["todo"] == []   # nothing left; a restart queues nothing
     SEM.last_backfill.clear(); SEM.last_backfill["status"] = "none"; SEM.auto_backfill()
     assert SEM.last_backfill["status"] == "done" and SEM.last_backfill["texts"] == 0

@@ -317,7 +317,27 @@ def pic(u, cls="av"):   # profile photo if there is one, otherwise initials
 def facbadge(u):   # green badge for verified professors/advisors, showing the title they chose at sign-up
     if not (u and u.is_faculty): return ""
     return Markup(f'<span class="pill fac" title="Verified teaching staff">✔ {escape(u.title or "Faculty")}</span>')
-templates.env.filters["dn"] = dn; templates.env.globals.update(initials=initials, pic=pic, facbadge=facbadge)
+VB_T = {   # what a Verified student badge proves, in both site languages (shown when the badge is tapped or hovered)
+    "title": {"en": "Verified student", "zh": "已驗證學生"},
+    "doc": {"en": "An official university document was checked against this account's name, university and student number.",
+            "zh": "已用大學正式文件核對這個帳號的姓名、學校和學號。"},
+    "legacy": {"en": "Verified by an admin before document checks existed.", "zh": "在文件檢查功能推出前由管理員驗證。"},
+    "until": {"en": "Valid until {d}.", "zh": "有效期限至 {d}。"},
+    "not": {"en": "It does not prove skills, grades or anything else on the profile.", "zh": "不代表技能、成績或個人檔案上的其他內容。"},
+}
+def vbadge(u, lang="en", pill=False):   # Verified student badge that says what it proves (tap, hover or keyboard focus)
+    if not (u and u.verified): return ""
+    L = "zh" if lang == "zh" else "en"; say = lambda k, **kw: VB_T[k][L].format(**kw)
+    lines = [say("doc") if (u.student_status or "") == "verified" else say("legacy")]
+    if u.verify_expires_at:   # stored in UTC; the renewal day ends 23:59:59 Taiwan time, so show the Taiwan date
+        lines.append(say("until", d=(u.verify_expires_at + timedelta(hours=8)).strftime("%Y-%m-%d")))
+    tip = "".join(f"<span>{escape(x)}</span>" for x in lines) + f'<span class="vno">{escape(say("not"))}</span>'
+    tid = f"vb{u.id}-{secrets.token_hex(3)}"
+    face = f"✔ {escape(say('title'))}" if pill else "✔"
+    cls = "pill match vtip" if pill else "vchk vtip"
+    return Markup(f'<span class="{cls}" tabindex="0" role="button" aria-expanded="false" aria-label="{escape(say("title"))}" '
+                  f'aria-describedby="{tid}">{face}<span class="fywhy" role="tooltip" id="{tid}">{tip}</span></span>')
+templates.env.filters["dn"] = dn; templates.env.globals.update(initials=initials, pic=pic, facbadge=facbadge, vbadge=vbadge)
 def idtags(u, lang="en", quiet=False):   # university + role, shown next to a person's name everywhere they appear
     d = AC.ident(u, lang)   # quiet: public listings leave out "University not set" (reviewers of applicants still see it)
     if not d: return ""
@@ -1003,6 +1023,11 @@ def team_info(s, pr):
             checks.append(dict(p=prog, lines=items, ready=not any(st == "miss" for st, _, _ in items), days=days_left(prog.next_deadline)))
     from .matching import team_gap
     gap = team_gap([s.get(User, pr.owner_id)] + [u for u, _ in members], [r for r in roles if not r.advisor])
+    from .skills import tags as _tags
+    gap["seat_for"] = {}   # missing must-have skill -> the first open seat that asks for it (the lead's "Find teammates" link)
+    for r in roles:
+        if r.advisor or r.filled: continue
+        for k in _tags(r.skills): gap["seat_for"].setdefault(k, r.id)
     return dict(members=members, advisors=advisors, open=[r for r in roles if not r.filled], checks=checks, gap=gap)
 
 def project_form(req, user, s, pr=None, seats=None, error="", **kw):

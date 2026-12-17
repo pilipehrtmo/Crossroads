@@ -334,11 +334,11 @@ document.addEventListener("change", e => {
   document.addEventListener("DOMContentLoaded", all); document.addEventListener("htmx:afterSettle", all); all();
 })();
 
-/* "For you" tag: tap or click to show why (phones have no hover); the card link underneath is not followed. */
+/* "For you" tag and verification badges: tap or click to show why (phones have no hover); the card link underneath is not followed. */
 (function () {
-  const closeAll = except => document.querySelectorAll(".fytag.open").forEach(t => { if (t !== except) { t.classList.remove("open"); t.setAttribute("aria-expanded", "false"); } });
+  const closeAll = except => document.querySelectorAll(".fytag.open, .vtip.open").forEach(t => { if (t !== except) { t.classList.remove("open"); t.setAttribute("aria-expanded", "false"); } });
   document.addEventListener("click", e => {
-    const t = e.target.closest && e.target.closest(".fytag");
+    const t = e.target.closest && e.target.closest(".fytag, .vtip");
     if (!t) { closeAll(null); return; }
     e.preventDefault(); e.stopPropagation();
     const on = !t.classList.contains("open"); closeAll(t);
@@ -346,7 +346,7 @@ document.addEventListener("change", e => {
   }, true);
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") closeAll(null);
-    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("fytag")) { e.preventDefault(); e.target.click(); }
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && (e.target.classList.contains("fytag") || e.target.classList.contains("vtip"))) { e.preventDefault(); e.target.click(); }
   });
 })();
 

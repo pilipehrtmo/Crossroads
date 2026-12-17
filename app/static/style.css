@@ -1195,6 +1195,12 @@ select:not([multiple]):focus-visible{outline:none;border-color:var(--pri);box-sh
 .ocard .fytag{align-self:flex-start}
 .comp-top .ctags .fytag{align-self:center}
 .fyhint{margin:.6rem 0 0}
+.xtag{flex:none;font-size:.7rem;font-weight:600;line-height:1;padding:.28rem .5rem;border-radius:99px;border:1px solid var(--line);color:var(--ink);background:var(--card);white-space:nowrap}
+.vtip{position:relative;cursor:help}.vtip:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.vtip .fywhy{font-weight:500;text-transform:none}.vtip .fywhy b{font-weight:600}.vtip .fywhy .vno::before{content:"–";color:var(--mut)}
+@media (hover:hover){.vtip:hover .fywhy{display:flex}}
+.vtip.open .fywhy,.vtip:focus-visible .fywhy{display:flex}
+@media (hover:none){.vtip{cursor:pointer}}
 @media (hover:none){.fytag{cursor:pointer}}
 /* Track record: completion panel, verification labels, endorsements */
 .pill.done{background:var(--ok-bg);color:var(--ok-ink)}
@@ -1244,6 +1250,7 @@ select:not([multiple]):focus-visible{outline:none;border-color:var(--pri);box-sh
 .gapcard{margin:.4rem 0 1rem;padding:1rem 1.1rem}.gapcard h3{margin:0 0 .2rem;font-size:1rem}
 .gaprow{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.45rem 0}.gaplab{font-size:.82rem;color:var(--mut);min-width:9.5rem}
 .tag.gapmiss{background:var(--warn-bg);color:var(--warn-ink)}
+.tag.gaplink{text-decoration:none;border:1px solid currentColor}.tag.gaplink:hover,.tag.gaplink:focus-visible{text-decoration:underline}
 .covwhy{margin:.35rem 0 .2rem;padding-left:1.1rem;color:var(--mut);font-size:.88rem}.covwhy li{margin:.1rem 0}
 @media (max-width:560px){.gaplab{min-width:100%}}
 /* identity tags: university + role next to every name */

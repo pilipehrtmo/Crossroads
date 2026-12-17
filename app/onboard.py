@@ -18,7 +18,7 @@ def items_for(s, u):
                     .where(Application.status == "accepted", (Application.user_id == u.id) | (Project.owner_id == u.id))).first() is not None
     if u.role != "faculty":
         return "student", [
-            dict(key="skills", label="Add your skills", desc="So every seat can show your match %.", done=bool(u.skills.strip()), href="/profile#s", tour="student:skills"),
+            dict(key="skills", label="Add your skills", desc="So every seat can show how many of its must-have skills you have.", done=bool(u.skills.strip()), href="/profile#s", tour="student:skills"),
             dict(key="dept", label="Add your department or major", desc="Teams use it to find people from other departments.", done=bool((u.faculty or "").strip()), href="/profile#f", tour=""),
             dict(key="act", label="Apply for a seat, or post your own project", desc="Open a project and press Apply for this seat, or post a project and list the seats you need.", done=applied or posted, href="/#plist", tour="student:pick"),
             dict(key="verified", label="Get your Verified student badge", desc="Send one official document (student ID card or enrollment certificate). Needed to publish projects and to be found by teams.",
