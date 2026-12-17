@@ -58,7 +58,7 @@ def seat_for_lead(s, user, rid):
     return r, pr
 
 
-def candidates(s, pr, r, lead, college="", degree="", other_college=False):
+def candidates(s, pr, r, lead, college="", degree="", other_college=False, other_university=False):
     """Up to SHOW ranked candidates for one seat, each with its coverage and plain reasons."""
     ti = team_info(s, pr)
     team = {pr.owner_id} | {u.id for u, _ in ti["members"] + ti["advisors"]}
@@ -85,6 +85,7 @@ def candidates(s, pr, r, lead, college="", degree="", other_college=False):
         c = coverage(u.skills, r, have, person=u)
         if not (c["must_have"] or c["nice_have"]): continue          # nothing in common with this seat: not a candidate
         ui = inst_of(u); other_uni = bool(lead_inst and ui and ui != lead_inst)
+        if other_university and not other_uni: continue
         out.append(dict(u=u, cov=c, other=other or other_uni, other_uni=other_uni, invited=invited.get(u.id), applied=u.id in applied,
                         hours_ok=(u.hours or 0) >= (pr.hours_per_week or 0)))
     out.sort(key=lambda x: (-(x["cov"]["rank"] if x["cov"]["rank"] is not None else len(x["cov"]["nice_have"])),
@@ -93,19 +94,19 @@ def candidates(s, pr, r, lead, college="", degree="", other_college=False):
 
 
 @app.get("/roles/{rid}/candidates")
-def find_teammates(req: Request, rid: int, college: str = "", degree: str = "", other: str = "",
+def find_teammates(req: Request, rid: int, college: str = "", degree: str = "", other: str = "", uni: str = "",
                    user=Depends(me), s: Session = Depends(get_session)):
     if not user: return go("/login")
     r, pr = seat_for_lead(s, user, rid)
     lang = pick_lang(req)
     ok = not r.filled and not r.advisor and pr.status == "open"
-    rows = candidates(s, pr, r, user, college=college, degree=degree, other_college=bool(other)) if ok else []
+    rows = candidates(s, pr, r, user, college=college, degree=degree, other_college=bool(other), other_university=bool(uni)) if ok else []
     for x in rows: x["why"] = explain(x["cov"], lang); x["label"] = cov_label(x["cov"], lang)
     sent = len(s.exec(select(Invitation.id).where(Invitation.from_id == user.id, Invitation.at > datetime.utcnow() - timedelta(days=1))).all())
     pend = len(s.exec(select(Invitation.id).where(Invitation.role_id == r.id, Invitation.status == "pending")).all())
     return render(req, "candidates.html", user, r=r, pr=pr, rows=rows, ok=ok, can=can_invite(user), sent=sent, pend=pend,
                   per_day=INVITES_PER_DAY, per_seat=PENDING_PER_SEAT, colleges=[(c["id"], c["zh"] if lang == "zh" else c["en"]) for c in DEP.COLLEGES.values() if c.get("kind") != "phased_out"], college=college,
-                  degree=degree, other=bool(other), degrees=DEP.DEGREES, notice=req.query_params.get("n", ""))
+                  degree=degree, other=bool(other), uni=bool(uni), degrees=DEP.DEGREES, notice=req.query_params.get("n", ""))
 
 
 @app.post("/roles/{rid}/invite/{uid}", dependencies=[limited("invite", 30, 3600)])

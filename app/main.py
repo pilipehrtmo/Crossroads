@@ -919,6 +919,8 @@ def board(req: Request, q: str = "", cat: str = "", kind: str = "", user=Depends
     owners = {u.id: u for u in s.exec(select(User).where(User.id.in_({p.owner_id for p in projs} or {-1})))}
     from . import foryou as FY
     lang = pick_lang(req); me_ = FY.Me(user)
+    from .academics import institution_of_factory
+    inst_of = institution_of_factory(s); my_inst = inst_of(user) if user else None   # "Other university" tag and filter
     touched = set()   # projects this person already applied to or joined: never recommended back
     if user:
         touched = set(s.exec(select(Role.project_id).join(Application, Application.role_id == Role.id)
@@ -944,7 +946,9 @@ def board(req: Request, q: str = "", cat: str = "", kind: str = "", user=Depends
             if fy and bc is not None:   # the must-have details live in the For you explanation, not on the badge
                 fy_why = fy_why + [f"{br.name}: {w}" if i == 0 else w for i, w in enumerate(explain(bc, lang)[:2]) if w not in fy_why]
         fit = max((f for f in (FY.fit_of(me_, r) for r in roles if not r.advisor or user.is_faculty) if f is not None), default=0.0) if user and (fy or bc is not None) else 0.0
-        rows.append(dict(p=pr, roles=roles, owner=owner, score=best, pct=best_pct, cov_label=cov_label, total=len(allr), days=days, reason=reason, fy=fy, fy_why=fy_why, other=other,
+        oi = inst_of(owner) if owner else None
+        other_uni = bool(user and user.id != pr.owner_id and my_inst and oi and oi != my_inst)   # both known and different: never a guess
+        rows.append(dict(p=pr, roles=roles, owner=owner, score=best, pct=best_pct, cov_label=cov_label, total=len(allr), days=days, reason=reason, fy=fy, fy_why=fy_why, other=other, other_uni=other_uni,
                          syn=bc["syn"] if bc else 0, fit=fit))
     rows.sort(key=lambda r: (not r["fy"], -(r["score"] or 0), r["syn"], -r["fit"]))   # "For you" first, then the match score; MiniLM fit only breaks ties
     soon = {}   # nearest program deadline within 30 days, per project kind
@@ -969,7 +973,7 @@ def board(req: Request, q: str = "", cat: str = "", kind: str = "", user=Depends
         start = dict(skills=bool(user.skills.strip()), act=applied or posted, joined=joined)
         if all(start.values()): start = None
     fyhint = me_.missing() if user and not user.is_faculty and not user.is_admin else []
-    return render(req, "board.html", user, start=start, fyhint=fyhint, comp_fy=comp_fy, depts=sorted({DEP.display(r["owner"], pick_lang(req)) for r in rows if r["owner"] and DEP.display(r["owner"], pick_lang(req))}), degs=[k for k in DEP.DEGREES if any(r["owner"] and r["owner"].degree == k for r in rows)], rows=rows, comps=comps, saved_c=saved_ids(s, user, "competition"), comp_cat={c.id: c.category for c in allc}, q=q, cat=cat, cats=cats, kind=kind, kinds=PROJECT_KINDS, soon=soon)
+    return render(req, "board.html", user, has_inst=bool(my_inst), start=start, fyhint=fyhint, comp_fy=comp_fy, depts=sorted({DEP.display(r["owner"], pick_lang(req)) for r in rows if r["owner"] and DEP.display(r["owner"], pick_lang(req))}), degs=[k for k in DEP.DEGREES if any(r["owner"] and r["owner"].degree == k for r in rows)], rows=rows, comps=comps, saved_c=saved_ids(s, user, "competition"), comp_cat={c.id: c.category for c in allc}, q=q, cat=cat, cats=cats, kind=kind, kinds=PROJECT_KINDS, soon=soon)
 
 RESEARCH_PLAN = [("objectives", 800), ("methodology", 800), ("outcomes", 600)]
 PITCH_FIELDS = [("tagline", 140), ("problem", 600), ("audience", 400), ("solution", 600), ("progress", 600), ("needs", 300), ("metrics", 200)]
