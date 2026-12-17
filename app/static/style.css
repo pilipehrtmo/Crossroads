@@ -1195,7 +1195,7 @@ select:not([multiple]):focus-visible{outline:none;border-color:var(--pri);box-sh
 .ocard .fytag{align-self:flex-start}
 .comp-top .ctags .fytag{align-self:center}
 .fyhint{margin:.6rem 0 0}
-.xtag{flex:none;font-size:.7rem;font-weight:600;line-height:1;padding:.28rem .5rem;border-radius:99px;border:1px solid var(--line);color:var(--ink);background:var(--card);white-space:nowrap}
+.idt.xtag{font-weight:700;color:var(--match-ink);background:var(--match-bg);border-color:transparent;white-space:nowrap}
 .vtip{position:relative;cursor:help}.vtip:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 .vtip .fywhy{font-weight:500;text-transform:none}.vtip .fywhy b{font-weight:600}.vtip .fywhy .vno::before{content:"–";color:var(--mut)}
 @media (hover:hover){.vtip:hover .fywhy{display:flex}}

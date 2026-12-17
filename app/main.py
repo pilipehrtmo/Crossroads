@@ -338,11 +338,12 @@ def vbadge(u, lang="en", pill=False):   # Verified student badge that says what 
     return Markup(f'<span class="{cls}" tabindex="0" role="button" aria-expanded="false" aria-label="{escape(say("title"))}" '
                   f'aria-describedby="{tid}">{face}<span class="fywhy" role="tooltip" id="{tid}">{tip}</span></span>')
 templates.env.filters["dn"] = dn; templates.env.globals.update(initials=initials, pic=pic, facbadge=facbadge, vbadge=vbadge)
-def idtags(u, lang="en", quiet=False):   # university + role, shown next to a person's name everywhere they appear
+def idtags(u, lang="en", quiet=False, xtag=""):   # university + role, shown next to a person's name everywhere they appear
     d = AC.ident(u, lang)   # quiet: public listings leave out "University not set" (reviewers of applicants still see it)
     if not d: return ""
     inst = f'<span class="idt idt-inst" title="{escape(d["inst"])}">{escape(d["inst"])}</span>' if d["inst"] else ("" if quiet else f'<span class="idt idt-inst idt-none">{escape(d["none_label"])}</span>')
-    return Markup(f'<span class="idtags">{inst}<span class="idt idt-role idt-{d["role"]}">{escape(d["role_label"])}</span></span>')
+    x = f'<span class="idt xtag">{escape(xtag)}</span>' if xtag else ""   # "Other university" / "Other college" on project cards
+    return Markup(f'<span class="idtags">{inst}<span class="idt idt-role idt-{d["role"]}">{escape(d["role_label"])}</span>{x}</span>')
 templates.env.globals["idtags"] = idtags
 templates.env.globals["base_url"] = BASE_URL.rstrip("/")
 templates.env.globals["names_since"] = datetime(2026, 11, 3, 6, 14)   # full names replaced handles (acd03c9, UTC): only older accounts need the notice
