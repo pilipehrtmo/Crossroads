@@ -3,6 +3,14 @@
 Students find teammates across faculties for competitions, startups, research and side projects.
 Python (FastAPI, Jinja2, SQLModel) with Postgres on Supabase, hosted on Render.
 
+Live site: https://nthu-matchmaker.onrender.com
+
+## Team
+| Member | Main areas |
+| --- | --- |
+| Pilipe Hartomo Yee | Backend, database, matching, verification and security, deployment |
+| Samuel Maryanto | UI/UX and visual design, front-end pages, design audits |
+
 ## Run locally
     python -m venv venv
     venv\Scripts\activate
