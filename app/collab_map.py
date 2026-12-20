@@ -48,6 +48,18 @@ def positions(insts):
     return out
 
 
+_CACHE: dict = {}
+TTL = 120   # seconds: the public page is cheap to serve and at most two minutes behind
+
+
+def cached(s: Session, lang="en"):
+    """build(), reused for TTL seconds per language, so a burst of visitors can't make the server reread every table."""
+    import time
+    hit = _CACHE.get(lang)
+    if hit and time.monotonic() - hit[0] < TTL: return hit[1]
+    m = build(s, lang); _CACHE[lang] = (time.monotonic(), m); return m
+
+
 def build(s: Session, lang="en"):
     from .academics import institution_of_factory
     insts = s.exec(select(Institution).where(Institution.active == True)).all()

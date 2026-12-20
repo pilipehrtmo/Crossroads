@@ -19,4 +19,4 @@ def discover_page(req: Request, user=Depends(me), s: Session = Depends(get_sessi
 @app.get("/map")
 def map_page(req: Request, user=Depends(me), s: Session = Depends(get_session)):
     from . import collab_map as CM
-    return render(req, "map.html", user, m=CM.build(s, pick_lang(req)))
+    return render(req, "map.html", user, m=CM.cached(s, pick_lang(req)))

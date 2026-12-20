@@ -258,7 +258,7 @@ def _save(name, items):
     with Session(engine) as s:
         titles = {_norm(t) for t in s.exec(select(Competition.title)).all()}
         for it in items:
-            if not it.get("title"): continue
+            if not it.get("title") or urlparse(it.get("url") or "").scheme not in ("http", "https"): continue   # only real web links are ever shown
             old = s.exec(select(Competition).where(Competition.url == it["url"])).first()
             if old:
                 if "online" in it and old.source == name and not old.verified_at: old.online, old.online_checked = it["online"], True; s.add(old)
@@ -300,7 +300,7 @@ def prune_expired(today=None):
         saved = set(s.exec(select(SavedItem.item_id).where(SavedItem.kind == "competition")).all())
         linked = {x for x in s.exec(select(Project.competition_id)).all() if x}
         for c in s.exec(select(Competition).where(Competition.source.in_(["bhuntr", "devpost"]) | Competition.source.like("page:%"), Competition.deadline != "", Competition.deadline < cut)).all():
-            if c.verified_at or c.id in saved or c.id in linked: continue
+            if c.verified_at or c.id in saved or c.id in linked or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", c.deadline or ""): continue   # only real dates
             s.delete(c); gone += 1
         s.commit()
     return gone

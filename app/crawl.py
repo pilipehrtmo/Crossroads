@@ -13,7 +13,9 @@ from urllib.parse import urlparse
 import httpx
 
 log = logging.getLogger("crawl")
-UA = "Crossroads/0.1 (student project; lists public competitions and programs for students; contact: nthumatchmaker@gmail.com)"
+from .config import CONTACT_EMAIL
+UA = f"Crossroads/0.1 (student project; lists public competitions and programs for students; contact: {CONTACT_EMAIL})"
+MAX_HOPS = 5
 OPTOUT_BUILTIN: set[str] = set()   # hosts whose owners asked us to stop (none so far)
 OPTOUT = OPTOUT_BUILTIN | {h.strip().lower() for h in os.getenv("SCRAPE_OPTOUT", "").split(",") if h.strip()}
 ROBOTS_TTL = timedelta(hours=6)
@@ -22,6 +24,9 @@ _cooling: dict[str, datetime] = {}                  # host -> until when we leav
 
 class Refused(RuntimeError):
     """The site told us not to read this page now (robots.txt, opt-out, rate limit)."""
+
+class Unreachable(Refused):
+    """The site could not be reached at all (its robots.txt didn't answer)."""
 
 def host(url: str) -> str:
     return (urlparse(url).hostname or "").lower()
@@ -36,7 +41,7 @@ def _robots_for(url: str, get=None):
     if hit and datetime.utcnow() - hit[0] < ROBOTS_TTL: return hit[1]
     get = get or (lambda u: httpx.get(u, headers={"User-Agent": UA}, timeout=15, follow_redirects=True))
     try: r = get(f"{key}/robots.txt")
-    except httpx.HTTPError as e: raise Refused(f"could not reach {p.netloc} ({type(e).__name__})")
+    except httpx.HTTPError as e: raise Unreachable(f"could not reach {p.netloc} ({type(e).__name__})")
     if r.status_code >= 500: val = False
     elif r.status_code >= 400: val = True
     else:
@@ -62,16 +67,24 @@ def crawl_delay(url: str, default: float = 1.0) -> float:
         except Exception: d = None
     return max(default, float(d or 0))
 
-def fetch(url: str, client=None, timeout: float = 25, **kw):
-    """GET a page we are allowed to read. Raises Refused if we may not, httpx errors otherwise."""
-    if not allowed(url): raise Refused(f"{host(url)}: robots.txt, an opt-out or a rate limit says not now")
+def fetch(url: str, client=None, timeout: float = 25, robots_get=None, **kw):
+    """GET a page we are allowed to read, following redirects ourselves so that every hop (often another host) passes
+    the same checks. Raises Refused if we may not read a hop, httpx errors otherwise."""
+    from urllib.parse import urljoin
     headers = {"User-Agent": UA, "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8"} | kw.pop("headers", {})
-    r = (client.get if client else httpx.get)(url, headers=headers, timeout=timeout, follow_redirects=True, **kw)
-    if r.status_code in (429, 503):
-        _cooling[host(url)] = datetime.utcnow() + timedelta(hours=1)
-        raise Refused(f"{host(url)} asked us to slow down (HTTP {r.status_code}); resting for an hour")
-    r.raise_for_status()
-    return r
+    get = client.get if client else httpx.get
+    for _ in range(MAX_HOPS + 1):
+        if urlparse(url).scheme not in ("http", "https"): raise Refused(f"not a web address: {url[:60]}")
+        if not allowed(url, robots_get): raise Refused(f"{host(url)}: robots.txt, an opt-out or a rate limit says not now")
+        r = get(url, headers=headers, timeout=timeout, follow_redirects=False, **kw)
+        if r.status_code in (301, 302, 303, 307, 308) and r.headers.get("location"):
+            url = urljoin(url, r.headers["location"]); kw.pop("params", None); continue
+        if r.status_code in (429, 503):
+            _cooling[host(url)] = datetime.utcnow() + timedelta(hours=1)
+            raise Refused(f"{host(url)} asked us to slow down (HTTP {r.status_code}); resting for an hour")
+        r.raise_for_status()
+        return r
+    raise Refused(f"too many redirects from {host(url)}")
 
 def pause(url: str):
     time.sleep(crawl_delay(url))

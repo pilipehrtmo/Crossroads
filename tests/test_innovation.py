@@ -30,7 +30,7 @@ def accept(s, uid, role):
 @pytest.fixture()
 def w():
     init_db()
-    from app.main import HITS; HITS.clear()
+    from app.main import HITS; HITS.clear(); CM._CACHE.clear()
     with Session(engine) as s:
         for t in (Notification, CandidateDismiss, Milestone, TeamTask, SavedItem, Invitation, Block, Report, Application, Role, Project, Affiliation, Competition, User):
             for row in s.exec(select(t)).all(): s.delete(row)
@@ -293,3 +293,26 @@ def test_journey_is_for_the_team_and_owner_must_be_on_it(w):
     with Session(engine) as s:
         m = s.exec(select(Milestone).where(Milestone.title == "Field test")).first()
         assert m and m.owner_id == 0                                             # eve is not on the team
+
+
+def test_claim_is_at_most_once(w):
+    with Session(engine) as s:
+        m = Milestone(project_id=w["pr"], title="x", due="2020-01-01"); s.add(m); s.commit(); s.refresh(m)
+        now = datetime.utcnow()
+        assert JR.claim(s, Milestone, m.id, "late_at", now) is True
+        assert JR.claim(s, Milestone, m.id, "late_at", now) is False        # a second, overlapping run gets nothing
+
+
+def test_weekly_summary_not_repeated_within_the_week(w):
+    with Session(engine) as s:
+        s.add(TeamTask(project_id=w["pr"], title="Buy sensors", done=True, done_at=datetime.utcnow())); s.commit()
+    assert JR.weekly_summary() == 1 and JR.weekly_summary() == 0
+
+
+def test_map_is_cached_briefly(w):
+    CM._CACHE.clear()
+    with Session(engine) as s:
+        a = CM.cached(s); s.add(Application(user_id=w["dina"], role_id=w["env"], status="pending")); s.commit()
+        assert CM.cached(s) is a                                            # same object inside the window
+    CM._CACHE.clear()
+    with Session(engine) as s: assert CM.cached(s)["edges"]

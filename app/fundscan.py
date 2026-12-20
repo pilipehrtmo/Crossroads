@@ -79,11 +79,12 @@ def check_program(p, client, today=None):
     now = datetime.utcnow()
     from . import crawl
     try:
-        if not crawl.allowed(p.url, get=lambda u: client.get(u, headers={"User-Agent": crawl.UA}, timeout=15, follow_redirects=True)):
-            p.check_status, p.check_note, p.checked_at = "skipped", "Not opened: the site's robots.txt or its owner asked automatic readers not to.", now
+        rg = lambda u: client.get(u, headers={"User-Agent": crawl.UA}, timeout=15, follow_redirects=True)
+        try: r = crawl.fetch(p.url, client=client, robots_get=rg)
+        except crawl.Unreachable: raise
+        except crawl.Refused:
+            p.check_status, p.check_note, p.checked_at = "skipped", "Not opened: the site's robots.txt or its owner asked automatic readers not to, or it asked us to slow down.", now
             return "skipped"
-        r = client.get(p.url, headers={"User-Agent": crawl.UA, "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8"}, timeout=25, follow_redirects=True)
-        if r.status_code >= 400: raise httpx.HTTPError(f"HTTP {r.status_code}")
         text = page_text(r.text[:3_000_000])
     except Exception as e:
         p.check_status, p.check_note, p.checked_at = "unreachable", f"Could not open the official page ({type(e).__name__}).", now

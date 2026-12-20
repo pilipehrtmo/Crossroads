@@ -9,11 +9,13 @@ completion confirmed by members); nothing here marks progress on its own. Daily 
 Weekly (weekly_summary, Mondays): a short summary to each team that did something or has something due.
 Each notice is sent once (timestamps on the row), so a restart or a second run never repeats it.
 """
+import logging
 from datetime import datetime, timedelta, date
 from sqlmodel import Session, select
 from .db import engine
-from .models import Project, Role, Application, Milestone, TeamTask, User
+from .models import Project, Role, Application, Milestone, TeamTask, User, Notification
 
+log = logging.getLogger("journey")
 STAGES = [("discover", "Discovery"), ("form", "Team formation"), ("plan", "Planning"), ("run", "Execution"), ("done", "Completion")]
 
 
@@ -88,26 +90,40 @@ def journey(s, pr, user, ti, tasks=None):
 
 
 # ---------- automatic reminders (scheduled in main.py) ----------
+def claim(s, model, rid, col, now, also=None):
+    """Mark a notice as sent before sending it, in one conditional UPDATE: only the run whose UPDATE changed the row
+    sends, so two overlapping runs (a restart catch-up and the daily job) can never both send. At most once."""
+    from sqlalchemy import update
+    tbl = model.__table__
+    vals = {col: now}
+    if also: vals[also] = __import__("sqlalchemy").func.coalesce(getattr(tbl.c, also), now)
+    r = s.exec(update(tbl).where(tbl.c.id == rid, getattr(tbl.c, col) == None).values(**vals))
+    s.commit()
+    return r.rowcount == 1
+
+
 def run_reminders(today=None):
     from .notify import notify
     today = today or today_tw(); now = datetime.utcnow(); sent = 0
     with Session(engine) as s:
         for m in s.exec(select(Milestone).where(Milestone.done == False, Milestone.due != "")).all():
+          try:
             pr = s.get(Project, m.project_id); d = _d(m.due)
             if not pr or not d or pr.status == "completed" or (pr.origin or "real") != "real": continue
             link = f"/projects/{pr.id}#ms-{m.id}"   # one link per milestone, so two notices never merge into one
             if d < today and not m.late_at:
-                notify(s, team_ids(s, pr), "milestone", f"Overdue on {pr.title}: “{m.title}” was due {m.due}. Tick it off if it's done, or set a new date.", link, pr.id)
-                m.late_at = now; m.soon_at = m.soon_at or now; s.add(m); s.commit(); sent += 1
+                if not claim(s, Milestone, m.id, "late_at", now, also="soon_at"): continue
+                notify(s, team_ids(s, pr), "milestone", f"Overdue on {pr.title}: “{m.title}” was due {m.due}. Tick it off if it's done, or set a new date.", link, pr.id); sent += 1
             elif 0 <= (d - today).days <= 2 and not m.soon_at:
-                notify(s, team_ids(s, pr), "milestone", f"Coming up on {pr.title}: “{m.title}” is due {m.due}.", link, pr.id)
-                m.soon_at = now; s.add(m); s.commit(); sent += 1
+                if not claim(s, Milestone, m.id, "soon_at", now): continue
+                notify(s, team_ids(s, pr), "milestone", f"Coming up on {pr.title}: “{m.title}” is due {m.due}.", link, pr.id); sent += 1
+          except Exception as e: s.rollback(); log.error("milestone reminder %s failed: %s", m.id, e)   # one bad row never stops the rest
         for pr in s.exec(select(Project).where(Project.status != "completed", Project.wrapup_at == None)).all():
             if (pr.origin or "real") != "real": continue
             ms = s.exec(select(Milestone).where(Milestone.project_id == pr.id)).all()
             if ms and all(x.done for x in ms) and len(team_ids(s, pr)) > 1:
-                notify(s, [pr.owner_id], "milestone", f"Every milestone on {pr.title} is done. Ready to mark it complete and record what each person did?", f"/projects/{pr.id}#complete", pr.id)
-                pr.wrapup_at = now; s.add(pr); s.commit(); sent += 1
+                if not claim(s, Project, pr.id, "wrapup_at", now): continue
+                notify(s, [pr.owner_id], "milestone", f"Every milestone on {pr.title} is done. Ready to mark it complete and record what each person did?", f"/projects/{pr.id}#complete", pr.id); sent += 1
     return sent
 
 
@@ -125,6 +141,8 @@ def weekly_summary(now=None):
             nxt = [m for m in s.exec(select(Milestone).where(Milestone.project_id == pr.id, Milestone.done == False, Milestone.due != "")).all() if _d(m.due)]
             nxt.sort(key=lambda m: m.due)
             if not (tdone or mdone or nxt): continue
+            if s.exec(select(Notification.id).where(Notification.project_id == pr.id, Notification.kind == "teamweek",
+                                                   Notification.created > now - timedelta(days=6))).first(): continue   # already sent this week
             bits = []
             if tdone or mdone: bits.append(f"{tdone} checklist item{'s' if tdone != 1 else ''} and {mdone} milestone{'s' if mdone != 1 else ''} done this week")
             if nxt: bits.append(f"next: “{nxt[0].title}” due {nxt[0].due}")

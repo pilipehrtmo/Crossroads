@@ -189,3 +189,46 @@ def test_scraped_text_is_shown_as_short_attributed_excerpt():
     assert comp_source(c) == "獎金獵人 bhuntr.com"
     own = Competition(title="t", url="u", source="curated", description=long)
     assert not scraped(own) and comp_excerpt(own) == long.strip()
+
+
+class RR(R):
+    def __init__(self, code=200, text="", loc=None):
+        super().__init__(code, text); self.headers = {"location": loc} if loc else {}
+
+
+def test_redirect_to_a_blocked_site_is_not_followed(monkeypatch):
+    crawl._robots["https://a.tw"] = (datetime.utcnow(), True)
+    crawl._robots["https://b.tw"] = (datetime.utcnow(), robots_parser("User-agent: *\nDisallow: /\n"))
+    seen = []
+    def get(u, **k):
+        seen.append(u); assert k["follow_redirects"] is False
+        return RR(302, loc="https://b.tw/x") if "a.tw" in u else RR(200, "secret")
+    monkeypatch.setattr(crawl.httpx, "get", get)
+    with pytest.raises(crawl.Refused): crawl.fetch("https://a.tw/start")
+    assert seen == ["https://a.tw/start"]                      # b.tw was never opened
+
+
+def test_allowed_redirect_is_followed_and_loops_stop(monkeypatch):
+    crawl._robots["https://a.tw"] = (datetime.utcnow(), True)
+    monkeypatch.setattr(crawl.httpx, "get", lambda u, **k: RR(301, loc="/next") if u.endswith("/start") else RR(200, "ok"))
+    assert crawl.fetch("https://a.tw/start").text == "ok"
+    monkeypatch.setattr(crawl.httpx, "get", lambda u, **k: RR(302, loc="/loop"))
+    with pytest.raises(crawl.Refused): crawl.fetch("https://a.tw/loop")
+
+
+def test_only_web_links_are_saved(db):
+    assert scraper._save("page:x", [dict(title="Bad link contest", url="javascript:alert(1)", deadline=""),
+                                    dict(title="Mail contest", url="mailto:a@b.tw", deadline="")]) == 0
+
+
+def test_prune_never_touches_free_text_dates(db):
+    with Session(engine) as s:
+        s.add(Competition(title="Devpost thing", url="https://d/1", source="devpost", deadline="Dec 01 - Jan 15, 2027")); s.commit()
+    assert scraper.prune_expired(date(2027, 6, 1)) == 0
+
+
+def test_funding_site_that_is_down_is_unreachable_not_skipped():
+    def handler(req): raise httpx.ConnectError("down")
+    p = Program(key="t2", name="T2", url="https://down.tw/apply")
+    with httpx.Client(transport=httpx.MockTransport(handler)) as c:
+        assert fundscan.check_program(p, c) == "unreachable"
