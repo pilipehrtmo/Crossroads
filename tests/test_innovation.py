@@ -101,6 +101,11 @@ def test_requirement_change_and_profile_change_update_the_list(w):
     assert set(names(comps(w["pr"]))) == {"dina", "cara"}
 
 
+def test_people_who_already_applied_are_not_suggested_again(w):
+    with Session(engine) as s: s.add(Application(user_id=w["dina"], role_id=w["env"], status="pending")); s.commit()
+    assert comps(w["pr"]) == []
+
+
 def test_unavailable_blocked_and_dismissed_people_drop_out(w):
     with Session(engine) as s:
         d = s.get(User, w["dina"]); d.open_to_join = False; s.add(d); s.commit()

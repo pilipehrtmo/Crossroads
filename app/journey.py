@@ -44,14 +44,17 @@ def journey(s, pr, user, ti, tasks=None):
     done_ms = [m for m in ms if m.done]
     flags = {
         "discover": bool(members),
-        "form": bool(members) and not open_seats,
+        "form": bool(members) and (not open_seats or bool(dated)),   # a team that has started planning has formed, even with a seat still open
         "plan": bool(dated),
         "run": bool(ms) and len(done_ms) == len(ms),
         "done": pr.status == "completed",
     }
     if flags["done"]: flags = {k: True for k in flags}
-    cur = next((k for k, _ in STAGES if not flags[k]), None)
-    stages = [dict(key=k, label=l, state="done" if flags[k] else ("current" if k == cur else "todo")) for k, l in STAGES]
+    cur = next((k for k, _ in STAGES if not flags[k]), None)   # stages are passed in order: the first one not reached is current
+    seen_cur = False; stages = []
+    for k, l in STAGES:
+        if k == cur: seen_cur = True
+        stages.append(dict(key=k, label=l, state="current" if k == cur else ("todo" if seen_cur else "done")))
     rows = []
     for m in ms:
         d = _d(m.due); late = bool(d and not m.done and d < today); soon = bool(d and not m.done and 0 <= (d - today).days <= 2)

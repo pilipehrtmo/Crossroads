@@ -6,7 +6,7 @@
 <p class="muted fine">Lines show counts only, never names. A university's student count is shown from 3 up. Points sit at each university's city; Kinmen is shown in a small box, not to scale.</p>
 <p class="muted fine map-legend"><span class="lg lg-team"></span> joined a team <span class="lg lg-app"></span> applied only <span class="lg lg-on"></span> university with activity</p></div>
 <figure class="map-fig"><svg id="cmap" viewBox="0 0 {{ m.W }} {{ m.H }}" role="img" aria-label="Map of Taiwan with {{ m.totals.universities }} active universities and {{ m.edges|length }} cross-university links">
-<defs><radialGradient id="mglow"><stop offset="0" stop-color="var(--glow1)" stop-opacity=".9"/><stop offset="1" stop-color="var(--glow1)" stop-opacity="0"/></radialGradient></defs>
+<defs><radialGradient id="mglow"><stop offset="0" stop-color="#f2c36b" stop-opacity=".55"/><stop offset="1" stop-color="#f2c36b" stop-opacity="0"/></radialGradient></defs>
 <path class="m-land" d="{{ m.outline }}"/>
 {% if m.inset %}<rect class="m-inset" x="14" y="196" width="60" height="52" rx="8"/><text class="m-inset-t" x="44" y="242" text-anchor="middle">Kinmen</text>{% endif %}
 {% for e in m.edges %}<path class="m-edge {{ 'is-team' if e.team else 'is-app' }}" d="{{ e.d }}" style="stroke-width:{{ e.w }}" tabindex="0" data-tip="{{ e.team }} team{{ 's' if e.team != 1 }} formed · {{ e.applied }} application{{ 's' if e.applied != 1 }}{% if e.done %} · {{ e.done }} completed{% endif %}"/>{% endfor %}

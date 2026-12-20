@@ -50,6 +50,8 @@ def complements(s: Session, pr, gap, limit=SHOW, lang="en"):
     seats = [r for r in s.exec(select(Role).where(Role.project_id == pr.id)).all() if not r.filled and not r.advisor]
     if not seats: return []
     dismissed = set(s.exec(select(CandidateDismiss.user_id).where(CandidateDismiss.project_id == pr.id)).all())
+    applied = set(s.exec(select(Application.user_id).join(Role, Role.id == Application.role_id)
+                         .where(Role.project_id == pr.id, Application.status == "pending")).all())   # already under a seat, waiting for the lead
     invited = {(i.role_id, i.user_id): i for i in s.exec(select(Invitation).where(Invitation.project_id == pr.id)).all()}
     owner = s.get(User, pr.owner_id)
     lead_inst = institution_of_factory(s)(owner)
@@ -57,7 +59,7 @@ def complements(s: Session, pr, gap, limit=SHOW, lang="en"):
     team_have = gap.get("have") or []
     out = []
     for u, ui in eligible_people(s, pr):
-        if u.id in dismissed: continue
+        if u.id in dismissed or u.id in applied: continue
         mine = set(SK.tags(u.skills or ""))
         fills_must = [t for t in missing_must if t in mine]
         fills_nice = [t for t in missing_nice if t in mine]
@@ -87,6 +89,7 @@ def complements(s: Session, pr, gap, limit=SHOW, lang="en"):
 
 T = {
     "must": {"en": "Brings {x}: no one on your team has it yet", "zh": "帶來團隊目前沒有的必備技能：{x}"},
+    "musts": {"en": "Brings {x}: no one on your team has them yet", "zh": "帶來團隊目前沒有的必備技能：{x}"},
     "nice": {"en": "Also adds {x} (nice to have)", "zh": "另外帶來加分技能：{x}"},
     "seat": {"en": "Fits your {seat} seat: {n} of {m} must-have skills", "zh": "適合「{seat}」職位：符合 {m} 項必備技能中的 {n} 項"},
     "uni": {"en": "From another university", "zh": "來自其他大學"},
@@ -97,7 +100,7 @@ def _t(k, lang, **kw): return T[k]["zh" if lang == "zh" else "en"].format(**kw)
 def reasons(fills_must, fills_nice, seat, c, other_uni, lang="en"):
     """Plain sentences built only from the data above."""
     out = []
-    if fills_must: out.append(_t("must", lang, x=", ".join(fills_must)))
+    if fills_must: out.append(_t("must" if len(fills_must) == 1 else "musts", lang, x=", ".join(fills_must)))
     if fills_nice: out.append(_t("nice", lang, x=", ".join(fills_nice)))
     if c["must"]: out.append(_t("seat", lang, seat=seat.name, n=len(c["must_have"]), m=len(c["must"])))
     if other_uni: out.append(_t("uni", lang))

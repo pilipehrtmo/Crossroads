@@ -1542,11 +1542,11 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 @media (max-width:820px){.map-wrap{grid-template-columns:1fr}}
 .map-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1rem 0}.map-stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.6rem .7rem}
 .map-stats dt{font-size:.78rem;color:var(--mut)}.map-stats dd{margin:0;font:700 1.6rem/1.1 "Bricolage Grotesque",sans-serif}
-.map-fig{margin:0;background:var(--hero1);border-radius:18px;padding:1rem;position:relative}
+.map-fig{--m-gold:#f2c36b;--m-lav:#c79bf2;margin:0;background:#3d1a63;border-radius:18px;padding:1rem;position:relative}
 #cmap{width:100%;height:auto;display:block;max-height:78vh}
 .m-land{fill:#ffffff14;stroke:#ffffff40;stroke-width:1.1}.m-inset{fill:none;stroke:#ffffff40;stroke-dasharray:3 3}.m-inset-t{fill:#ffffffaa;font-size:11px}
-.m-node{fill:#ffffff55}.m-node.is-on{fill:var(--glow3);stroke:#fff;stroke-width:1.2;cursor:pointer}.m-halo{pointer-events:none}
-.m-edge{fill:none;stroke-linecap:round;cursor:pointer}.m-edge.is-team{stroke:var(--glow3);opacity:.9}.m-edge.is-app{stroke:var(--glow1);opacity:.7;stroke-dasharray:4 4}
+.m-node{fill:#ffffff55}.m-node.is-on{fill:var(--m-gold);stroke:#fff;stroke-width:1.2;cursor:pointer}.m-halo{pointer-events:none}
+.m-edge{fill:none;stroke-linecap:round;cursor:pointer}.m-edge.is-team{stroke:var(--m-gold);opacity:.9}.m-edge.is-app{stroke:var(--m-lav);opacity:.7;stroke-dasharray:4 4}
 .m-edge.sel,.m-edge:hover,.m-node.sel{filter:drop-shadow(0 0 4px #fff)}.m-edge:focus,.m-node:focus{outline:none;filter:drop-shadow(0 0 5px #fff)}
 .map-tip{margin:.6rem 0 0;color:#fff;font-size:.9rem;min-height:1.4em}
 .map-legend .lg{display:inline-block;width:18px;height:3px;vertical-align:middle;margin:0 .25rem 0 .6rem;border-radius:2px}.lg-team{background:#f2c36b}.lg-app{background:repeating-linear-gradient(90deg,#c79bf2 0 4px,transparent 4px 8px)}.lg-on{width:8px!important;height:8px!important;border-radius:50%!important;background:#f2c36b}

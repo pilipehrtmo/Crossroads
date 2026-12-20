@@ -17,6 +17,7 @@ from . import foryou as FY
 
 T = {
     "fill": {"en": "Your {x} is a skill this team doesn't have yet", "zh": "你的「{x}」是這個團隊目前沒有的技能"},
+    "fills": {"en": "Your {x} are skills this team doesn't have yet", "zh": "你的「{x}」是這個團隊目前沒有的技能"},
     "have": {"en": "Uses your {x}", "zh": "用得到你的 {x}"},
     "role": {"en": "A role you said you want", "zh": "是你想擔任的角色"},
     "interest": {"en": "Related to your interest in {x}", "zh": "和你感興趣的「{x}」相關"},
@@ -81,7 +82,7 @@ def discover(s: Session, user, lang="en", limit=12):
         if best is None: continue
         score, r, has, fills, role, must, nice = best
         why = []
-        if fills: why.append(_t("fill", lang, x=", ".join(fills)))
+        if fills: why.append(_t("fill" if len(fills) == 1 else "fills", lang, x=" and ".join(fills) if len(fills) == 2 else ", ".join(fills)))
         rest = [t for t in has if t not in fills]
         if rest: why.append(_t("have", lang, x=", ".join(rest)))
         if role: why.append(_t("role", lang))
