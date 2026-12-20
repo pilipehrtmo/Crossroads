@@ -245,7 +245,7 @@ def delete_remark(rid: int, next: str = Form(""), user=Depends(me), s: Session =
     return go(next if re.fullmatch(r"/docs/\d+(\?v=\d+)?", next) else f"/projects/{x.project_id}#supervision")
 
 @app.post("/projects/{pid}/milestones", dependencies=[limited("milestone", 60, 3600)])
-def add_milestone(pid: int, title: str = Form(""), due: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
+def add_milestone(pid: int, title: str = Form(""), due: str = Form(""), owner: int = Form(0), back: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
     if not user: return go("/login")
     pr = s.get(Project, pid)
     if not pr: raise HTTPException(404)
@@ -254,11 +254,12 @@ def add_milestone(pid: int, title: str = Form(""), due: str = Form(""), user=Dep
     if days_left(due) is None: due = ""
     count = len(s.exec(select(Milestone.id).where(Milestone.project_id == pid)).all())
     if title and (r["team"] or r["adv"]) and count < 40:
-        s.add(Milestone(project_id=pid, title=title, due=due, created_by=user.id)); s.commit()
-    return go(f"/projects/{pid}#milestones")
+        ppl = people(s, pr)
+        s.add(Milestone(project_id=pid, title=title, due=due, created_by=user.id, owner_id=owner if owner in ppl["team"] else 0)); s.commit()   # only someone on the team can own it
+    return go(f"/projects/{pid}#" + ("journey" if back == "journey" else "milestones"))
 
 @app.post("/milestones/{mid}/{action}")
-def change_milestone(mid: int, action: str, user=Depends(me), s: Session = Depends(get_session)):
+def change_milestone(mid: int, action: str, back: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
     m = s.get(Milestone, mid)
     if not m: raise HTTPException(404)
     pr = s.get(Project, m.project_id)
@@ -268,7 +269,7 @@ def change_milestone(mid: int, action: str, user=Depends(me), s: Session = Depen
         m.done = not m.done; m.done_at = datetime.utcnow() if m.done else None; s.add(m); s.commit()
     elif action == "delete" and (user.id in (m.created_by, pr.owner_id) or user.is_admin):
         s.delete(m); s.commit()
-    return go(f"/projects/{pr.id}#milestones")
+    return go(f"/projects/{pr.id}#" + ("journey" if back == "journey" else "milestones"))
 
 
 # ---------- professor dashboard ----------

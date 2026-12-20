@@ -143,6 +143,7 @@ class Project(SQLModel, table=True):
     institution_id: Optional[int] = Field(default=None, foreign_key="institution.id")
     created: NaiveDatetime = Field(default_factory=datetime.utcnow)
     completed_at: Optional[NaiveDatetime] = None
+    wrapup_at: Optional[NaiveDatetime] = None   # journey.py: "every milestone is done, record the outcome" prompt sent
 
 class Role(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -261,6 +262,9 @@ class Milestone(SQLModel, table=True):  # research progress: a step the team pla
     done_at: Optional[NaiveDatetime] = None
     created_by: int = 0
     created: NaiveDatetime = Field(default_factory=datetime.utcnow)
+    owner_id: int = 0                             # who on the team owns it (0: nobody named)
+    soon_at: Optional[NaiveDatetime] = None       # "due in 2 days" reminder sent (journey.py)
+    late_at: Optional[NaiveDatetime] = None       # overdue notice sent
 
 class Opening(SQLModel, table=True):    # a research position a professor offers to undergraduates
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -452,6 +456,15 @@ class Invitation(SQLModel, table=True):   # a project lead invites a student to 
     status: str = "pending"    # pending / accepted / declined / closed (seat filled or project closed) / withdrawn
     at: NaiveDatetime = Field(default_factory=datetime.utcnow)
     decided_at: Optional[NaiveDatetime] = None
+
+class CandidateDismiss(SQLModel, table=True):   # a lead's "not now" on a suggested teammate: kept off that project's list
+    __tablename__ = "candidate_dismiss"
+    __table_args__ = (UniqueConstraint("project_id", "user_id", name="uq_candidate_dismiss"),)
+    id: Optional[int] = Field(default=None, primary_key=True)
+    project_id: int = Field(foreign_key="project.id", index=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    by_id: int = Field(foreign_key="user.id")
+    at: NaiveDatetime = Field(default_factory=datetime.utcnow)
 
 class Block(SQLModel, table=True):   # blocker never sees invitations, applications or candidates involving blocked (both ways)
     __table_args__ = (UniqueConstraint("blocker_id", "blocked_id", name="uq_block_pair"),)

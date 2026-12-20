@@ -110,10 +110,10 @@ def find_teammates(req: Request, rid: int, college: str = "", degree: str = "", 
 
 
 @app.post("/roles/{rid}/invite/{uid}", dependencies=[limited("invite", 30, 3600)])
-def invite(rid: int, uid: int, message: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
+def invite(rid: int, uid: int, message: str = Form(""), back: str = Form(""), user=Depends(me), s: Session = Depends(get_session)):
     if not user: return go("/login")
     r, pr = seat_for_lead(s, user, rid)
-    back = f"/roles/{rid}/candidates"
+    back = f"/projects/{pr.id}" if back == "project" else f"/roles/{rid}/candidates"   # only these two places, never a free URL
     if not can_invite(user): return go(back + "?n=notverified")
     d = days_left(pr.deadline)
     if r.filled or r.advisor or pr.status != "open" or (d is not None and d < 0): return go(back + "?n=closed")
@@ -137,7 +137,7 @@ def invite(rid: int, uid: int, message: str = Form(""), user=Depends(me), s: Ses
         s.rollback(); return go(back + "?n=already")
     from .notify import notify
     notify(s, [uid], "invite", f"{user.name or user.handle} invited you to the {r.name} seat on {pr.title}", "/activity#invites", pr.id, user.id)
-    return go(back + "?n=invited")
+    return go(back + ("?n=invited#complete-team" if back.startswith("/projects/") else "?n=invited"))
 
 
 @app.post("/invitations/{iid}/{decision}", dependencies=[limited("invdecide", 60, 3600)])
@@ -223,3 +223,18 @@ def for_activity(s, user):
     people = {u.id: u for u in s.exec(select(User).where(User.id.in_(uids or [-1]))).all()}
     row = lambda i, who: dict(i=i, r=roles.get(i.role_id), p=projs.get(i.project_id), who=people.get(who))
     return dict(got=[row(i, i.from_id) for i in got], sent=[row(i, i.user_id) for i in sent])
+
+
+@app.post("/projects/{pid}/complements/{uid}/dismiss", dependencies=[limited("dismiss", 120, 3600)])
+def dismiss_complement(pid: int, uid: int, user=Depends(me), s: Session = Depends(get_session)):
+    """The lead's "Not now" on a suggested teammate: that person is not suggested for this project again."""
+    if not user: return go("/login")
+    pr = s.get(Project, pid)
+    if not pr: raise HTTPException(404)
+    if user.id != pr.owner_id: raise HTTPException(403)
+    from .models import CandidateDismiss
+    if not s.exec(select(CandidateDismiss.id).where(CandidateDismiss.project_id == pid, CandidateDismiss.user_id == uid)).first():
+        s.add(CandidateDismiss(project_id=pid, user_id=uid, by_id=user.id))
+        try: s.commit()
+        except Exception: s.rollback()   # a second click got there first
+    return go(f"/projects/{pid}#complete-team")

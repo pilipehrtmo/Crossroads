@@ -127,6 +127,9 @@ async def lifespan(app):
     sch.add_job(verify_daily, "date", run_date=datetime.now() + timedelta(minutes=3))
     sch.add_job(av_daily, "date", run_date=datetime.now() + timedelta(minutes=6))
     sch.add_job(fundscan.run, "date", run_date=datetime.now() + timedelta(minutes=2))   # set KEEP_AWAKE=0 on Render to let it sleep again
+    from . import journey as JR   # milestone reminders, overdue notices, completion prompts: daily 00:20 UTC (08:20 Taiwan), and soon after start
+    sch.add_job(JR.run_reminders, "cron", hour=0, minute=20); sch.add_job(JR.run_reminders, "date", run_date=datetime.now() + timedelta(minutes=8))
+    sch.add_job(JR.weekly_summary, "cron", day_of_week="mon", hour=1, minute=40)   # each active team's week, Mondays 09:40 Taiwan time
     sch.start()
     yield
     sch.shutdown()
@@ -873,8 +876,8 @@ def delete_account(req: Request, confirm: str = Form(""), user=Depends(me), s: S
                 for a in s.exec(select(Application).where(Application.role_id == r.id)): s.delete(a)
                 s.delete(r)
             purge_project_docs(s, pid)
-            from .models import Invitation as _Inv, Endorsement as _End, Contribution as _Con, TeamTask as _TT
-            for _t in (_Inv, _End, _Con, _TT): s.exec(delete(_t).where(_t.project_id == pid))   # rows that point at the project (Postgres refuses otherwise)
+            from .models import Invitation as _Inv, Endorsement as _End, Contribution as _Con, TeamTask as _TT, CandidateDismiss as _CD
+            for _t in (_Inv, _End, _Con, _TT, _CD): s.exec(delete(_t).where(_t.project_id == pid))   # rows that point at the project (Postgres refuses otherwise)
             s.exec(delete(Remark).where(Remark.project_id == pid)); s.exec(delete(Milestone).where(Milestone.project_id == pid)); s.delete(s.get(Project, pid))
         for a in s.exec(select(Application).where(Application.user_id == user.id)): s.delete(a)
         # Feedback, replies and document versions on other people's projects stay, credited to "Former member",
@@ -907,6 +910,8 @@ def delete_account(req: Request, confirm: str = Form(""), user=Depends(me), s: S
         s.exec(delete(_Aff).where(_Aff.user_id == user.id))
         s.exec(delete(_Bl).where((_Bl.blocker_id == user.id) | (_Bl.blocked_id == user.id)))
         s.exec(delete(_Inv).where((_Inv.user_id == user.id) | (_Inv.from_id == user.id)))
+        from .models import CandidateDismiss as _CD
+        s.exec(delete(_CD).where((_CD.user_id == user.id) | (_CD.by_id == user.id)))
         s.exec(delete(_End).where((_End.from_id == user.id) | (_End.to_id == user.id)))
         for x in s.exec(select(_Con).where(_Con.user_id == user.id)).all(): s.delete(x)
         for x in s.exec(select(Comment).where(Comment.author_id == user.id)).all(): x.author_id = gone; s.add(x)   # already "[deleted]"
@@ -1006,7 +1011,9 @@ def board(req: Request, q: str = "", cat: str = "", kind: str = "", user=Depends
         start = dict(skills=bool(user.skills.strip()), act=applied or posted, joined=joined)
         if all(start.values()): start = None
     fyhint = me_.missing() if user and not user.is_faculty and not user.is_admin else []
-    return render(req, "board.html", user, has_inst=bool(my_inst), start=start, fyhint=fyhint, comp_fy=comp_fy, depts=sorted({DEP.display(r["owner"], pick_lang(req)) for r in rows if r["owner"] and DEP.display(r["owner"], pick_lang(req))}), degs=[k for k in DEP.DEGREES if any(r["owner"] and r["owner"].degree == k for r in rows)], rows=rows, comps=comps, saved_c=saved_ids(s, user, "competition"), comp_cat={c.id: c.category for c in allc}, q=q, cat=cat, cats=cats, kind=kind, kinds=PROJECT_KINDS, soon=soon)
+    from .potential import discover as _disc
+    disc = _disc(s, user, lang, limit=2) if user and not user.is_faculty else []
+    return render(req, "board.html", user, disc=disc, has_inst=bool(my_inst), start=start, fyhint=fyhint, comp_fy=comp_fy, depts=sorted({DEP.display(r["owner"], pick_lang(req)) for r in rows if r["owner"] and DEP.display(r["owner"], pick_lang(req))}), degs=[k for k in DEP.DEGREES if any(r["owner"] and r["owner"].degree == k for r in rows)], rows=rows, comps=comps, saved_c=saved_ids(s, user, "competition"), comp_cat={c.id: c.category for c in allc}, q=q, cat=cat, cats=cats, kind=kind, kinds=PROJECT_KINDS, soon=soon)
 
 RESEARCH_PLAN = [("objectives", 800), ("methodology", 800), ("outcomes", 600)]
 PITCH_FIELDS = [("tagline", 140), ("problem", 600), ("audience", 400), ("solution", 600), ("progress", 600), ("needs", 300), ("metrics", 200)]
@@ -1314,7 +1321,12 @@ def project(req: Request, pid: int, user=Depends(me), s: Session = Depends(get_s
     shr["msg"] = SH.message(pr, shr["seats"], shr["url"], lang)
     from .workspace import tasks_for
     tasks = tasks_for(s, pr, user)
-    return render(req, "project.html", user, tasks=tasks, resp=response_record(s, pr.owner_id), share=shr, members=ti["members"], advisors=ti["advisors"], only_inst=AC.inst_name(only, lang) if only and only > 0 else "", elig_ok=elig[0], elig_msg=elig_msg, n_unis=len(unis), comp_panel=panel(s, pr, user), talks=talks, checks=checks, sup=sup, docsec=docsec, saved=pid in saved_ids(s, user, "project"), err=req.query_params.get("err", "")[:200], insider=insider, accepting=accepting, notice=req.query_params.get("n", ""), pr=pr, owner=owner, is_owner=is_owner, roles=out, gap=ti["gap"], reveal=reveal, mytags=tags(user.skills) if user else set(), days=days,
+    from .complement import complements
+    comps_people = complements(s, pr, ti["gap"], lang=lang) if is_owner else []
+    from .invites import can_invite
+    from .journey import journey
+    jr = journey(s, pr, user, ti, tasks) if insider else None
+    return render(req, "project.html", user, tasks=tasks, comps_people=comps_people, can_inv=bool(user and can_invite(user)), jr=jr, resp=response_record(s, pr.owner_id), share=shr, members=ti["members"], advisors=ti["advisors"], only_inst=AC.inst_name(only, lang) if only and only > 0 else "", elig_ok=elig[0], elig_msg=elig_msg, n_unis=len(unis), comp_panel=panel(s, pr, user), talks=talks, checks=checks, sup=sup, docsec=docsec, saved=pid in saved_ids(s, user, "project"), err=req.query_params.get("err", "")[:200], insider=insider, accepting=accepting, notice=req.query_params.get("n", ""), pr=pr, owner=owner, is_owner=is_owner, roles=out, gap=ti["gap"], reveal=reveal, mytags=tags(user.skills) if user else set(), days=days,
                   comp=s.get(Competition, pr.competition_id) if pr.competition_id else None)
 
 @app.get("/projects/{pid}/onepager")
@@ -1345,6 +1357,8 @@ def delete_project(pid: int, user=Depends(me), s: Session = Depends(get_session)
             s.delete(r)
         from .docs import purge_project_docs
         purge_project_docs(s, pid)   # files in storage, versions, review requests, history, notifications
+        from .models import CandidateDismiss as _CD
+        s.exec(delete(_CD).where(_CD.project_id == pid))
         s.exec(delete(Remark).where(Remark.project_id == pid)); s.exec(delete(Milestone).where(Milestone.project_id == pid)); s.delete(pr); s.commit()
     return go("/")
 
@@ -1828,5 +1842,5 @@ def admin_act(req: Request, action: str, oid: int, user=Depends(me), s: Session 
     s.commit(); return go("/admin")
 
 from . import advisor   # noqa: E402,F401  research supervision, professor dashboard, research positions (registers its routes on app)
-from . import notify, docs, opps, profverify, tour, onboard, whatsnew, reputation, invites, studentverify, alerts, analytics, share, workspace, mfa, verifyadmin   # notifications, research documents, competitions and saved items (after advisor: they use its rules)
+from . import notify, docs, opps, profverify, tour, onboard, whatsnew, reputation, invites, studentverify, alerts, analytics, share, workspace, mfa, verifyadmin, explore   # notifications, research documents, competitions and saved items (after advisor: they use its rules)
 
