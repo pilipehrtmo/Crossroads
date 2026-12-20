@@ -77,8 +77,12 @@ def deadline_dates(text):
 def check_program(p, client, today=None):
     """Check one program in place. Returns a short note for the log."""
     now = datetime.utcnow()
+    from . import crawl
     try:
-        r = client.get(p.url, headers={"User-Agent": UA, "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8"}, timeout=25, follow_redirects=True)
+        if not crawl.allowed(p.url, get=lambda u: client.get(u, headers={"User-Agent": crawl.UA}, timeout=15, follow_redirects=True)):
+            p.check_status, p.check_note, p.checked_at = "skipped", "Not opened: the site's robots.txt or its owner asked automatic readers not to.", now
+            return "skipped"
+        r = client.get(p.url, headers={"User-Agent": crawl.UA, "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8"}, timeout=25, follow_redirects=True)
         if r.status_code >= 400: raise httpx.HTTPError(f"HTTP {r.status_code}")
         text = page_text(r.text[:3_000_000])
     except Exception as e:

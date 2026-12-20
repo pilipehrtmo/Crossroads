@@ -348,6 +348,18 @@ templates.env.globals["idtags"] = idtags
 templates.env.globals["base_url"] = BASE_URL.rstrip("/")
 templates.env.globals["names_since"] = datetime(2026, 11, 3, 6, 14)   # full names replaced handles (acd03c9, UTC): only older accounts need the notice
 templates.env.globals["on_catalog"] = AC.on_catalog
+SOURCE_NAMES = {"bhuntr": "獎金獵人 bhuntr.com", "devpost": "Devpost", "curated": "Crossroads team", "admin": "Crossroads team"}
+def comp_source(c):   # where a competition was listed, in words people recognise
+    src = c.source or ""
+    return SOURCE_NAMES.get(src) or (src[5:] if src.startswith("page:") else src or "Unknown")
+def scraped(c): return (c.source or "") in ("bhuntr", "devpost") or (c.source or "").startswith("page:")
+def comp_excerpt(c, n=120):
+    """Text copied from someone else's page is shown only as a short, attributed excerpt; our own text in full."""
+    d = (c.description or "").strip()
+    if not scraped(c) or len(d) <= n: return d
+    cut = d[:n].rsplit(" ", 1)[0] if " " in d[:n] else d[:n]
+    return cut.rstrip("，,、；;：: ") + "…"
+templates.env.globals.update(comp_source=comp_source, comp_excerpt=comp_excerpt, scraped=scraped)
 
 def name_handles():   # one-time: users who still have a random "student-xxxxxx" address get one made from their name
     with Session(engine) as s:

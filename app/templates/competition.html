@@ -2,10 +2,10 @@
 <p class="crumb"><a href="/#comps">← Competitions &amp; grants</a></p>
 <section class="card comphead"><div class="comp-top"><span class="pill cat">{{ c.category }}</span><span class="badge cst cst-{{ st[0] }}">{{ st[1] }}{% if st[0] == "closing" %} · {{ st[2] }}d{% endif %}</span></div>
 <h1>{{ c.title }}</h1>
-{% if c.description %}<p class="lead">{{ c.description }}</p>{% endif %}
+{% if c.description %}<p class="lead">{% if scraped(c) %}<q>{{ comp_excerpt(c, 160) }}</q> <span class="muted fine">— {{ comp_source(c) }}</span>{% else %}{{ c.description }}{% endif %}</p>{% endif %}
 <dl class="cfacts"><div><dt>Dates</dt><dd>{{ c.deadline or "Date not confirmed" }}</dd></div>
 <div><dt>Status</dt><dd>{% if st[0] == "past" %}This event has ended.{% elif st[0] == "unknown" %}We don't have a confirmed date. Check the official site.{% elif st[0] == "closing" %}Ends in {{ st[2] }} days.{% else %}{{ st[2] }} days to go.{% endif %}</dd></div>
-<div><dt>Listed from</dt><dd>{{ "Added by an admin" if c.source == "admin" else (c.source or "Unknown") }}{% if c.needs_review %} · not checked by an admin yet{% endif %}</dd></div>
+<div><dt>Listed from</dt><dd>{{ comp_source(c) }}{% if scraped(c) %} · collected automatically from a public page that allows it (robots.txt); the full details stay on the official site{% endif %}</dd></div>
 <div><dt>Last verified</dt><dd>{% if c.verified_at %}{{ c.verified_at.strftime("%Y-%m-%d") }}{% else %}Not verified yet{% endif %}</dd></div></dl>
 <p class="muted fine">Eligibility, requirements and the exact timeline are on the official site. We only show what we could confirm, so read the rules there before you register.</p>
 <div class="acts"><a class="btn" href="{{ c.url }}" target="_blank" rel="noopener">Official site&nbsp;↗</a>

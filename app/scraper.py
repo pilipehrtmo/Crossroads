@@ -20,7 +20,8 @@ from sqlmodel import Session, select
 from .db import engine
 from .models import Competition, SourcePage, ScrapeLog, ScrapeSeen, SavedItem
 from .config import NTHU_PAGES
-UA = "Crossroads/0.1 (student project; lists competitions for NTHU students)"
+from . import crawl
+UA = crawl.UA
 HDRS = {"User-Agent": UA, "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8"}
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("scraper")
@@ -42,21 +43,16 @@ KEYWORDS = ["競賽", "比賽", "徵件", "徵稿", "徵選", "黑客松", "挑�
 NOT = ["講座", "說明會", "工作坊", "座談", "演講", "分享會", "成果展", "獎學金", "榮獲", "獲獎", "得獎", "奪", "恭喜", "賀", "成果", "頒獎", "名單", "結果", "公告得獎", "scholarship", "winners", "congrat"]
 
 def allowed(url: str) -> bool:
-    """robots.txt says we may read this page (RFC 9309: no robots.txt (4xx) means allowed; a server error means not now)."""
-    p = urlparse(url)
-    try: r = httpx.get(f"{p.scheme}://{p.netloc}/robots.txt", headers=HDRS, timeout=15, follow_redirects=True)
-    except httpx.HTTPError as e: raise RuntimeError(f"could not reach {p.netloc} ({type(e).__name__})")
-    if r.status_code >= 500: return False
-    if r.status_code >= 400: return True
-    parser = rp.RobotFileParser(); parser.parse(r.text.splitlines())
-    return parser.can_fetch(UA, url)
+    """robots.txt, the opt-out list and any rate limit allow reading this page (see crawl.py)."""
+    return crawl.allowed(url)
 
 def is_competition(text: str) -> bool:
     t = text.lower()
     return len(text) >= 6 and any(k.lower() in t for k in KEYWORDS) and not any(k.lower() in t for k in NOT)
 
 def get(url, **kw):
-    r = httpx.get(url, headers=HDRS, timeout=25, follow_redirects=True, **kw); r.raise_for_status(); return r
+    """Every page goes through crawl.fetch: robots.txt, opt-out and 429/503 are checked on each URL, not only the first."""
+    return crawl.fetch(url, **kw)
 
 # ---------- devpost ----------
 TW_PLACE = re.compile(r"taiwan|taipei|hsinchu|taichung|tainan|kaohsiung|taoyuan|台灣|臺灣|台北|臺北|新竹|台中|臺中|台南|臺南|高雄|桃園", re.I)
@@ -66,7 +62,7 @@ def devpost_ok(h):
     return not h.get("invite_only") and (bool(re.search(r"\bonline\b", loc, re.I)) or bool(TW_PLACE.search(loc)))
 DEVPOST_URLS = set()   # the hackathons that qualified on this run, for pruning older entries
 def devpost():
-    r = httpx.get("https://devpost.com/api/hackathons", params=[("status[]", "upcoming"), ("status[]", "open")], headers=HDRS, timeout=20)
+    r = crawl.fetch("https://devpost.com/api/hackathons", params=[("status[]", "upcoming"), ("status[]", "open")], timeout=20)
     DEVPOST_URLS.clear()
     for h in r.json().get("hackathons", []):
         if not devpost_ok(h): continue
@@ -108,6 +104,7 @@ def page_items(page):
         if url in seen: continue                 # looked at before and left out (deadline passed, or a duplicate)
         if opened >= PAGE_DETAILS: continue      # the rest next run
         opened += 1
+        if opened > 1: crawl.pause(url)   # one page a second (or robots.txt's Crawl-delay)
         try:
             info = post_info(get(url).text)
         except Exception as e:
@@ -213,7 +210,7 @@ def bh_recheck(limit=BH_PER_RUN):
                     c.online = bool(ONLINE_ENTRY.search(text)) and not PHYSICAL.search(text)
                 c.online_checked = True; s.add(c); s.commit()
             except Exception as e: log.warning("bhuntr recheck %s: %s", c.url, e)
-            time.sleep(1)
+            crawl.pause(c.url)
 
 def bhuntr():
     if not allowed(BH_INDEX): raise RuntimeError("robots.txt does not allow reading the sitemap")
@@ -235,7 +232,7 @@ def bhuntr():
             log.warning("bhuntr %s: %s", u, e); continue   # try again next run
         with Session(engine) as s: s.add(ScrapeSeen(url=u, kept=item is not None)); s.commit()
         if item: yield item
-        time.sleep(1)
+        crawl.pause(u)
 
 # first match wins; English words match whole words only ("art" isn't in "smart")
 CATS = [("Tech & Data", ["hackathon", "ai", "data", "code", "coding", "software", "robot", "robotics", "app", "黑客松", "程式", "編程", "人工智慧", "資料", "數據", "資訊", "資通", "半導體", "機器人", "無人機", "量子", "軟體", "電腦", "ai創新", "大數據"]),
@@ -289,14 +286,41 @@ def prune_titles():
         s.commit()
     return gone
 
+EXPIRE_DAYS = 60   # a scraped competition whose deadline passed this long ago is removed
+
+def prune_expired(today=None):
+    """Scraped competitions whose stated deadline passed more than EXPIRE_DAYS ago, that nobody saved, that no project
+    links to, and that an admin never checked, are removed. Ones without a stated deadline are kept (shown as
+    "Date not confirmed") until the title rules or the source drop them."""
+    from .models import Project
+    today = today or (datetime.now(timezone.utc) + timedelta(hours=8)).date()
+    cut = (today - timedelta(days=EXPIRE_DAYS)).isoformat()
+    gone = 0
+    with Session(engine) as s:
+        saved = set(s.exec(select(SavedItem.item_id).where(SavedItem.kind == "competition")).all())
+        linked = {x for x in s.exec(select(Project.competition_id)).all() if x}
+        for c in s.exec(select(Competition).where(Competition.source.in_(["bhuntr", "devpost"]) | Competition.source.like("page:%"), Competition.deadline != "", Competition.deadline < cut)).all():
+            if c.verified_at or c.id in saved or c.id in linked: continue
+            s.delete(c); gone += 1
+        s.commit()
+    return gone
+
 def run_scrapers():
     try:
         n = prune_titles()
         if n: log.info("removed %d saved entries that no longer pass the rules", n)
     except Exception as e: log.error("prune failed: %s", e)
+    try:
+        n = prune_expired()
+        if n: log.info("removed %d scraped competitions that closed long ago", n)
+    except Exception as e: log.error("expiry prune failed: %s", e)
     jobs = list(SOURCES.items()) + [(f"page:{urlparse(p).netloc}", (lambda p=p: page_items(p))) for p in pages()]
     for name, fn in jobs:
+        with Session(engine) as s:
+            logs = s.exec(select(ScrapeLog).where(ScrapeLog.source == name).order_by(ScrapeLog.at.desc()).limit(3)).all()
+        if crawl.resting(name, logs): log.info("source %s failed 3 runs in a row; resting it for a day", name); continue
         try: items = list(fn())
+        except crawl.Refused as e: log.info("source %s: %s", name, e); _note(name, 0, f"skipped: {e}"[:200]); continue
         except Exception as e: log.error("source %s failed: %s", name, e); _note(name, 0, f"{type(e).__name__}: {e}"); continue
         new = _save(name, items)
         if name == "devpost":
