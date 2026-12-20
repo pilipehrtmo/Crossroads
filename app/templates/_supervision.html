@@ -9,7 +9,7 @@
 {% else %}<p class="muted">No feedback yet.</p>{% endif %}
 {% if sup.done_threads %}<details class="sup-hist"><summary>Feedback history <small class="muted">· {{ sup.done_threads|length }} resolved</small></summary><div class="threads">{% for t in sup.done_threads %}{{ thread(t) }}{% endfor %}</div></details>{% endif %}
 </div>
-<aside class="sup-side" id="milestones"><h3>Milestones</h3>
+{% if jr %}<aside class="sup-side"><h3>Milestones</h3><p class="muted fine">{{ jr.ms_done }} of {{ jr.ms_total }} done{% if jr.late %} · {{ jr.late }} overdue{% endif %}. <a href="#journey">Open the team journey</a> to add or tick them.</p></aside>{% else %}<aside class="sup-side" id="milestones"><h3>Milestones</h3>
 {% set total = sup.milestones|length %}{% if total %}<div class="ms-bar" role="img" aria-label="{{ sup.ms_done }} of {{ total }} milestones done"><span style="width:{{ (100 * sup.ms_done / total)|round|int }}%"></span></div>
 <p class="muted fine">{{ sup.ms_done }} of {{ total }} done</p>{% endif %}
 <ul class="ms-list">{% for m in sup.milestones %}<li class="{{ 'is-done' if m.done }}"><form method="post" action="/milestones/{{ m.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ms-check" aria-label="{{ 'Mark as not done' if m.done else 'Mark as done' }}: {{ m.title }}" aria-pressed="{{ 'true' if m.done else 'false' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></form>
@@ -19,6 +19,6 @@
 {% if sup.sv.team or sup.sv.adv %}<details class="ms-add" {{ "open" if not total }}><summary>Add a milestone</summary><form method="post" action="/projects/{{ pr.id }}/milestones"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label for="mt">Milestone</label><input id="mt" name="title" required maxlength="120" placeholder="e.g. First month of sensor data">
 <label for="md">Due date <small class="muted">(optional)</small></label><input id="md" name="due" type="date"><p><button class="sm">Add milestone</button></p></form></details>{% endif %}
-</aside></div>
+</aside>{% endif %}</div>
 {% else %}<div class="threads">{% for t in sup.threads %}{{ thread(t) }}{% endfor %}</div>{% endif %}
 </section>
