@@ -31,7 +31,7 @@ for who in ("anon","amy","admin"):
                 m=re.search(r"<code>([A-Z2-7]+)</code>",pg.text)
                 if m:   # a one-time setup code from the console, as on a real first deployment without MFA_SETUP_CODE
                     import os as _o
-                    env=dict(_o.environ, DB_URL=f"postgresql+psycopg2://postgres@127.0.0.1:5433/{DB}", SECRET_KEY="audit-secret")
+                    env=dict(_o.environ, DB_URL=f"{_o.getenv('QA_PG_URL', 'postgresql+psycopg2://postgres@127.0.0.1:5433')}/{DB}", SECRET_KEY="audit-secret")
                     out=subprocess.run([sys.executable,"scripts/mfa_admin.py","setup-code","admin@audit.test"],capture_output=True,text=True,env=env,cwd=_o.path.dirname(_o.path.dirname(_o.path.abspath(__file__)))).stdout
                     sc=re.search(r"([A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4})",out)[1]
                     sec=m[1]; c.post("/mfa/setup",data=dict(csrf=tok,password="Tr0ub4dor&3xyz",setup_code=sc,code=totp(sec)))
