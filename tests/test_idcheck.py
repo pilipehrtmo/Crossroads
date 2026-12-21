@@ -115,6 +115,7 @@ def test_auto_approval_can_be_switched_off(env, monkeypatch):
 
 
 def test_admin_panel_shows_waiting_documents_and_can_rerun_the_check(env, monkeypatch):
+    if not os.path.exists(FONT): pytest.skip("needs a CJK font to draw the test card")
     monkeypatch.setenv("VERIFY_OCR", "0")      # unreadable: stays waiting
     send(login("ming@gapp.nthu.edu.tw"), card())
     a = login("adm@x.tw")

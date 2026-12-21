@@ -1388,7 +1388,11 @@ def apply(rid: int, message: str = Form(""), user=Depends(me), s: Session = Depe
         dup.status, dup.message, dup.at = "pending", message, datetime.utcnow()
         dup.reminded_at = dup.warned_at = dup.expired_at = dup.decided_at = None   # a fresh 14-day clock
         s.commit()
-    else: s.add(Application(role_id=rid, user_id=user.id, message=message)); s.commit()
+    else:
+        s.add(Application(role_id=rid, user_id=user.id, message=message))
+        try: s.commit()
+        except IntegrityError:   # the unique (seat, person) index: a second click or tab got there first, so no second notice
+            s.rollback(); return go(f"/projects/{pr.id}?n=sent")
     from .notify import notify
     notify(s, [pr.owner_id], "application", f"{user.name or user.handle} applied for the {r.name} seat on {pr.title}", f"/projects/{pr.id}#seats", pr.id, user.id)
     return go(f"/projects/{pr.id}?n=sent")

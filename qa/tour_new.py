@@ -6,7 +6,7 @@ def q(s): return QA.q(s, None)
 keys=json.loads(subprocess.run([os.getenv("QA_PYTHON", sys.executable),"-c","import json;from app import tour;print(json.dumps({k:[x['key'] for x in v] for k,v in tour.TOURS.items()}))"],capture_output=True,text=True,cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).stdout.strip().splitlines()[-1])
 NEW={"student":[("s_interests","/profile"),("s_cv","/profile"),("d_foryou","/"),("d_comps","/"),("d_nav","/"),("a_record","/activity")],
      "prof":[("p_supervise","/advisor"),("p_more","/advisor")]}
-who={"student":q("select email from \\\"user\\\" where name='Test Amy' order by id desc limit 1"),"prof":q("select email from \\\"user\\\" where name='Test Ben' order by id desc limit 1")}
+who={"student":q("select email from \\\"user\\\" where name='Test Amy' order by id desc limit 1"),"prof":q("select email from \\\"user\\\" where name='Test Prof' order by id desc limit 1") or q("select email from \\\"user\\\" where name='Test Ben' order by id desc limit 1")}
 res=[]; errs=[]
 with sync_playwright() as p:
     br=p.chromium.launch()

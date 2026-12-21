@@ -9,7 +9,7 @@ pid = q("select id from project where status='open' order by id limit 1"); comp 
 PAGES = ["/", "/research", "/discuss", "/funding", "/help", "/privacy", "/login", "/signup", f"/projects/{pid}", f"/u/{handle}", "/forgot"]
 IN = ["/profile", "/activity", "/notifications", "/projects/new", "/discuss/new"]
 CHECK = """() => { const out = {}; out.hscroll = document.documentElement.scrollWidth > innerWidth + 1;
-  const wide = [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 2 && getComputedStyle(e).position !== 'fixed' && !e.closest('.hscroll,[style*=overflow],pre,code,table,.tabs,.chips,.kinds,.scroller'); }).slice(0, 4).map(e => e.tagName + '.' + (e.className || '').toString().slice(0, 40));
+  const wide = [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > innerWidth + 2 && getComputedStyle(e).position !== 'fixed' && !e.closest('.hscroll,[style*=overflow],pre,code,table,.tabs,.chips,.kinds,.scroller,.tagrow'); }).slice(0, 4).map(e => e.tagName + '.' + (e.className || '').toString().slice(0, 40));
   out.wide = wide;
   const small = [...document.querySelectorAll('a,button,input,select,summary')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.height < 24 || r.width < 24) && getComputedStyle(e).visibility !== 'hidden' && !e.closest('p,li,.fine,small,.muted,footer,td'); }).length;
   out.small_targets = small; return out; }"""

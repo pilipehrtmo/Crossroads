@@ -6,6 +6,13 @@ def totp(sec, t=None):
 B=f"http://localhost:{sys.argv[1]}"; DB=sys.argv[2]
 def q(sql): return QA.q(sql, DB)
 bad=[]; n=0
+def _signup(email, name, sid):   # a fresh CI database has no accounts: create the two the checks sign in with
+    c=httpx.Client(base_url=B,follow_redirects=True,timeout=30); tok=re.search(r'name="csrf" value="([^"]+)"',c.get("/signup").text)[1]
+    c.post("/signup",data=dict(csrf=tok,role="student",email=email,name=name,student_id=sid,degree="bachelor",password="Tr0ub4dor&3xyz",password2="Tr0ub4dor&3xyz",agree="1",privacy="1"))
+    lg=open(QA.log(),errors="ignore").read(); m=re.findall(r">>> EMAIL to "+re.escape(email)+r".*?(http\S+/verify/\S+)",lg,re.S)
+    if m: c.get(m[-1].replace(B,""))
+if q("select count(*) from \\\"user\\\" where email='admin@audit.test'")=="0": _signup("admin@audit.test","Smoke Admin","118000001")
+if q("select count(*) from \\\"user\\\" where name='Test Amy'")=="0": _signup("amy.smoke@example.com","Test Amy","118000002")
 q("update \"user\" set mfa_on=false, mfa_secret='', mfa_last_step=0, mfa_recovery='', mfa_fails=0, mfa_locked_until=null where email='admin@audit.test'")   # start each run from a fresh admin
 pids=q("select id from project order by id").split(); oids=q("select id from opening order by id").split(); cids=q("select id from competition order by id limit 5").split()
 handles=q("select handle from \\\"user\\\" order by id").split()

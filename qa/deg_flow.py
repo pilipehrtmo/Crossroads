@@ -40,7 +40,7 @@ pp = P.get("/profile").text
 ok('<option value="">Choose…</option>' in pp, "account without degree sees Choose…")
 h2 = q(f"select handle from \\\"user\\\" where id={pid}")
 pub2 = httpx.get(f"{B}/u/{h2}").text
-ok("PhD" not in pub2 and "Computer Science" in pub2, "no degree = department only")
+ok("PhD ·" not in pub2 and "Computer Science" in pub2, "no degree = department only")   # the tour help text mentions PhD, so look for the degree line itself
 # zh
 zh = httpx.get(f"{B}/u/{h}", cookies={"lang": "zh"}).text
 zh2 = httpx.Client(base_url=B, follow_redirects=True)

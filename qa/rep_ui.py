@@ -23,6 +23,12 @@ with sync_playwright() as p:
         ctx = br.new_context(viewport=VPS[vp], device_scale_factor=2 if vp == "phone" else 1); ctx.add_cookies([{"name": "lang", "value": lang, "url": B}])
         pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(f"{lang}/{vp}: {e}"))
         pg.add_init_script("try{localStorage.setItem('mm-tour','done');localStorage.setItem('mm-wn','99')}catch(e){}")
+        if email == "admin@audit.test":   # admin pages need two-step sign-in: do it over HTTP and hand the cookies to the browser
+            import httpx
+            c = httpx.Client(base_url=B, follow_redirects=True, timeout=60)
+            c.post("/login", data=dict(csrf=re.search(r'name="csrf" value="([^"]+)"', c.get("/login").text)[1], email=email, password=PW))
+            QA.admin_two_step(c, email, DB); ctx.add_cookies([{"name": k, "value": v, "url": B} for k, v in c.cookies.items()])
+            return ctx, pg
         pg.goto(B + "/login"); pg.fill("input[name=email]", email); pg.fill("input[name=password]", PW); pg.locator("form button").last.click(); pg.wait_for_load_state()
         return ctx, pg
     clean = lambda pg: pg.evaluate("document.querySelectorAll('.tour,.wn-root,.wn,.wn-ov,.t-pill').forEach(e=>e.remove())")
@@ -45,7 +51,7 @@ with sync_playwright() as p:
             ok(pg.url == url0, f"{tag} home: tapping the tag does not open the project"); ok(wide(pg), f"{tag} home: no sideways scroll")
             pg.mouse.move(1, 1)
             pg.locator("#fpanel summary").click(); pg.wait_for_timeout(150)
-            n_all = pg.locator("#plist .pcard:not([hidden])").count()
+            n_all = pg.locator("#plist .pcard").count()   # every card (the rest of the list sits behind "See more" when there are For you picks)
             pg.select_option("#f-show", "fy"); pg.wait_for_timeout(150)
             vis = pg.locator("#plist .pcard:not([hidden])")
             ok(vis.count() >= 1 and vis.count() < n_all and all(vis.nth(i).get_attribute("data-fy") == "1" for i in range(vis.count())), f"{tag} home: Show 'For you only' filter")

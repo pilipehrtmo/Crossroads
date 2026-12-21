@@ -42,6 +42,7 @@ def user(tag, admin=False, dept=""):
     return c, int(uid)
 L, lid = user("lead", dept="eecs-cs"); A, aid = user("amy", dept="eecs-cs"); Bm, bid = user("ben", dept="tm-qf"); O, oid = user("olly", dept="lsm-ls")
 AD, adid = user("admin", admin=True)
+ok(QA.admin_two_step(AD, "admin@audit.test", DB), "admin passes two-step sign-in")
 ok(q(f"select is_admin from \\\"user\\\" where id={adid}") == "t", "admin account is admin")
 # profiles: Amy wants backend work on ML; Olly has nothing
 r = post(A, "/profile", dict(name="Test Amy", bio="", skills="python, sql, react", interests="machine learning, health", roles_wanted="backend developer", hours="8", dept_sel="eecs-cs"))
