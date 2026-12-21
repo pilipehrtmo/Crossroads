@@ -39,7 +39,7 @@ STUDENT = [
       ("你的信箱", "輸入你的學校信箱（清大例如 s114123456@m114.nthu.edu.tw）或個人信箱。只有管理員看得到。"), need="#lf", go="/signup"),
     S("school", r"^/signup$", "[data-schoolpick] .cbi|[data-schoolpick] select", "next",
       ("Your university", "NTHU is already chosen. Studying somewhere else? Click the box and type your school's Chinese or English name, or its short form (台大, Cheng Kung, NYCU). Pick it from the list with a click or the arrow keys and Enter."),
-      ("你的學校", "已經預先選好清大。如果你在其他學校就讀，點一下欄位，輸入學校的中文或英文名稱或簡稱（例如：台灣大學、Cheng Kung、NYCU），再用滑鼠點選，或用方向鍵加 Enter 選取。"), need="#lf", go="/signup"),
+      ("你的學校", "已經預先選好清大。如果你在其他學校就讀，點一下欄位，輸入學校的中文或英文名稱或簡稱（例如：台灣大學、Cheng Kung、NYCU），再用滑鼠點選，或用方向鍵加 Enter 選取。"), need="#lf [data-schoolpick]", go="/signup"),
     S("name", r"^/signup$", "#n", "input",
       ("Your full name", "Other students see this name on your profile and applications."),
       ("你的全名", "其他同學會在你的個人檔案和申請中看到這個名字。"), need="#lf", go="/signup"),
@@ -87,7 +87,7 @@ STUDENT = [
       ("Save", "Press Save profile. You can come back and add more later."),
       ("儲存", "按「儲存個人檔案」。之後隨時可以回來補充。"), need="#pform", go="/profile"),
     # ---- Discover: how to read the board, search, filter, open a project
-    S("pick", r"^/$", "#plist .pcard:not([hidden])", "next",
+    S("pick", r"^/$", "#plist .pcard:not([hidden]):not(.noapply)|#plist .pcard:not([hidden])", "next",
       ("This is Discover", "Each card is a team looking for people. Here's how to read one."),
       ("這是探索頁", "每張卡片都是一個正在找人的團隊。我們看看怎麼讀一張卡片。"), need="#plist .pcard", go="/", sect="d_open",
       demo=[dict(sel="#plist .pcard:not([hidden]) .kindb", do="point", en="Type of project", zh="專案類型"),
@@ -120,7 +120,7 @@ STUDENT = [
       ("Your menu", "This menu opens when you tap your initials. Research lists professors and their lab positions; Funding lists grants and incubators. Your profile, notifications, public page and activity are here too. Discuss is in the bar at the bottom."),
       ("你的選單", "點你的名字縮寫就會打開這個選單。「研究」列出教授和他們的實驗室職缺；「資金」列出補助與育成計畫。個人檔案、通知、公開頁面和動態也都在這裡。「討論區」在下方的列。"),
       go="/", sect="d_open", phone=True, open=".nme"),
-    S("d_open", r"^/$", "#plist .pcard:not([hidden]) h2 a", "click",
+    S("d_open", r"^/$", "#plist .pcard:not([hidden]):not(.noapply) h2 a|#plist .pcard:not([hidden]) h2 a", "click",
       ("Open a project", "Open one to see the details. Opening a project doesn't send anything."),
       ("打開一個專案", "打開一個專案看細節。打開不會送出任何東西。"), need="#plist .pcard", go="/"),
     # ---- Project page: read it, then see how applying works (a demonstration on an example form: nothing is sent)
