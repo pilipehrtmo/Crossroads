@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block body %}<h1>Student verification</h1>
-<p class="muted">A Verified student badge tells project leads and professors you really study here. You get it after an admin checks one official document. Until then you can still apply for up to 3 seats at a time, but you can't publish projects or send invitations.</p>
+<p class="muted">A Verified student badge tells project leads and professors you really study here. You get it once one official document passes the check: automatic when everything matches and your university email is confirmed, otherwise by an admin. Until then you can still apply for up to 3 seats at a time, but you can't publish projects or send invitations.</p>
 {% if notice == "sent" %}<p class="box ok" role="status">Document received. We're checking it automatically now: if your university, student number and name all match and your university email is confirmed, you get the badge within a few minutes. If anything is unclear, an admin checks it, usually within two days. Either way you'll get a notification.</p>{% endif %}
 {% set e = err %}{% if e == "type" %}<p class="err" role="alert">Choose what kind of document you're sending.</p>
 {% elif e == "consent" %}<p class="err" role="alert">Tick the box to confirm you agree to the review and deletion rules below.</p>

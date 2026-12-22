@@ -1635,3 +1635,7 @@ main>form.card{max-width:48rem}
 @media (max-width:760px){.nbell .nbadge{top:5px;right:3px}}
 body:has(.tour) .psavebar.dirty{position:static}   /* the guided tour points at this button itself */
 body:has(.tour) main{padding-bottom:45vh}   /* room to scroll the last button clear of the tour panel */
+/* discuss: one filter row, a score of zero stays quiet */
+.votes .vz{visibility:hidden}.dsearch{max-width:none;flex-wrap:wrap}.dsearch input{flex:1 1 14rem;min-width:0}.dsearch select{width:auto;flex:0 1 auto;margin:0}
+@media(max-width:560px){.dsearch input{flex:1 1 100%}.dsearch select{flex:1 1 7rem}}
+.lghelp{margin-top:1rem}.lghelp p{margin:.5rem 0 0}

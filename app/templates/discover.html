@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Where your skills are needed · Crossroads{% endblock %}{% block body %}
 <section class="disc-head"><h1>Your skills could make a difference here</h1>
 <p class="muted">Open seats where you have a must-have skill, ranked by whether the team is missing it, from every university you're allowed to join. It updates by itself when you change your profile or when projects open and close.</p>
-{% if missing %}<p class="box">Add your {{ missing|join(", ") }} on your <a href="/profile">profile</a> for better picks: interests and the roles you want count too, not only skills.</p>{% endif %}</section>
+{% if missing %}<p class="box">Add your {{ missing|map("tr")|join("、" if lang == "zh" else ", ") }} on your <a href="/profile">profile</a> for better picks: interests and the roles you want count too, not only skills.</p>{% endif %}</section>
 {% if rows %}<div class="disc-list">{% for x in rows %}<article class="card disc">
 <header><div><a class="disc-t" href="/projects/{{ x.p.id }}#seat-{{ x.r.id }}">{{ x.p.title }}</a><div class="disc-seat">{{ x.r.name }}{% if x.days is not none %} · <span class="muted">{{ x.days }} days to join</span>{% endif %}</div></div>
 {% if x.fills %}<span class="pill disc-gap">Fills a gap</span>{% endif %}</header>

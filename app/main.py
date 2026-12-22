@@ -317,9 +317,9 @@ def pic(u, cls="av"):   # profile photo if there is one, otherwise initials
     if u and u.avatar_v:
         return Markup(f'<img class="{cls} pic" src="/avatar/{u.id}?v={u.avatar_v}" alt="" loading="lazy" decoding="async">')
     return Markup(f'<span class="{cls}" aria-hidden="true">{escape(initials(u))}</span>')
-def facbadge(u):   # green badge for verified professors/advisors, showing the title they chose at sign-up
+def facbadge(u, lang="en"):   # green badge for verified professors/advisors, showing the title they chose at sign-up
     if not (u and u.is_faculty): return ""
-    return Markup(f'<span class="pill fac" title="Verified teaching staff">✔ {escape(u.title or "Faculty")}</span>')
+    return Markup(f'<span class="pill fac" title="{escape(_t("Verified teaching staff", lang))}">✔ {escape(_t(u.title or "Faculty", lang))}</span>')
 VB_T = {   # what a Verified student badge proves, in both site languages (shown when the badge is tapped or hovered)
     "title": {"en": "Verified student", "zh": "已驗證學生"},
     "doc": {"en": "An official university document was checked against this account's name, university and student number.",
@@ -345,7 +345,7 @@ def idtags(u, lang="en", quiet=False, xtag=""):   # university + role, shown nex
     d = AC.ident(u, lang)   # quiet: public listings leave out "University not set" (reviewers of applicants still see it)
     if not d: return ""
     inst = f'<span class="idt idt-inst" title="{escape(d["inst"])}">{escape(d["inst"])}</span>' if d["inst"] else ("" if quiet else f'<span class="idt idt-inst idt-none">{escape(d["none_label"])}</span>')
-    x = f'<span class="idt xtag">{escape(xtag)}</span>' if xtag else ""   # "Other university" / "Other college" on project cards
+    x = f'<span class="idt xtag">{escape(_t(xtag, lang))}</span>' if xtag else ""   # "Other university" / "Other college" on project cards
     return Markup(f'<span class="idtags">{inst}<span class="idt idt-role idt-{d["role"]}">{escape(d["role_label"])}</span>{x}</span>')
 templates.env.globals["idtags"] = idtags
 templates.env.globals["base_url"] = BASE_URL.rstrip("/")

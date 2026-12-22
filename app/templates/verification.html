@@ -8,7 +8,7 @@
 
 <section class="card vstatus vs-{{ st }}"><div class="vs-top"><span class="badge vbadge vb-{{ st }}">{{ PROF_STATUS[st] }}</span>
 {% if user.faculty_reviewed_at and st != "pending" %}<small class="muted">Decided {{ user.faculty_reviewed_at.strftime("%Y-%m-%d") }}{% if not user.faculty_reviewed_by %} by the automatic check{% endif %}</small>{% endif %}</div>
-{% if st == "verified" %}<p>{{ facbadge(user) }} You are verified as university teaching staff. You can supervise projects, post research positions and use the <a href="/advisor">advisor dashboard</a>.</p>
+{% if st == "verified" %}<p>{{ facbadge(user, lang) }} You are verified as university teaching staff. You can supervise projects, post research positions and use the <a href="/advisor">advisor dashboard</a>.</p>
 {% elif st == "pending" %}<p>Your account works, but professor features stay locked until you are verified. Confirm your email and give your official university page below. If your email is on that page with your name and your title or department, you are verified right away; otherwise an admin reviews your information.</p>
 {% elif st == "more_info" %}<p>An admin needs more information before verifying you:</p><blockquote class="vreason">{{ user.faculty_reason }}</blockquote><p class="muted fine">Update your information below and press Send again.</p>
 {% elif st == "rejected" %}<p>An admin could not verify you as university teaching staff:</p><blockquote class="vreason">{{ user.faculty_reason }}</blockquote><p class="muted fine">If this is a mistake, contact the site admins. Your account still works as a normal account.</p>

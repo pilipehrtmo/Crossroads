@@ -228,6 +228,11 @@ PATTERNS = [   # application lifecycle, join-by dates and project alerts (app/li
     (r"^This week's project that fits your skills: (.+)$", "本週適合你技能的專案：「{0}」"),
     (r"^(\d+) new projects this week fit your skills$", "本週有 {0} 個新專案適合你的技能"),
 ] + PATTERNS
+PATTERNS += [   # the "Next step" line on a project (app/journey.py)
+    (r"^(\d+) seats? still open · missing: (.+)\.$", "還有 {0} 個職位開放 · 缺少：{1}。"), (r"^(\d+) seats? still open\.$", "還有 {0} 個職位開放。"),
+    (r"^Next: (.+), was due (\S+)\.$", "接下來：{0}，原定 {1} 到期。"), (r"^Next: (.+), due (\S+)\.$", "接下來：{0}，{1} 到期。"), (r"^Next: (.+), no date yet\.$", "接下來：{0}，尚未設定日期。"),
+    (r"^Completed on (\S+)\. It is on each member's track record\.$", "已於 {0} 完成，並列入每位成員的專案紀錄。"),
+]
 _ui.setdefault("Your bio", "自我介紹"); _ui.setdefault("The description", "專案說明"); _ui.setdefault("Your note", "留言")
 PATTERNS = [(re.compile(a), b) for a, b in PATTERNS]
 def t(s, lang: str = "en"):
