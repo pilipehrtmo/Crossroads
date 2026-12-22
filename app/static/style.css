@@ -1639,3 +1639,13 @@ body:has(.tour) main{padding-bottom:45vh}   /* room to scroll the last button cl
 .votes .vz{visibility:hidden}.dsearch{max-width:none;flex-wrap:wrap}.dsearch input{flex:1 1 14rem;min-width:0}.dsearch select{width:auto;flex:0 1 auto;margin:0}
 @media(max-width:560px){.dsearch input{flex:1 1 100%}.dsearch select{flex:1 1 7rem}}
 .lghelp{margin-top:1rem}.lghelp p{margin:.5rem 0 0}
+/* top bar: links stay on one line and a long name never pushes the bar off the screen */
+.top nav.topnav.na{max-width:min(1240px,100%)}.na .nlinks a{white-space:nowrap;flex:none}.na .nlinks,.na .nright{flex:none}.nme .nname{max-width:10rem}
+@media(max-width:1199px){.nme .nname{display:none}.nme summary{padding:.22rem .5rem .22rem .22rem}}
+@media(max-width:999px){.top nav.topnav.na{gap:.6rem}.na .nlinks a{padding:.5rem .5rem;font-size:.9rem}.na .nlinks{gap:0}}
+@media(min-width:700px) and (max-width:899px){.na .bname{display:none}}
+@media(min-width:700px) and (max-width:799px){.na .npost[href="/projects/new"]{font-size:0;width:42px;padding:0;justify-content:center}.na .npost[href="/projects/new"]::before{content:"+";font-size:1.4rem;line-height:1}}
+body{overflow-wrap:break-word}.phead h1,.head h1,.head>div,.phead>div,h1,h2,h3{min-width:0;max-width:100%}
+/* very narrow phones (320-360 px) */
+.idtags{max-width:100%}
+@media(max-width:380px){.glinks,.rgrid,.plist,.ocards,.pcards,.disc-list,.grid,.projects,.xpgrid,.fgrid{grid-template-columns:minmax(0,1fr)}.idt{white-space:normal;overflow-wrap:anywhere}.idt-inst{border-radius:10px;text-align:left}.idtags{margin-left:0}.app-top{flex-wrap:wrap}.jr-steps{gap:.15rem}.jr-steps .jr-lab{font-size:11px;letter-spacing:-.02em}}
