@@ -11,6 +11,7 @@
 <div><label for="lu">Lab website</label><input id="lu" name="lab_url" maxlength="200" value="{{ user.lab_url }}" placeholder="e.g. lab.cs.nthu.edu.tw"></div></div>
 <label for="oc">ORCID <small class="muted">(Google Scholar goes in Professional links below)</small></label><input id="oc" name="orcid" maxlength="200" value="{{ user.orcid }}" placeholder="0000-0000-0000-0000">
 <p class="formacts"><button class="sm">Save research profile</button> <a href="/advisor">Advisor dashboard →</a></p></form></section>{% endif %}
+<nav class="pnav" aria-label="Sections"><a href="#pform">Basics</a><a href="#experience">Experience</a><a href="#contact">Contact</a><a href="#links">Professional links</a><a href="#settings">Settings</a></nav>
 <section class="photobox"><span id="phwrap">{{ pic(user, "av xl") }}</span><div><h3>Profile photo</h3><p class="muted">A clear photo of your face helps teammates recognise you. JPG, PNG or WebP, up to 8 MB. We crop it to a square and remove location data.</p>
 <div class="acts"><form id="phform"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="btn ghost sm" for="phfile">{{ "Change photo" if user.avatar_v else "Upload photo" }}</label><input id="phfile" name="file" type="file" accept="image/jpeg,image/png,image/webp" hidden></form>
 {% if user.avatar_v %}<form method="post" action="/profile/photo/delete"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost sm no">Remove</button></form>{% endif %}<span id="phmsg" class="muted" role="status"></span></div></div></section>
@@ -43,13 +44,13 @@ document.getElementById("phfile").addEventListener("change",async e=>{const f=e.
 <p class="muted">One item per line. Your CV can fill these in; check them before saving.</p>
 {% for f, label, ph in [("competitions", "Competitions", "e.g. 3rd Place, Business Plan Competition (2024)"), ("past_projects", "Projects", "e.g. Crossroads (2026) — team lead, FastAPI web app"), ("awards", "Awards and honours", "e.g. Gold Medal, National Mathematics Olympiad (2025)")] %}
 <label for="x-{{ f }}">{{ label }}</label><textarea id="x-{{ f }}" name="{{ f }}" rows="3" placeholder="{{ ph }}">{{ user[f] }}</textarea>{% endfor %}</div>
-<div class="psec"><div class="psec-h"><h2>Contact</h2><span class="pill">🔒 Private</span></div>
+<div class="psec" id="contact"><div class="psec-h"><h2>Contact</h2><span class="pill">🔒 Private</span></div>
 <p class="muted">Shown only to your teammates after an application is accepted.</p>
 <div class="two">{% for f, label, ph in CONTACTS %}<div><label for="ct-{{ f }}" class="lk-label">{{ icon(f) }} {{ label }}</label><input id="ct-{{ f }}" name="{{ f }}" value="{{ user[f] }}" placeholder="{{ ph }}" maxlength="{{ 100 if f == 'contact' else 40 }}"></div>{% endfor %}</div></div>
-<div class="psec"><div class="psec-h"><h2>Professional links</h2><span class="pill ok">Public</span></div>
+<div class="psec" id="links"><div class="psec-h"><h2>Professional links</h2><span class="pill ok">Public</span></div>
 <p class="muted">Shown on your profile and next to your applications, so team leads can see your work. Paste a link or just your username.</p>
 <div class="two">{% for p in PRO_LINKS %}<div><label for="pl-{{ p[0] }}" class="lk-label">{{ icon(p[0]) }} {{ p[1] }}</label><input id="pl-{{ p[0] }}" name="{{ p[0] }}" value="{{ user[p[0]] }}" placeholder="{{ p[2] }}" maxlength="200" inputmode="url" autocomplete="off"></div>{% endfor %}</div></div>
-<p><button id="psave">Save profile</button></p></form>{% if newbie %}<section class="psec" id="tutorial"><div class="psec-h"><h2>Tutorial</h2></div><p class="muted">{% if user.role == "faculty" %}Walk through verification, your research profile, projects, positions and student applications again, step by step.{% else %}Walk through adding skills, finding a project and applying for a seat again, step by step.{% endif %} You can skip any step or stop at any time.</p>
+<p class="psavebar"><button id="psave">Save profile</button><span class="muted fine" id="psmsg" role="status"></span></p></form><span id="settings"></span>{% if newbie %}<section class="psec" id="tutorial"><div class="psec-h"><h2>Tutorial</h2></div><p class="muted">{% if user.role == "faculty" %}Walk through verification, your research profile, projects, positions and student applications again, step by step.{% else %}Walk through adding skills, finding a project and applying for a seat again, step by step.{% endif %} You can skip any step or stop at any time.</p>
 <p class="helptour"><button type="button" class="btn sm" data-tour="replay">Replay the tutorial</button><a class="btn ghost sm" href="/help">How it works</a></p></section>{% endif %}<section class="psec"><div class="psec-h"><h2>Appearance</h2></div><p class="muted">Choose how the site looks on this device.</p>
 <div class="kinds themes">{% for v, l in [("light", "Light"), ("dark", "Dark"), ("system", "Match my device")] %}<label class="kind"><input type="radio" name="theme" value="{{ v }}" {{ 'checked' if theme == v }}><span>{{ l }}</span></label>{% endfor %}</div></section>
 <h2 style="margin-top:2rem" id="email">Notification emails</h2>{% if request.query_params.get("n") == "saved" %}<p class="box ok" role="status">Email setting saved.</p>{% endif %}
@@ -96,4 +97,4 @@ document.getElementById("phfile").addEventListener("change",async e=>{const f=e.
     inp.value = "";
   });
 })();
-</script>{% endblock %}
+</script><script>(()=>{const f=document.getElementById("pform"),m=document.getElementById("psmsg");if(f&&m){const c=()=>{m.textContent={{ "Unsaved changes"|tr|tojson }};m.parentElement.classList.add("dirty")};f.addEventListener("input",c);f.addEventListener("change",c)}})()</script>{% endblock %}

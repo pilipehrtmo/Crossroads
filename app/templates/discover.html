@@ -10,7 +10,9 @@
 <p class="disc-tags">{% for t in x.fills %}<span class="tag hit">{{ keep(t) }}</span>{% endfor %}{% for t in x.has if t not in x.fills %}<span class="tag">{{ keep(t) }}</span>{% endfor %}</p>
 <ul class="disc-why">{% for w in x.why %}<li>{{ keep(w) }}</li>{% endfor %}{% if x.grow %}<li>{{ keep(x.grow) }}</li>{% endif %}<li>{{ keep(x.elig) }}</li></ul>
 <a class="btn sm" href="/projects/{{ x.p.id }}#seat-{{ x.r.id }}">See the seat</a></article>{% endfor %}</div>
-{% else %}<section class="card"><p>No open seat needs your skills right now.{% if not user.skills.strip() %} Add skills to your <a href="/profile">profile</a> first.{% else %} This page fills in on its own as new projects open; you can also turn on <a href="/notifications#alerts">project alerts</a>.{% endif %}</p></section>{% endif %}
+{% else %}<section class="card disc-empty"><h2>No open seat needs your skills right now</h2><p class="muted">This page fills in on its own as new projects open. Meanwhile:</p>
+{% if wanted %}<p class="disc-want"><b>Skills open seats ask for most</b> {% for t, n in wanted %}<span class="tag">{{ keep(t) }} · {{ n }}</span>{% endfor %}</p>{% endif %}
+<p class="acts"><a class="btn sm" href="/profile#s">Add a skill you have</a><a class="btn ghost sm" href="/notifications#alerts">Turn on project alerts</a><a class="btn ghost sm" href="/">Browse all projects</a></p></section>{% endif %}
 {% if comps %}<section class="disc-comps"><h2>Competitions that fit you</h2><p class="muted fine">Collected automatically from public listings; the official page has the rules.</p>
 <div class="disc-clist">{% for x in comps %}<a class="card disc-c" href="/competitions/{{ x.c.id }}"><b>{{ x.c.title }}</b><span class="muted fine">{{ x.c.deadline or "Date not confirmed" }} · {{ comp_source(x.c) }}</span><span class="fine">{% for w in x.why %}{{ keep(w) }}{{ " · " if not loop.last }}{% endfor %}</span></a>{% endfor %}</div></section>{% endif %}
 {% endblock %}

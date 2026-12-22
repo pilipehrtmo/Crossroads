@@ -1553,3 +1553,85 @@ button:disabled,.btn[aria-disabled=true],input[type=submit]:disabled{opacity:.5;
 @media (prefers-reduced-motion:no-preference){.m-edge.is-team{stroke-dasharray:6 6;animation:mflow 2.4s linear infinite}@keyframes mflow{to{stroke-dashoffset:-24}}}
 .disc-teaser{padding:.9rem 1.1rem}.dt-head{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}.dt-head h2{margin:0;font-size:1.05rem}.dt-head a{font-size:.9rem}
 .dt-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.5rem;margin-top:.6rem}.dt-item{display:flex;flex-direction:column;gap:.1rem;padding:.6rem .7rem;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}.dt-item:hover{border-color:var(--pri)}
+
+/* ===== UX pass, 22 Dec 2026 ===== */
+/* 1 readable small text: nothing under 12px */
+.idt,.av.xs,.nbadge,.pmeta .av.xs,.nbadge.dot,.mcount,.match small,.jr-steps .jr-lab,.pill,.badge,.kindb,.fytag,.ccount,.fine,small{font-size:max(.75rem,12px)}
+.av.xs,.nbadge{font-size:10.5px}
+.muted.fine,.fine{font-size:.86rem;line-height:1.5}
+/* 2 home: one toolbar row, seat names on the card, no repeated "Student" */
+.ktool{display:flex;align-items:center;gap:.8rem;margin:.9rem 0 1rem}.ktool .chips{flex:1 1 auto;min-width:0;margin:0}.ktool .frow{flex:none;margin:0}
+.pcard .idt-role.idt-student{display:none}.pcard .pwho .idtags:not(:has(.idt-inst,.xtag)){display:none}
+.pseats{display:flex;flex-wrap:wrap;gap:.35rem;margin:auto 0 0}.pseat{border:1px solid color-mix(in srgb,var(--pri) 35%,var(--line));border-radius:8px;padding:.18rem .55rem;font-size:.82rem;font-weight:600;color:var(--pri-ink);background:var(--card);position:relative}.pseat.more{border-color:transparent;color:var(--mut)}
+.pcard .pfoot{margin-top:0}
+@media (max-width:560px){.ktool{gap:.5rem}.ktool .fbtn{padding:.5rem .7rem;font-size:0;gap:0}.ktool .fbtn svg{width:20px;height:20px;margin:0}.ktool .chips{margin-right:-.2rem}}
+/* 3 competition cards: details wrap inside the card */
+.comp .cmeta{display:flex;flex-wrap:wrap;gap:0 .8rem}.comp .cmeta span{white-space:normal}.comp .cmeta span+span::before{content:none}
+/* 4 project page: seats first, team beside them */
+.seatgrid{display:grid;gap:1.1rem}.seatgrid>*{min-width:0}
+@media (min-width:980px){.seatgrid{grid-template-columns:minmax(0,1fr) 20rem;align-items:start}.sg-side{position:sticky;top:5.4rem}}
+.sg-side .card{margin:0 0 .9rem}.sg-side .gaprow{display:flex;flex-wrap:wrap;gap:.35rem}.sg-side .gaplab{flex:1 0 100%;width:auto}
+.sg-side .teamlist li{flex-wrap:wrap}.sg-main .compcard{margin:1.1rem 0 0}
+.seatlist .seatcard{padding:1rem 1.15rem;gap:.5rem}.seatskills{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}.seatskills .tag{margin:0}.seatskills .req-h{margin:0 .35rem 0 0;font-size:.86rem;color:var(--mut);font-weight:600}
+.seatcard .sdet{margin:0}.seatcard .sdet>summary{border:0;background:none;padding:.15rem 0;min-height:0;font-size:.88rem}
+.seatcard .findt{margin:.1rem 0 0}
+.moremenu{position:relative}.moremenu>summary{list-style:none;cursor:pointer}.moremenu>summary::-webkit-details-marker{display:none}.moremenu>summary::after{content:"▾";margin-left:.4rem}
+.moremenu-p{position:absolute;z-index:20;top:calc(100% + .4rem);left:0;display:grid;gap:.4rem;min-width:13rem;padding:.6rem;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(40,20,80,.16)}.moremenu-p .btn,.moremenu-p button{width:100%;justify-content:center}
+/* 5 suggested teammates: compact rows */
+.compp-d>summary{cursor:pointer;color:var(--pri-ink);font-size:.88rem;font-weight:600}.compp-d{margin:.2rem 0 .5rem}
+.jr-new>summary{cursor:pointer;color:var(--pri-ink);font-weight:600;font-size:.92rem}.jr-new[open]>summary{margin-bottom:.5rem}
+/* 6 footer: one quiet line */
+.fline{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.6rem}.foot .fline a{color:var(--mut);font-size:.92rem;text-decoration:none;padding:.35rem 0}.foot .fline a:hover{color:var(--pri-ink);text-decoration:underline}
+.foot{padding-top:1.4rem;margin-top:1.6rem;border-top:1px solid var(--line)}
+/* 7 discover with nothing to show */
+.disc-empty h2{margin:0 0 .3rem;font-size:1.15rem}.disc-want{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.disc-want b{flex-basis:100%;font-size:.95rem}
+/* 8 profile: jump links and a save bar that stays in reach */
+.pnav{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:.4rem 0 1rem;position:sticky;top:4.9rem;z-index:15;background:var(--bg);padding:.5rem 0}.pnav a{flex:none;padding:.4rem .9rem;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:.9rem;font-weight:600}.pnav a:hover{border-color:var(--pri)}
+#pform,#experience,#contact,#links,#settings{scroll-margin-top:9rem}
+.psavebar{display:flex;align-items:center;gap:.9rem;margin:1.2rem 0 0}
+.psavebar.dirty{position:sticky;bottom:0;z-index:14;padding:.7rem 0;background:var(--bg);border-top:1px solid var(--line)}
+@media (max-width:760px){.psavebar.dirty{bottom:calc(58px + env(safe-area-inset-bottom))}}
+/* 9 sign-up in three steps */
+.sstep{display:flex;align-items:center;gap:.6rem;font-size:1.1rem;margin:1.6rem 0 .2rem}.sstep:first-of-type{margin-top:.2rem}.vstep .sstep{margin-top:0}.sstep span{display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--pri);color:var(--on-pri);font-size:.9rem}
+/* 10 button labels centred at every height; "Student" only where it tells people apart */
+a.btn,.btn.sm,label.btn{display:inline-flex;align-items:center;justify-content:center}
+.ownacts{align-items:center}.ownacts .moremenu{margin:0}
+.card.head .idt-student,.teamcard .idt-student,.compp .idt-student,.app .idt-student{display:none}
+.card.head:has(.moremenu[open]){overflow:visible;position:relative;z-index:16}
+nav.pnav{flex-wrap:nowrap;justify-content:flex-start}
+/* 11 whole-site details */
+.boxh{font-size:1.1rem;margin:0 0 .4rem}
+main>h2{margin-top:1.9rem}
+/* public profile: name sits next to the photo */
+.phead:has(>.av.xl){justify-content:flex-start;align-items:center;gap:1.1rem;margin-bottom:.6rem}
+/* find teammates: filters on one line, photo beside the name */
+.candf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.6rem 1.1rem;margin:.8rem 0 1rem}.candf>div{flex:1 1 13rem}.candf label{margin-top:0}.candf .chk{margin:0;min-height:44px;align-items:center}.candf button{margin:0;min-height:44px;padding:0 1.4rem}
+.cand-top{display:flex;gap:.75rem;align-items:flex-start;flex-wrap:wrap}.cand-main{flex:1 1 14rem;min-width:0}.cand-main small{display:block;margin-top:.2rem}.cand-tags{display:flex;gap:.4rem;align-items:center}
+/* long forms: a comfortable line length */
+main>form.card{max-width:48rem}
+/* space between a field or note and the button after it */
+.fine+.acts{margin-top:.8rem}#school-email form button,.candf+p{margin-top:.6rem}
+/* contrast at least 4.5:1 for small coloured text */
+:root[data-mode=light]{--match-ink:#7a5200}:root[data-mode=light] .dbok,:root[data-mode=light] .dbstat small.good{color:#1f6b41}
+:root[data-mode=light] .tg-amber{--tc:#94640a}:root[data-mode=light] .tg-lime{--tc:#557a0a}:root[data-mode=light] .tg-orange{--tc:#b8500f}
+.map-legend,.map svg text{font-size:12px}
+.idt,.req-h,.pr-kind,.pill.fac,.pill.multiuni{font-size:12px}
+.req-h{font-size:.84rem}
+/* suggested teammates never run past the card on phones */
+.complist,.compp,.compp-h>div{min-width:0}.complist{grid-template-columns:minmax(0,1fr)}
+@media (max-width:760px){
+ .compp-h{flex-wrap:wrap}.compp-h>div{flex:1 1 calc(100% - 3.4rem)}.compp-h .match{flex-direction:row;align-items:baseline;gap:.5rem}
+ .tabbar a{font-size:12px}
+ .nbell,.na .brand{min-height:44px;min-width:44px}.tagchip{min-height:38px}.npost{min-height:42px;display:inline-flex;align-items:center}
+ .sdet>summary,.foldbtn,.linkbtn.sm,summary.sm,.cfsel select,.fsel select{min-height:44px}
+ .sdet>summary,summary.sm{display:inline-flex;align-items:center}
+}
+.map svg text,svg .m-lab,.map text{fill:#efe3ff}
+@media (max-width:760px){
+ .foot .fline a{min-height:44px;display:inline-flex;align-items:center;padding:0 .3rem}.nlangs a,.tagchip{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+ .seatcard .sdet>summary{min-height:44px}.chip{min-height:44px}
+ .moremenu-p{left:auto;right:0}
+}
+@media (max-width:760px){.nbell .nbadge{top:5px;right:3px}}
+body:has(.tour) .psavebar.dirty{position:static}   /* the guided tour points at this button itself */
+body:has(.tour) main{padding-bottom:45vh}   /* room to scroll the last button clear of the tour panel */

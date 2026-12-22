@@ -3,11 +3,15 @@
 <p class="muted">Already have one? <a href="/login">Log in</a>. Other students see your full name; only admins see your student ID and email.</p>
 {% if error %}<p class="err" role="alert"{% if err_field %} data-field="{{ err_field }}"{% endif %}>{{ error }}</p>{% endif %}
 <form method="post" class="card" id="lf" hx-boost="false" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}">
-<label>I am a…</label>
+<h2 class="sstep"><span>1</span>Your account</h2><label>I am a…</label>
 <div class="kinds" role="radiogroup" aria-label="Account type"><label class="kind"><input type="radio" name="role" value="student" {{ "checked" if f.get("role", "student") != "faculty" }}><span>Student</span></label>
 <label class="kind"><input type="radio" name="role" value="faculty" {{ "checked" if f.get("role") == "faculty" }}><span>Professor or advisor</span></label></div>
 <label for="e" id="elabel">Email</label><input id="e" name="email" type="email" required autocapitalize="none" spellcheck="false" value="{{ f.get('email', '') }}" autocomplete="email" data-suggest-email>
 <p class="muted fine" id="ehint" hidden>Use your university email, for example name@cs.nthu.edu.tw at NTHU or name@ntu.edu.tw at NTU. An address students also hold (such as @gapp.nthu.edu.tw), or another university's address for a joint or visiting appointment, also works; an admin then confirms you by hand.</p>
+<div class="two"><div><label for="pw">Password</label><input id="pw" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="pwh"></div>
+<div><label for="pw2">Confirm password</label><input id="pw2" name="password2" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></div></div>
+<p class="muted fine" id="pwh">At least 8 characters. Don't reuse your school or email password.</p>
+<h2 class="sstep"><span>2</span>About you</h2>
 {% if multi_school and schools %}{{ school_picker(schools, cur=f.get("institution", "0002") if f.get("institution") is not none else "0002") }}{% endif %}
 <div class="two"><div><label for="n">Full name</label><input id="n" name="name" autocomplete="name" required value="{{ f.get('name', '') }}"></div>
 <div class="r-student"><label for="s">Student ID</label><input id="s" name="student_id" inputmode="numeric" pattern="[0-9]{9}" minlength="9" maxlength="9" autocomplete="off" placeholder="e.g. 115006212" title="Exactly 9 digits, for example 115006212" aria-describedby="sidh" value="{{ f.get('sid', '') }}"><p class="muted fine" id="sidh">9 digits, as on your student card.</p></div>
@@ -34,7 +38,7 @@ window.schoolSync=sync;i.addEventListener("change",sync);document.querySelectorA
 <p class="muted fine">Your entry on your department's faculty list, or your page on your university's official website. We open it and compare your name, title, department and email with what it shows. If you don't have one yet, leave it empty and add a note below.</p>
 <label for="ev">Note for the reviewer <small class="muted">(optional)</small></label><textarea id="ev" name="evidence" rows="2" maxlength="1000" placeholder="e.g. Adjunct in Electrical Engineering since 2025; the department office can confirm">{{ f.get('evidence', '') }}</textarea>
 <p class="muted fine">Your account works right away. You can fill in your profile and browse projects; supervising projects, research positions and the advisor dashboard open once you are verified. Please don't upload or paste ID documents.</p></div>
-<section class="r-student vstep" id="vstep" aria-labelledby="vsh"><h2 id="vsh">Verify your student status</h2>
+<section class="r-student vstep" id="vstep" aria-labelledby="vsh"><h2 id="vsh" class="sstep"><span>3</span>Verify your student status</h2>
 <p class="muted fine">Send one official document: your student ID card, an enrollment certificate (在學證明), a student-status certificate or another official proof that you study there now. An admin checks it, usually within two days. Uploading a file doesn't verify you by itself.</p>
 <div class="vchoice" role="radiogroup" aria-label="Student document"><label><input type="radio" name="vmode" value="now" {{ "checked" if f.get("vmode", "now") != "skip" }}><span>Upload it now</span></label>
 <label><input type="radio" name="vmode" value="skip" {{ "checked" if f.get("vmode") == "skip" }}><span>Skip for now</span></label></div>
@@ -50,9 +54,6 @@ window.schoolSync=sync;i.addEventListener("change",sync);document.querySelectorA
 <p class="box fine vskip" id="vskipnote" hidden><b>Your account will stay Pending</b> until a document is approved. You can still apply for up to 3 seats at a time, but you can't publish projects, send invitations or appear in Find teammates. You can upload it later from Student verification.</p>
 <div class="vprog" id="vprog" hidden role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><p class="muted fine" id="vprogt" hidden aria-live="polite"></p>
 </section>
-<div class="two"><div><label for="pw">Password</label><input id="pw" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="pwh"></div>
-<div><label for="pw2">Confirm password</label><input id="pw2" name="password2" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></div></div>
-<p class="muted fine" id="pwh">At least 8 characters. Don't reuse your school or email password.</p>
 <label class="chk"><input type="checkbox" name="agree" value="1" required {{ "checked" if f.get("agree") }}><span>I agree to the <a href="/privacy" target="_blank">privacy notice</a></span></label>
 <p><button>Create account</button></p></form>
 </div>

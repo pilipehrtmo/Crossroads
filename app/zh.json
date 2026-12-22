@@ -2427,6 +2427,23 @@
     "Code sent to": "驗證碼已寄到",
     "I agree that this site's server reads the document automatically to compare it with my account, that admins may view it only to verify me, and that the file is deleted 14 days after approval or 30 days after a rejection. Only the decision, the check results and the document type are kept.": "我同意本網站的伺服器自動讀取這份文件並與我的帳號比對，管理員只會為了驗證我而查看，檔案會在核准後 14 天或拒絕後 30 天刪除。只會保留審核結果、檢查結果和文件類型。",
     "That address can't be used.": "這個信箱無法使用。",
-    "Kinmen": "金門"
+    "Kinmen": "金門",
+    "Open seats:": "開放職位：",
+    "Why this person": "推薦原因",
+    "More": "更多",
+    "Basics": "基本資料",
+    "Settings": "設定",
+    "Sections": "區段",
+    "Unsaved changes": "尚未儲存",
+    "Your account": "你的帳號",
+    "About you": "關於你",
+    "No open seat needs your skills right now": "目前沒有空缺職位需要你的技能",
+    "This page fills in on its own as new projects open. Meanwhile:": "有新專案開放時，這頁會自動更新。在那之前：",
+    "Skills open seats ask for most": "空缺職位最常需要的技能",
+    "Add a skill you have": "加上你會的技能",
+    "Turn on project alerts": "開啟專案通知",
+    "Browse all projects": "瀏覽所有專案",
+    "· nice to have": "· 加分技能",
+    "· your match": "· 你的符合度"
   }
 }

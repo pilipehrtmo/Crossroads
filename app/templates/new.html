@@ -77,9 +77,9 @@
 <input class="s-nice-skills" placeholder="Nice-to-have skills (optional), comma-separated" aria-label="Nice-to-have skills" data-skills autocomplete="off">
 <label class="chk s-begw"><input type="checkbox" class="s-beg"><span>No prior experience required</span></label>
 <details class="s-more"><summary>Details: what they'll do, requirements, experience</summary>
-<label>What they'll do</label><textarea class="s-about" rows="2" maxlength="600" placeholder="e.g. Design the storage engine and write-ahead log"></textarea>
-<div class="two"><div><label>Requirements <small class="muted">(must have, one per line)</small></label><textarea class="s-must" rows="3" placeholder="Comfortable with Rust&#10;Has used Git"></textarea></div>
-<div><label>Nice to have <small class="muted">(a plus, one per line)</small></label><textarea class="s-nice" rows="3" placeholder="Knows how B-trees work&#10;Took an OS course"></textarea></div></div>
+<label>What they'll do</label><textarea aria-label="What they'll do" class="s-about" rows="2" maxlength="600" placeholder="e.g. Design the storage engine and write-ahead log"></textarea>
+<div class="two"><div><label>Requirements <small class="muted">(must have, one per line)</small></label><textarea aria-label="Requirements" class="s-must" rows="3" placeholder="Comfortable with Rust&#10;Has used Git"></textarea></div>
+<div><label>Nice to have <small class="muted">(a plus, one per line)</small></label><textarea aria-label="Nice to have" class="s-nice" rows="3" placeholder="Knows how B-trees work&#10;Took an OS course"></textarea></div></div>
 <label>Experience <small class="muted">(optional)</small></label><div class="yrs"><input class="s-years" type="number" min="0" max="20" placeholder="0" aria-label="Years"><span>+ years in</span><input class="s-yin" maxlength="40" placeholder="e.g. Rust" aria-label="Experience in"></div>
 </details></div></template>
 <template id="linkT"><div class="link-ed"><select class="l-label" aria-label="Link type">{% for l, h in G.LINK_KINDS %}<option value="{{ l }}">{{ l }}</option>{% endfor %}</select>
