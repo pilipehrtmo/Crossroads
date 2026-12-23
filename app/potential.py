@@ -94,6 +94,7 @@ def discover(s: Session, user, lang="en", limit=12):
         only = project_inst(p, r)
         elig = _t("open_all", lang) if only is None else _t("open_mine", lang, x=inst_name(only, lang) or "one university")
         out.append(dict(p=p, r=r, owner=people.get(p.owner_id), fills=fills, has=has, why=why,
+                        team=[t for t in sorted(team_have) if t not in has][:3],
                         grow=_t("grow", lang, x=", ".join(grow)) if grow else "", elig=elig, score=score, days=d,
                         need=(r.about or "").strip()))
     out.sort(key=lambda x: (-len(x["fills"]), -x["score"], x["days"] if x["days"] is not None else 9999, -x["p"].id))

@@ -1,18 +1,17 @@
-{% extends "base.html" %}{% block title %}Where your skills are needed · Crossroads{% endblock %}{% block body %}
-<section class="disc-head"><h1>Your skills could make a difference here</h1>
-<p class="muted">Open seats where you have a must-have skill, ranked by whether the team is missing it, from every university you're allowed to join. It updates by itself when you change your profile or when projects open and close.</p>
-{% if missing %}<p class="box">Add your {{ missing|map("tr")|join("、" if lang == "zh" else ", ") }} on your <a href="/profile">profile</a> for better picks: interests and the roles you want count too, not only skills.</p>{% endif %}</section>
-{% if rows %}<div class="disc-list">{% for x in rows %}<article class="card disc">
-<header><div><a class="disc-t" href="/projects/{{ x.p.id }}#seat-{{ x.r.id }}">{{ x.p.title }}</a><div class="disc-seat">{{ x.r.name }}{% if x.days is not none %} · <span class="muted">{{ x.days }} days to join</span>{% endif %}</div></div>
-{% if x.fills %}<span class="pill disc-gap">Fills a gap</span>{% endif %}</header>
-{% if x.owner %}<p class="disc-who">{{ x.owner|dn }} {{ idtags(x.owner, lang, quiet=True) }}</p>{% endif %}
-{% if x.need %}<p class="disc-need"><b>What they need</b> {{ x.need[:180] }}{% if x.need|length > 180 %}…{% endif %}</p>{% endif %}
-<p class="disc-tags">{% for t in x.fills %}<span class="tag hit">{{ keep(t) }}</span>{% endfor %}{% for t in x.has if t not in x.fills %}<span class="tag">{{ keep(t) }}</span>{% endfor %}</p>
-<ul class="disc-why">{% for w in x.why %}<li>{{ keep(w) }}</li>{% endfor %}{% if x.grow %}<li>{{ keep(x.grow) }}</li>{% endif %}<li>{{ keep(x.elig) }}</li></ul>
-<a class="btn sm" href="/projects/{{ x.p.id }}#seat-{{ x.r.id }}">See the seat</a></article>{% endfor %}</div>
-{% else %}<section class="card disc-empty"><h2>No open seat needs your skills right now</h2><p class="muted">This page fills in on its own as new projects open. Meanwhile:</p>
-{% if wanted %}<p class="disc-want"><b>Skills open seats ask for most</b> {% for t, n in wanted %}<span class="tag">{{ keep(t) }} · {{ n }}</span>{% endfor %}</p>{% endif %}
-<p class="acts"><a class="btn sm" href="/profile#s">Add a skill you have</a><a class="btn ghost sm" href="/notifications#alerts">Turn on project alerts</a><a class="btn ghost sm" href="/">Browse all projects</a></p></section>{% endif %}
+{% extends "base.html" %}{% block title %}Discover · Crossroads{% endblock %}{% block body %}
+<section class="disc-head"><h1>{{ "The seat that needs you most" if rows else "Discover" }}</h1></section>
+{% if rows %}{% set b = rows[0] %}<div class="dp-top"><article class="dp-best"><p class="dp-seat">{{ b.r.name }}</p>
+<h2>{{ b.p.title }}</h2>
+{% if b.owner %}<p class="dp-who">{{ b.owner|dn }} {{ idtags(b.owner, lang, quiet=True) }}</p>{% endif %}
+<div class="dp-pair">{% if b.team %}<div class="dp-has"><span>The team has</span><b>{{ keep(b.team|join(", ")) }}</b></div>{% endif %}<div class="dp-you"><span>{{ "You bring what's missing" if b.fills else "You bring" }}</span><b>{{ keep((b.fills or b.has)|join(", ")) }}</b></div></div>
+<ul class="dp-why">{% for w in b.why[1:] if b.fills %}<li>{{ keep(w) }}</li>{% endfor %}{% if b.grow %}<li>{{ keep(b.grow) }}</li>{% endif %}<li>{{ keep(b.elig) }}</li></ul>
+<div class="dp-act"><a class="btn" href="/projects/{{ b.p.id }}#seat-{{ b.r.id }}">See the seat</a>{% set hrs = b.p.hours_per_week and (b.p.hours_per_week ~ "") not in b.why|join(" ") %}{% if hrs or b.days is not none %}<span>{% if hrs %}{{ b.p.hours_per_week }} h/week{% if b.days is not none %} · {% endif %}{% endif %}{% if b.days is not none %}{{ b.days }} days to join{% endif %}</span>{% endif %}</div></article>
+{% if rows|length > 1 %}<div class="dp-side">{% for x in rows[1:3] %}<a class="card dp-alt" href="/projects/{{ x.p.id }}#seat-{{ x.r.id }}"><span class="dp-aseat">{{ x.r.name }}</span><b>{{ x.p.title }}</b><span class="muted">{{ keep(x.why[0]) }}</span></a>{% endfor %}</div>{% endif %}</div>
+{% if rows|length > 3 %}<section class="dp-more"><h2>More seats for your skills</h2><div class="disc-list">{% for x in rows[3:] %}<a class="card dp-alt" href="/projects/{{ x.p.id }}#seat-{{ x.r.id }}"><span class="dp-aseat">{{ x.r.name }}</span><b>{{ x.p.title }}</b><span class="muted">{{ keep(x.why[0]) }}</span></a>{% endfor %}</div></section>{% endif %}
+{% if missing %}<p class="muted dp-tip">Add your {{ missing|map("tr")|join("、" if lang == "zh" else ", ") }} on your <a href="/profile">profile</a> for better picks.</p>{% endif %}
+{% else %}<section class="dp-best dp-none"><h2>No open seat needs your skills right now</h2><p class="dp-who">New projects show up here by themselves. We can tell you when one needs you.</p>
+{% if wanted %}<div class="dp-want"><span>Skills open seats ask for most</span><p>{% for t, n in wanted %}<b>{{ keep(t) }}</b>{% endfor %}</p></div>{% endif %}
+<div class="dp-act"><a class="btn" href="/notifications#alerts">Turn on project alerts</a><a class="dp-lnk" href="/profile#s">Add a skill you have</a><a class="dp-lnk" href="/">Browse all projects</a></div></section>{% endif %}
 {% if comps %}<section class="disc-comps"><h2>Competitions that fit you</h2><p class="muted fine">Collected automatically from public listings; the official page has the rules.</p>
 <div class="disc-clist">{% for x in comps %}<a class="card disc-c" href="/competitions/{{ x.c.id }}"><b>{{ x.c.title }}</b><span class="muted fine">{{ x.c.deadline or "Date not confirmed" }} · {{ comp_source(x.c) }}</span><span class="fine">{% for w in x.why %}{{ keep(w) }}{{ " · " if not loop.last }}{% endfor %}</span></a>{% endfor %}</div></section>{% endif %}
 {% endblock %}
