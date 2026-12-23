@@ -316,3 +316,23 @@ def test_map_is_cached_briefly(w):
         assert CM.cached(s) is a                                            # same object inside the window
     CM._CACHE.clear()
     with Session(engine) as s: assert CM.cached(s)["edges"]
+
+
+def test_same_event_from_two_sources_is_one_pick():
+    from types import SimpleNamespace as N
+    from app.potential import same_event
+    c = lambda t, d="2026-12-27": N(title=t, deadline=d)
+    a = c("2027 TSMC IT CareerHack 第8屆 台積電校園黑客松")
+    assert same_event(a, c("2027 𝑻𝑺𝑴𝑪 𝑰𝑻 𝑪𝒂𝒓𝒆𝒆𝒓𝑯𝒂𝒄𝒌 ★第八屆台積電校園黑客松報名開跑啦!"))
+    assert not same_event(a, c(a.title, "2027-12-27"))
+    assert not same_event(c("2026 全國大專校院程式設計競賽"), c("2026 全國大專校院專題競賽"))
+    assert not same_event(c(""), c(""))
+
+
+def test_closing_words_on_the_last_days():
+    from app import foryou as FY
+    me = type("M", (), dict(ready=True, interests=["ai"], skills=set()))()
+    c = type("C", (), dict(title="AI contest", description="", category="Tech & Data"))()
+    say = lambda n, lang="en": FY.competition(me, c, "closing", n, lang)[1][-1]
+    assert [say(0), say(1), say(3)] == ["Closes today", "Closes tomorrow", "Closes in 3 days"]
+    assert [say(0, "zh"), say(1, "zh")] == ["今天截止", "明天截止"]

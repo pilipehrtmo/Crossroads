@@ -29,6 +29,7 @@ T = {   # reasons, in both site languages
     "college": {"en": "From another college: {x}", "zh": "來自其他學院：{x}"},
     "category": {"en": "{x}, which fits your interests and skills", "zh": "「{x}」類別，符合你的興趣和技能"},
     "closing": {"en": "Closes in {n} days", "zh": "{n} 天後截止"},
+    "closing0": {"en": "Closes today", "zh": "今天截止"}, "closing1": {"en": "Closes tomorrow", "zh": "明天截止"},
     "close": {"en": "Your skill {have} is close to {need}", "zh": "你的技能「{have}」與「{need}」相近"},
     "fit": {"en": "Your profile reads close to what the {x} seat describes", "zh": "你的個人檔案和「{x}」職位的描述很接近"},
 }
@@ -153,5 +154,5 @@ def competition(me, c, status, days, lang="en"):
     why = [_say("interest", lang, x=x) for x in ints]
     if cat_fit and not ints: why.append(_say("category", lang, x=CAT_ZH.get(c.category, c.category) if lang == "zh" else c.category))
     picked = bool(ints) or cat_fit
-    if picked and status == "closing" and days is not None: why.append(_say("closing", lang, n=days))
+    if picked and status == "closing" and days is not None: why.append(_say(f"closing{days}" if days in (0, 1) else "closing", lang, n=days))
     return picked, why if picked else []

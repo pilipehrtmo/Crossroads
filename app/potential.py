@@ -9,6 +9,7 @@ projects past their join-by date are left out. Competitions come from the automa
 through the same For you rules as the home page. Computed when the page is opened, so profile changes, new
 projects and closed seats show up at once; nothing is curated by hand.
 """
+import unicodedata
 from collections import defaultdict
 from sqlmodel import Session, select
 from .models import Project, Role, Application, Invitation, User, Competition
@@ -111,4 +112,18 @@ def competitions(s: Session, user, lang="en", limit=4):
         ok, why = FY.competition(me, c, st[0], st[2], lang)
         if ok: out.append(dict(c=c, why=why, st=st))
     out.sort(key=lambda x: (x["st"][2] if x["st"][2] is not None else 9999))
-    return out[:limit]
+    keep = []
+    for x in out:   # two sources often list the same event under slightly different titles: show it once
+        if len(keep) == limit: break
+        if not any(same_event(x["c"], k["c"]) for k in keep): keep.append(x)
+    return keep
+
+
+def _pairs(title):
+    t = "".join(ch for ch in unicodedata.normalize("NFKC", title or "").lower() if ch.isalnum())
+    return {t[i:i + 2] for i in range(len(t) - 1)}
+def same_event(a, b):
+    """Same closing date and nearly the same title (the shorter title is mostly contained in the longer one)."""
+    if (a.deadline or "") != (b.deadline or ""): return False
+    x, y = _pairs(a.title), _pairs(b.title)
+    return bool(x and y) and len(x & y) >= 0.9 * min(len(x), len(y))

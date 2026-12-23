@@ -9,7 +9,7 @@
 <p class="muted kindhint">Not entering a competition? Pick Startup, Research or Side project.</p>
 <div class="xbox" id="box-Competition" hidden><p class="xh">Which competition?</p>
 <select id="c" name="competition_id" aria-label="Competition"><option value="">Pick one (optional)</option>
-{% for cat, cs in cgroups %}<optgroup label="{{ cat }}">{% for c in cs %}{% set dl = days_left(c.deadline) if c.deadline else none %}<option value="{{ c.id }}" {{ "selected" if c.id|string == sel }}>{{ c.title }}{% if dl is not none %} · {{ "closed" if dl < 0 else ("deadline today" if dl == 0 else dl ~ " days left") }}{% endif %}</option>{% endfor %}</optgroup>{% endfor %}
+{% for cat, cs in cgroups %}<optgroup label="{{ cat }}">{% for c in cs %}{% set dl = days_left(c.deadline) if c.deadline else none %}<option value="{{ c.id }}" {{ "selected" if c.id|string == sel }}>{{ c.title }}{% if dl is not none %} · {{ "closed" if dl < 0 else ("deadline today" if dl == 0 else ("1 day left" if dl == 1 else dl ~ " days left")) }}{% endif %}</option>{% endfor %}</optgroup>{% endfor %}
 <option value="other" {{ "selected" if sel == "other" }}>Other: not on this list</option></select>
 <div id="cother" hidden><label for="cn">Competition name</label><input id="cn" name="event_name" maxlength="120" value="{{ pr.event_name if pr and pr.kind == 'Competition' else '' }}" placeholder="e.g. Microsoft Imagine Cup 2027">
 <p class="muted fine">Add its website under Links below, so people can read the rules.</p></div>
