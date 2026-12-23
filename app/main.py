@@ -1,4 +1,5 @@
 import asyncio, hashlib, os, re, secrets, time
+from urllib.parse import quote, urlparse
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
@@ -186,6 +187,8 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 
 async def security_headers(request: Request, call_next):
     resp = await call_next(request)
     h = resp.headers
+    if request.method == "GET" and resp.status_code == 303 and h.get("location") == "/login" and request.url.path != "/logout":
+        h["location"] = "/login?next=" + quote(request.url.path + ("?" + request.url.query if request.url.query else ""), safe="/")   # back to this page after login
     h.setdefault("Content-Security-Policy", CSP)
     h.setdefault("X-Frame-Options", "DENY")                 # no one can put the site inside their page (clickjacking)
     h.setdefault("X-Content-Type-Options", "nosniff")
@@ -434,9 +437,18 @@ def ip_of(req):
     return req.client.host if req.client else "-"
 
 @app.get("/login")
-def login_page(req: Request, n: str = "", user=Depends(me)):
-    if user: return go("/")
-    return render(req, "login.html", notice=n)
+def login_page(req: Request, n: str = "", next: str = "", user=Depends(me)):
+    if user: return go(safe_next(next) or "/")
+    ref = urlparse(req.headers.get("referer") or "")   # "Log in" pressed on a project page: come back to that page
+    came = ref.path if ref.netloc == req.url.netloc and re.fullmatch(r"/(projects|openings|competitions)/\d+|/research|/funding", ref.path) else ""
+    if safe_next(next) or came: req.session["next"] = safe_next(next) or came
+    elif not n: req.session.pop("next", None)
+    return render(req, "login.html", notice=n, wanted=bool(safe_next(next)))
+
+def safe_next(url):
+    """A page of this site to open after login, or "" (never another website, never the login pages themselves)."""
+    if not url.startswith("/") or url.startswith("//") or "\\" in url or len(url) > 300 or any(ord(c) < 32 for c in url): return ""
+    return "" if re.match(r"/(login|logout|signup|forgot|reset|verify/|static)", url) else url
 
 @app.post("/login")
 def login(req: Request, email: str = Form(""), password: str = Form(""), s: Session = Depends(get_session)):
@@ -459,7 +471,8 @@ def login(req: Request, email: str = Form(""), password: str = Form(""), s: Sess
                       msg=f"We sent a link to {u.email}. Open it to finish signing up. Check your spam folder too.")
     if email in ADMIN_EMAILS and (not u.is_admin or u.banned): u.is_admin = True; u.banned = False; s.commit()   # listed admins are never locked out
     if not u.lang and req.cookies.get("lang") in LANGS: u.lang = req.cookies["lang"]; s.add(u); s.commit()   # keep the language they were already using
-    start_session(req, u); return go("/")
+    to = safe_next(req.session.get("next") or "") or "/"
+    start_session(req, u); req.session.pop("next", None); return go(to)
 
 @app.get("/signup")
 def signup_page(req: Request, user=Depends(me)):

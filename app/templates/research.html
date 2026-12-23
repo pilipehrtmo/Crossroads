@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Research · Crossroads{% endblock %}{% block body %}
 <div class="dhead"><div><h1>Research</h1><p class="muted" style="margin:.3rem 0 0">Find a professor whose work interests you, and apply for an undergraduate research position.</p></div>
 {% if user and user.is_faculty %}<div class="acts"><a class="btn" href="/openings/new">Post a research position</a><a class="btn ghost" href="/advisor">Advisor dashboard</a></div>{% endif %}</div>
-<form class="rsearch" role="search" onsubmit="return false"><label for="rq" class="vh">Search research positions and professors</label>
+<form class="rsearch" role="search" hx-boost="false" onsubmit="return false"><label for="rq" class="vh">Search research positions and professors</label>
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="rq" type="search" placeholder="Search a topic, skill, department or name" autocomplete="off"></form>
 
 <section class="dsec" id="positions"><h2>Open research positions {% if openings %}<span class="count">{{ openings|length }}</span>{% endif %}</h2>

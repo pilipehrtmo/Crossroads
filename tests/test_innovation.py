@@ -336,3 +336,10 @@ def test_closing_words_on_the_last_days():
     say = lambda n, lang="en": FY.competition(me, c, "closing", n, lang)[1][-1]
     assert [say(0), say(1), say(3)] == ["Closes today", "Closes tomorrow", "Closes in 3 days"]
     assert [say(0, "zh"), say(1, "zh")] == ["今天截止", "明天截止"]
+
+
+def test_safe_next_only_opens_our_own_pages():
+    from app.main import safe_next as s
+    assert s("/projects/4") == "/projects/4" and s("/discuss?topic=Business&sort=hot") == "/discuss?topic=Business&sort=hot"
+    for bad in ("", "https://evil.test", "//evil.test", "/\\evil.test", "javascript:alert(1)", "/login?next=/x", "/logout", "/a\r\nb", "/" + "a" * 400):
+        assert s(bad) == ""

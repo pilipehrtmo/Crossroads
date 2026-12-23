@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "_onboard.html" import onboard_card with context %}{% block title %}Crossroads · Find teammates across Taiwan’s universities{% endblock %}{% block body %}
 <section class="hero"><div class="ftext" aria-hidden="true"><span class="ft1">need a UI designer</span><span class="ft2">python</span><span class="ft3">#startup</span><span class="ft4">pitch deck by Friday?</span><span class="ft5">co-founder wanted</span><span class="ft6">figma</span><span class="ft7">hackathon team</span><span class="ft8">research assistant</span></div><div class="hcopy"><p class="eyebrow">For every department, every college</p><h1>Find the teammate you’re missing</h1>
 <p class="sub"><b data-count="{{ rows|length }}">{{ rows|length }}</b> project{{ "" if rows|length == 1 else "s" }} with open seats right now. Browse, apply with a short note, and get their contact once you’re accepted.</p></div>
-<form method="get" class="search" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" value="{{ q }}" placeholder="Try: figma, pitch, python, hackathon" aria-label="Search projects"><button>Search</button></form></section>
+<form method="get" class="search" role="search" hx-boost="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" value="{{ q }}" placeholder="Try: figma, pitch, python, hackathon" aria-label="Search projects"><button>Search</button></form></section>
 {% if not user %}<section class="howto" aria-label="How it works"><details class="howto-d" id="howto-d" open><summary>How it works · 3 steps</summary><ol>
 <li><b>Sign up</b><span>with your student ID. Takes a minute.</span></li>
 <li><b>Add your skills</b><span>Every seat then shows your match: the share of its must-have skills you have.</span></li>
@@ -96,6 +96,6 @@ $("#f-sort").onchange=e=>{st.sort=e.target.value;apply()};$("#f-show").onchange=
 if($("#f-dept"))$("#f-dept").onchange=e=>{st.dept=e.target.value;apply()};if($("#f-deg"))$("#f-deg").onchange=e=>{st.deg=e.target.value;apply()};$("#f-hours").onchange=e=>{st.hours=e.target.value;apply()};
 const clear=()=>{Object.assign(st,{show:"",k:"",cat:"",ptag:"",role:"",dept:"",deg:"",hours:"",tags:[],q:""});q.value="";apply()};$("#f-clear").onclick=clear;$("#f-reset").onclick=clear;
 let tmr;q.addEventListener("input",()=>{clearTimeout(tmr);tmr=setTimeout(()=>{st.q=q.value;apply()},120)});
-form.addEventListener("submit",e=>{e.preventDefault();st.q=q.value;apply();list.scrollIntoView({behavior:"smooth",block:"start"})});
+form.addEventListener("submit",e=>{e.preventDefault();st.q=q.value;apply();q.blur();list.scrollIntoView({behavior:"smooth",block:"start"})});
 apply();const fp=$("#fpanel");document.addEventListener("click",e=>{if(fp.open&&!fp.contains(e.target))fp.open=false});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&fp.open){fp.open=false;fp.querySelector("summary").focus()}})})();
 </script>{% endblock %}
