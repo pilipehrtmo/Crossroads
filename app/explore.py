@@ -12,8 +12,9 @@ def wanted_skills(s, user, n=6):
     from .skills import tags
     q = select(Role.skills).join(Project, Project.id == Role.project_id).where(Project.status == "open", Project.origin == "real",
         Project.owner_id != user.id, Role.filled == False, Role.advisor == False)  # noqa: E712
-    mine, c = set(tags(user.skills)), Counter()
-    for txt in s.exec(q).all(): c.update(set(tags(txt)) - mine)
+    from .semantic import Skills
+    mine, c = Skills(tags(user.skills)), Counter()
+    for txt in s.exec(q).all(): c.update(t for t in set(tags(txt)) if t not in mine)
     return c.most_common(n)
 
 

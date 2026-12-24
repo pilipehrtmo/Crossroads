@@ -208,3 +208,10 @@ on dev: 0.464.
 2. **A larger and more varied dev set** (more families with near-twins), and a stricter calibration rule (the lower
    bound of dev precision's interval ≥ 0.99, with all guards). Validated on a **new** test set: this one has now been
    used.
+
+
+## Since 2026-12-24: the groups are also used by the live matching
+
+`scripts/build_skill_words.py` turns `skill_groups.txt` and `train_groups_extra.txt` into `app/skill_words.json`, which
+`skills.key()` reads. **All scores above were measured before that.** Running `scripts/evaluate.py` with the list in place
+says nothing about quality, because the test pairs come from the same groups. MiniLM's thresholds did not change.

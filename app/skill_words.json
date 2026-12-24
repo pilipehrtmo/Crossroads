@@ -1,0 +1,7584 @@
+{
+"skills": {
+"2d animation": [
+"2d animation production",
+"2d動畫"
+],
+"3d animation": [
+"3d animation production",
+"3d動畫"
+],
+"3d modeling": [
+"3 d modeling",
+"3d模型製作"
+],
+"3d printing": [
+"3d列印",
+"additive manufacturing",
+"積層製造"
+],
+"3d rendering": [
+"3d visualization",
+"3d渲染"
+],
+"3ds max": [
+"3dsmax",
+"autodesk 3ds max"
+],
+"a/b testing": [
+"a/b測試",
+"ab testing",
+"split testing"
+],
+"ableton live": [
+"ableton",
+"ableton live 11"
+],
+"abstract algebra": [
+"抽象代數",
+"近世代數"
+],
+"academic writing": [
+"學術寫作",
+"論文寫作"
+],
+"accounting": [
+"會計"
+],
+"accounting principles": [
+"principles of accounting",
+"初會",
+"會計學原理"
+],
+"active listening": [
+"傾聽",
+"積極傾聽"
+],
+"actuarial science": [
+"精算",
+"精算學"
+],
+"adaptability": [
+"flexibility at work",
+"應變",
+"適應",
+"適應力"
+],
+"adobe xd": [
+"adobe experience design",
+"xd"
+],
+"advertising": [
+"广告",
+"廣告"
+],
+"affiliate marketing": [
+"affiliate programs",
+"聯盟行銷"
+],
+"after effects": [
+"adobe after effects",
+"ae",
+"aftereffects"
+],
+"agile development": [
+"agile methodology",
+"敏捷開發"
+],
+"ai agents": [
+"ai agent開發",
+"ai代理",
+"llm agents"
+],
+"algorithms": [
+"algorithm design",
+"演算法",
+"演算法設計",
+"算法"
+],
+"alteryx": [
+"alteryx designer"
+],
+"analog circuit design": [
+"類比電路設計"
+],
+"analytical chemistry": [
+"分析化學"
+],
+"android development": [
+"android app development",
+"android app開發",
+"android開發",
+"安卓開發"
+],
+"angular": [],
+"anomaly detection": [
+"outlier detection",
+"異常偵測",
+"異常檢測"
+],
+"ansys": [
+"ansys simulation",
+"ansys workbench"
+],
+"anthropology": [
+"人類學"
+],
+"apache airflow": [
+"airflow",
+"airflow dags"
+],
+"apache spark": [
+"pyspark",
+"spark",
+"spark framework"
+],
+"api development": [
+"api開發"
+],
+"archaeology": [
+"考古學"
+],
+"architectural design": [
+"architecture design",
+"建築設計"
+],
+"arduino": [
+"arduino programming",
+"arduino uno",
+"arduino開發"
+],
+"art history": [
+"藝術史"
+],
+"artificial intelligence": [
+"ai",
+"人工智慧",
+"人工智能"
+],
+"asp.net": [
+"asp net",
+"asp.net core"
+],
+"assembly language": [
+"asm",
+"assembly programming",
+"組合語言"
+],
+"astrophysics": [
+"天文物理",
+"天體物理"
+],
+"attention to detail": [
+"注重細節",
+"細心"
+],
+"audio editing": [
+"音訊剪輯",
+"音訊編輯"
+],
+"auditing": [
+"審計",
+"查核"
+],
+"audition": [
+"adobe audition"
+],
+"augmented reality": [
+"ar",
+"增強現實",
+"擴增實境"
+],
+"autocad": [
+"auto cad",
+"autocad software"
+],
+"automata theory": [
+"formal languages and automata",
+"自動機理論"
+],
+"aws": [
+"amazon aws",
+"amazon web services",
+"aws雲端服務"
+],
+"backend": [
+"server side development",
+"後端工程",
+"後端開發"
+],
+"badminton": [
+"羽毛球",
+"羽球"
+],
+"basketball": [
+"籃球"
+],
+"bayesian statistics": [
+"貝氏統計"
+],
+"behavioral economics": [
+"behavioural economics",
+"行為經濟學"
+],
+"big data": [
+"大數據",
+"大資料",
+"巨量資料"
+],
+"bim": [
+"bim建模",
+"building information modeling",
+"建築資訊模型"
+],
+"biochemistry": [
+"生化",
+"生物化學"
+],
+"bioinformatics": [
+"生物資訊",
+"生物資訊學"
+],
+"blender": [
+"blender 3d",
+"blender3d"
+],
+"blockchain": [
+"blockchain technology"
+],
+"blogging": [
+"blog writing",
+"部落格寫作"
+],
+"bloomberg terminal": [
+"bloomberg",
+"bloomberg professional"
+],
+"bootstrap": [
+"bootstrap 5",
+"twitter bootstrap"
+],
+"brand storytelling": [
+"brand narrative",
+"品牌故事"
+],
+"branding": [
+"品牌經營"
+],
+"budgeting": [
+"budget planning",
+"預算編列",
+"預算規劃"
+],
+"business development": [
+"bd",
+"商務拓展",
+"商務開發",
+"業務開發"
+],
+"business intelligence": [
+"bi",
+"商業智慧"
+],
+"business plan writing": [
+"商業計劃書",
+"商業計畫書撰寫",
+"營運計畫書"
+],
+"business statistics": [
+"商用統計",
+"商統"
+],
+"c": [
+"ansi c",
+"c language",
+"c語言"
+],
+"c#": [
+"c#程式設計"
+],
+"c++": [
+"c plus plus",
+"c++11",
+"c++程式設計"
+],
+"calculus": [
+"微積分"
+],
+"calligraphy": [
+"書法"
+],
+"campus ambassador": [
+"student ambassador",
+"校園大使"
+],
+"cantonese": [
+"廣東話",
+"粵語"
+],
+"canva": [
+"canva design",
+"canva設計"
+],
+"capcut": [
+"cap cut",
+"剪映"
+],
+"capture the flag": [
+"ctf",
+"ctf資安競賽",
+"奪旗賽"
+],
+"carbon accounting": [
+"碳核算",
+"碳盤查"
+],
+"carbon neutrality": [
+"碳中和"
+],
+"caregiving": [
+"care giving",
+"照護",
+"照顧服務"
+],
+"case competition": [
+"business case competition",
+"個案競賽",
+"商業個案競賽"
+],
+"case study research": [
+"case study method",
+"個案研究",
+"案例研究"
+],
+"cassandra": [
+"apache cassandra"
+],
+"catalysis": [
+"catalysis research",
+"催化",
+"觸媒"
+],
+"catboost": [
+"cat boost"
+],
+"causal inference": [
+"causal analysis",
+"因果推論"
+],
+"cell biology": [
+"細胞生物",
+"細胞生物學"
+],
+"cell culture": [
+"細胞培養"
+],
+"cfa": [
+"cfa特許金融分析師",
+"chartered financial analyst"
+],
+"character design": [
+"character concept design",
+"角色設計"
+],
+"chatbot development": [
+"chatbot building",
+"chatbot開發",
+"聊天機器人開發"
+],
+"chemical engineering": [
+"化學工程",
+"化工"
+],
+"chemistry laboratory": [
+"chemistry lab",
+"化學實驗",
+"化學實驗課"
+],
+"chinese": [
+"mandarin chinese",
+"漢語"
+],
+"chromatography": [
+"層析",
+"層析法",
+"色譜法"
+],
+"ci/cd": [
+"ci cd",
+"continuous integration and continuous delivery",
+"持續整合與持續部署"
+],
+"cinema 4d": [
+"c4d",
+"cinema4d"
+],
+"cinematography": [
+"電影攝影"
+],
+"circuit design": [
+"electronic circuit design",
+"電路設計"
+],
+"circuit theory": [
+"electric circuits",
+"電路分析",
+"電路學"
+],
+"circular economy": [
+"循環經濟"
+],
+"civil engineering": [
+"土木",
+"土木工程"
+],
+"classical mechanics": [
+"古典力學",
+"經典力學"
+],
+"classics": [
+"classical studies",
+"古典學"
+],
+"climate science": [
+"氣候科學"
+],
+"clojure": [
+"clojure programming"
+],
+"cloud computing": [],
+"club officer": [
+"student club officer",
+"社團幹部",
+"社幹"
+],
+"cluster analysis": [
+"clustering",
+"分羣分析",
+"叢集分析"
+],
+"cnc machining": [
+"cnc",
+"cnc加工",
+"數控加工"
+],
+"cobol": [
+"cobol programming"
+],
+"code review": [
+"程式碼審查"
+],
+"color grading": [
+"調色"
+],
+"command line": [
+"cli",
+"command line interface",
+"命令列",
+"終端機操作"
+],
+"communication": [
+"溝通"
+],
+"communication studies": [
+"communication theory",
+"傳播學"
+],
+"communication systems": [
+"通訊系統"
+],
+"competitive programming": [
+"programming contests",
+"演算法競賽",
+"程式競賽"
+],
+"compilers": [
+"compiler design",
+"編譯原理",
+"編譯器",
+"編譯器設計"
+],
+"complex analysis": [
+"複變",
+"複變函式",
+"複變函數論"
+],
+"compliance": [
+"regulatory compliance",
+"合規",
+"法規遵循",
+"法遵"
+],
+"computational chemistry": [
+"計算化學"
+],
+"computer aided design": [
+"cad",
+"計算機輔助設計",
+"電腦輔助設計"
+],
+"computer architecture": [
+"計算機結構",
+"計算機體繫結構"
+],
+"computer networks": [
+"computer networking",
+"計算機網路",
+"電腦網路"
+],
+"computer vision": [
+"計算機視覺",
+"電腦視覺"
+],
+"comsol": [
+"comsol multiphysics"
+],
+"concurrent programming": [
+"concurrency",
+"並行程式設計",
+"並行處理"
+],
+"conflict resolution": [
+"conflict management",
+"衝突管理",
+"衝突處理"
+],
+"confluence": [
+"atlassian confluence",
+"confluence文件"
+],
+"consecutive interpretation": [
+"consecutive interpreting",
+"逐口譯",
+"逐步口譯"
+],
+"consulting": [
+"管理諮詢",
+"管理顧問"
+],
+"consumer behavior": [
+"consumer behaviour",
+"消費者行為",
+"消費者行爲"
+],
+"content analysis": [
+"內容分析",
+"內容分析法"
+],
+"content marketing": [
+"內容營銷",
+"內容行銷"
+],
+"contract drafting": [
+"合同起草",
+"合約撰寫",
+"契約撰擬"
+],
+"control systems": [
+"control engineering",
+"控制系統",
+"自動控制"
+],
+"cooking": [
+"料理",
+"烹飪"
+],
+"copyediting": [
+"copy editing",
+"文字編輯",
+"文稿編輯"
+],
+"copywriting": [
+"copy writing",
+"文案寫作"
+],
+"corporate finance": [
+"公司理財",
+"公司金融",
+"財務管理"
+],
+"corporate social responsibility": [
+"csr",
+"企業社會責任"
+],
+"corrosion engineering": [
+"corrosion control",
+"腐蝕工程"
+],
+"cost accounting": [
+"成本會計"
+],
+"cpr": [
+"cardiopulmonary resuscitation",
+"cpr急救",
+"心肺復甦術"
+],
+"creative thinking": [
+"creativity",
+"創意思考",
+"創造力",
+"創造性思維"
+],
+"creative writing": [
+"創意寫作"
+],
+"credit analysis": [
+"credit risk analysis",
+"信用分析"
+],
+"criminology": [
+"犯罪學"
+],
+"crisis communication": [
+"crisis communications",
+"危機溝通"
+],
+"critical thinking": [
+"批判思考",
+"批判性思維",
+"批判性思考"
+],
+"crm": [
+"customer relationship management",
+"客戶關係管理",
+"顧客關係管理"
+],
+"cross cultural communication": [
+"intercultural communication",
+"跨文化溝通"
+],
+"cross platform app development": [
+"cross platform development",
+"跨平台app開發"
+],
+"crowdfunding": [
+"crowdfunding campaigns",
+"募資平台經營",
+"羣眾募資"
+],
+"cryptocurrency": [
+"加密貨幣",
+"虛擬貨幣"
+],
+"cryptography": [
+"密碼學"
+],
+"crystallography": [
+"晶體學"
+],
+"css": [
+"cascading style sheets",
+"css3"
+],
+"cubase": [
+"steinberg cubase"
+],
+"cultural studies": [
+"文化研究"
+],
+"curriculum design": [
+"course design",
+"課程設計"
+],
+"customer journey mapping": [
+"customer journey",
+"顧客旅程",
+"顧客旅程地圖"
+],
+"customer retention": [
+"retention marketing",
+"用戶留存",
+"顧客留存"
+],
+"customer service": [
+"customer support",
+"客戶服務",
+"客服",
+"顧客服務"
+],
+"cybersecurity": [
+"cyber security",
+"information security",
+"infosec",
+"信息安全",
+"資安",
+"資訊安全"
+],
+"dance": [
+"dancing",
+"舞蹈",
+"跳舞"
+],
+"dart": [
+"dart language",
+"dart語言"
+],
+"data analysis": [
+"analyzing data"
+],
+"data cleaning": [
+"data cleansing",
+"資料清洗",
+"資料清理"
+],
+"data engineering": [
+"數據工程",
+"資料工程"
+],
+"data entry": [
+"資料登打",
+"資料輸入",
+"資料錄入"
+],
+"data governance": [
+"數據治理",
+"資料治理"
+],
+"data labeling": [
+"data annotation",
+"數據標註",
+"資料標註"
+],
+"data mining": [
+"數據挖掘",
+"資料探勘"
+],
+"data pipelines": [
+"data pipeline development",
+"資料流程建置",
+"資料管線"
+],
+"data science": [
+"數據科學",
+"資料科學"
+],
+"data structures": [
+"資料結構"
+],
+"data visualization": [
+"data visualisation"
+],
+"data warehousing": [
+"data warehouse design",
+"數據倉庫",
+"資料倉儲"
+],
+"database design": [
+"database modeling",
+"資料庫設計"
+],
+"database indexing": [
+"index optimization",
+"資料庫索引"
+],
+"database management": [
+"database administration",
+"資料庫管理"
+],
+"database systems": [
+"dbms internals",
+"資料庫系統"
+],
+"davinci resolve": [
+"da vinci resolve",
+"davinci"
+],
+"dbt": [
+"data build tool",
+"dbt core"
+],
+"debate": [
+"debating",
+"辯論"
+],
+"decision making": [
+"做決策",
+"決策"
+],
+"deep learning": [],
+"demography": [
+"population studies",
+"人口學"
+],
+"derivatives": [
+"financial derivatives",
+"衍生性商品",
+"衍生性金融商品"
+],
+"design systems": [
+"ui design systems",
+"設計系統"
+],
+"design thinking": [
+"設計思維",
+"設計思考"
+],
+"development economics": [
+"發展經濟學"
+],
+"devops": [
+"dev ops",
+"devops工程"
+],
+"dietary planning": [
+"meal planning",
+"飲食規劃"
+],
+"differential equations": [
+"微分方程"
+],
+"digital forensics": [
+"computer forensics",
+"數位鑑識",
+"數字取證"
+],
+"digital logic design": [
+"digital logic",
+"數位邏輯",
+"數位邏輯設計",
+"數字邏輯設計"
+],
+"digital marketing": [
+"online marketing",
+"數位行銷",
+"數字營銷",
+"網路行銷"
+],
+"digital signal processing": [
+"dsp",
+"數位訊號處理",
+"數字訊號處理"
+],
+"dimensionality reduction": [
+"維度縮減",
+"降維"
+],
+"discrete mathematics": [
+"discrete math",
+"離散",
+"離散數學"
+],
+"distributed systems": [
+"分散式系統"
+],
+"django": [
+"django framework"
+],
+"django rest framework": [
+"drf"
+],
+"docker": [
+"containerization with docker",
+"docker containers",
+"docker容器"
+],
+"dormitory assistant": [
+"ra",
+"residence assistant",
+"宿舍幹部",
+"宿舍輔導員"
+],
+"drama": [
+"acting",
+"戲劇表演",
+"演戲"
+],
+"drone development": [
+"uav development",
+"無人機開發"
+],
+"dynamics": [
+"engineering dynamics",
+"動力學"
+],
+"dynamodb": [
+"amazon dynamodb",
+"dynamo db"
+],
+"e commerce": [
+"ecommerce",
+"電商",
+"電子商務"
+],
+"eclipse ide": [
+"eclipse"
+],
+"ecology": [
+"生態學"
+],
+"econometrics": [
+"計量經濟",
+"計量經濟學"
+],
+"economics": [
+"經濟",
+"經濟學"
+],
+"education": [
+"教育學"
+],
+"elasticsearch": [
+"elastic search",
+"es search engine"
+],
+"electrochemistry": [
+"電化學"
+],
+"electromagnetics": [
+"electro magnetics",
+"electromagnetic theory",
+"電磁學"
+],
+"electronics": [
+"電子學"
+],
+"elixir": [
+"elixir programming"
+],
+"email marketing": [
+"e mail marketing",
+"edm行銷",
+"郵件營銷",
+"電子郵件行銷"
+],
+"embedded systems": [],
+"emotional intelligence": [
+"eq",
+"情商",
+"情緒智商"
+],
+"endnote": [
+"end note",
+"endnote文獻管理"
+],
+"energy engineering": [
+"能源工程"
+],
+"engineering drawing": [
+"technical drawing",
+"工圖",
+"工程圖學"
+],
+"engineering mathematics": [
+"工數",
+"工程數學"
+],
+"english": [
+"english language"
+],
+"entrepreneurship": [
+"startup founding",
+"創業"
+],
+"environmental engineering": [
+"環境工程",
+"環工"
+],
+"environmental impact assessment": [
+"eia",
+"環境影響評估",
+"環評"
+],
+"epidemiology": [
+"流行病學"
+],
+"esg": [
+"esg reporting",
+"esg報告"
+],
+"esports": [
+"competitive gaming",
+"電子競技",
+"電競"
+],
+"ethics": [
+"moral philosophy",
+"倫理學"
+],
+"ethnography": [
+"ethnographic research",
+"民族誌"
+],
+"etl": [
+"etl processes",
+"etl流程",
+"extract transform load"
+],
+"event planning": [
+"event management",
+"活動策劃"
+],
+"eviews": [
+"e views",
+"eviews econometrics"
+],
+"excel": [
+"excel試算表"
+],
+"exchange student": [
+"交換學生",
+"出國交換"
+],
+"exhibition planning": [
+"展覽策劃"
+],
+"experimental design": [
+"design of experiments",
+"doe",
+"實驗設計"
+],
+"explainable ai": [
+"xai",
+"可解釋ai",
+"可解釋人工智慧"
+],
+"express": [
+"express.js",
+"expressjs"
+],
+"f#": [
+"f sharp",
+"fsharp"
+],
+"face recognition": [
+"facial recognition",
+"人臉辨識",
+"臉部辨識"
+],
+"facebook ads": [
+"fb ads",
+"fb廣告",
+"meta ads",
+"臉書廣告"
+],
+"fashion design": [
+"apparel design",
+"服裝設計"
+],
+"fastapi": [
+"fast api",
+"fastapi framework"
+],
+"feature engineering": [
+"feature extraction and engineering",
+"特徵工程"
+],
+"federated learning": [
+"federated machine learning",
+"聯邦學習"
+],
+"figma": [
+"figma app",
+"figma design"
+],
+"file systems": [
+"filesystem design",
+"檔案系統"
+],
+"film directing": [
+"directing",
+"導演"
+],
+"final cut pro": [
+"fcpx",
+"final cut"
+],
+"financial analysis": [
+"財務分析"
+],
+"financial modeling": [],
+"financial statement analysis": [
+"financial statements analysis",
+"財務報表分析",
+"財報分析"
+],
+"fine tuning": [
+"model fine tuning",
+"模型微調"
+],
+"finite element analysis": [
+"fea",
+"finite element method",
+"有限元分析",
+"有限元素分析"
+],
+"fintech": [
+"financial technology",
+"金融科技"
+],
+"firebase": [
+"fire base",
+"google firebase"
+],
+"first aid": [
+"emergency first aid",
+"急救"
+],
+"fitness training": [
+"personal training",
+"健身指導"
+],
+"fl studio": [
+"flstudio",
+"fruity loops"
+],
+"flask": [
+"flask framework",
+"python flask"
+],
+"fluid mechanics": [
+"流體力學"
+],
+"flutter": [
+"flutter development",
+"flutter開發"
+],
+"focus groups": [
+"focus group research",
+"焦點團體",
+"焦點團體訪談"
+],
+"fortran": [
+"fortran programming"
+],
+"fpga": [
+"fpga design",
+"fpga development",
+"fpga設計"
+],
+"french": [
+"french language",
+"法文",
+"法語"
+],
+"frontend": [
+"frontend engineering",
+"前端工程",
+"前端開發"
+],
+"full stack development": [
+"fullstack development",
+"全棧開發",
+"全端工程",
+"全端開發"
+],
+"game art": [
+"game artwork",
+"遊戲美術"
+],
+"game design": [
+"遊戲設計"
+],
+"game development": [
+"gamedev",
+"遊戲開發"
+],
+"game theory": [
+"博弈論",
+"賽局理論"
+],
+"gel electrophoresis": [
+"凝膠電泳"
+],
+"gender studies": [
+"women and gender studies",
+"性別研究"
+],
+"general chemistry": [
+"普化",
+"普通化學"
+],
+"general education courses": [
+"gen ed",
+"通識",
+"通識課程"
+],
+"general physics": [
+"普物",
+"普通物理"
+],
+"generative adversarial networks": [
+"gan",
+"對抗生成網路",
+"生成對抗網路"
+],
+"generative ai": [
+"genai",
+"generative artificial intelligence",
+"生成式ai",
+"生成式人工智慧",
+"生成式人工智能"
+],
+"genetics": [
+"遺傳學"
+],
+"gensim": [
+"gensim library"
+],
+"geography": [
+"地理學"
+],
+"geotechnical engineering": [
+"soil mechanics engineering",
+"大地工程"
+],
+"german": [
+"german language",
+"德文",
+"德語"
+],
+"gin": [
+"gin gonic",
+"gin web framework"
+],
+"gis": [
+"geographic information systems",
+"地理資訊系統"
+],
+"git": [
+"git scm",
+"git version control"
+],
+"github": [
+"git hub",
+"github platform"
+],
+"gitlab": [
+"git lab"
+],
+"go": [
+"go language",
+"go語言"
+],
+"google ads": [
+"google adwords",
+"googleads",
+"google關鍵字廣告"
+],
+"google analytics": [
+"ga4",
+"google分析"
+],
+"google bigquery": [
+"big query",
+"bigquery"
+],
+"google cloud": [
+"gcp",
+"google cloud platform",
+"google雲端平台"
+],
+"google docs": [
+"gdocs",
+"google文件"
+],
+"google drive": [
+"gdrive",
+"google雲端硬碟"
+],
+"google forms": [
+"gforms",
+"google表單"
+],
+"google sheets": [
+"google spreadsheets",
+"google試算表"
+],
+"gradio": [
+"gradio apps",
+"gradio ui"
+],
+"graphic design": [
+"graphics design"
+],
+"green building": [
+"sustainable building design",
+"綠建築"
+],
+"groovy": [
+"apache groovy"
+],
+"grounded theory": [
+"紮根理論"
+],
+"growth hacking": [
+"增長駭客",
+"成長駭客"
+],
+"guitar": [
+"guitar playing",
+"吉他",
+"彈吉他"
+],
+"hackathon": [
+"hackathons",
+"駭客松",
+"黑客松"
+],
+"hadoop": [
+"apache hadoop"
+],
+"hakka": [
+"客家話",
+"客語"
+],
+"haskell": [
+"haskell programming"
+],
+"heat transfer": [
+"熱傳學",
+"熱傳遞"
+],
+"hiking": [
+"健行",
+"徒步",
+"登山"
+],
+"history": [
+"歷史",
+"歷史學"
+],
+"hosting": [
+"mc hosting",
+"主持",
+"活動主持"
+],
+"html": [
+"html5",
+"hypertext markup language"
+],
+"hugging face transformers": [
+"hf transformers",
+"huggingface transformers"
+],
+"human resources": [
+"hr",
+"人力資源",
+"人資"
+],
+"hvac": [
+"heating ventilation and air conditioning",
+"暖通空調",
+"空調工程"
+],
+"hydraulic engineering": [
+"水利工程"
+],
+"hypothesis testing": [
+"statistical hypothesis testing",
+"假設檢定"
+],
+"ic design": [
+"ic設計",
+"integrated circuit design",
+"積體電路設計"
+],
+"ifrs": [
+"international financial reporting standards",
+"國際財務報導準則"
+],
+"illustration": [
+"插圖繪製"
+],
+"illustrator": [
+"adobe illustrator"
+],
+"image classification": [
+"圖像分類",
+"影像分類"
+],
+"image processing": [
+"圖像處理",
+"影象處理"
+],
+"image segmentation": [
+"圖像分割",
+"影像分割"
+],
+"immunology": [
+"免疫學"
+],
+"indesign": [
+"adobe indesign",
+"in design"
+],
+"indonesian": [
+"bahasa indonesia",
+"印尼文",
+"印尼語"
+],
+"industrial design": [
+"physical product design",
+"工業設計"
+],
+"influencer marketing": [
+"kol行銷",
+"網紅營銷",
+"網紅行銷"
+],
+"infographic design": [
+"infographics",
+"資訊圖表設計",
+"資訊圖設計"
+],
+"information architecture": [
+"資訊架構"
+],
+"initiative": [
+"proactiveness",
+"主動積極",
+"積極主動"
+],
+"injection molding": [
+"射出成型",
+"注塑成型"
+],
+"inorganic chemistry": [
+"無機化學"
+],
+"instagram marketing": [
+"ig marketing",
+"ig經營",
+"instagram經營"
+],
+"insurance": [
+"insurance planning",
+"保險"
+],
+"intellectual property": [
+"ip law",
+"智慧財產權",
+"智財"
+],
+"intellij idea": [
+"intellij"
+],
+"interaction design": [
+"ixd",
+"互動設計"
+],
+"interior design": [],
+"internal communication": [
+"employee communications",
+"內部溝通"
+],
+"international relations": [
+"國際關係"
+],
+"internet of things": [
+"iot",
+"物聯網"
+],
+"internship": [
+"intern experience",
+"實習",
+"實習經驗"
+],
+"interpersonal skills": [
+"people skills",
+"人際溝通",
+"人際關係"
+],
+"interpretation": [
+"interpreting",
+"口譯"
+],
+"interviews": [],
+"introduction to programming": [
+"i2p",
+"intro to programming",
+"程式設計概論",
+"計算機程式設計"
+],
+"investment analysis": [
+"investment research",
+"投資分析"
+],
+"ios development": [
+"ios app開發",
+"ios開發",
+"iphone app development"
+],
+"italian": [
+"義大利文",
+"義大利語"
+],
+"japanese": [
+"japanese language"
+],
+"java": [
+"java programming",
+"java se",
+"java程式設計"
+],
+"javascript": [
+"java script",
+"javascript (es6)"
+],
+"jax": [
+"google jax",
+"jax library"
+],
+"jira": [
+"atlassian jira",
+"jira software"
+],
+"jmp": [
+"jmp pro",
+"jmp statistical software"
+],
+"journalism": [
+"新聞學",
+"新聞採訪"
+],
+"jquery": [],
+"julia": [
+"julia language",
+"julia語言"
+],
+"jupyter notebook": [
+"ipython notebook",
+"jupyter",
+"jupyter notebooks"
+],
+"keras": [
+"keras api",
+"tf.keras"
+],
+"kernel development": [
+"kernel開發",
+"os kernel development",
+"核心開發"
+],
+"keynote": [
+"apple keynote",
+"keynote簡報"
+],
+"knime": [
+"knime analytics platform"
+],
+"knowledge graphs": [
+"knowledge graph construction",
+"知識圖譜"
+],
+"korean": [
+"korean language",
+"韓文",
+"韓語"
+],
+"kotlin": [
+"kotlin programming",
+"kotlin程式設計"
+],
+"kubernetes": [
+"k8s",
+"kube",
+"kubernetes容器管理"
+],
+"lab techniques": [
+"laboratory",
+"實驗技術",
+"實驗操作"
+],
+"labview": [
+"lab view",
+"ni labview"
+],
+"landscape design": [
+"景觀設計"
+],
+"langchain": [
+"lang chain",
+"langchain framework"
+],
+"laravel": [
+"laravel framework",
+"laravel php"
+],
+"large language models": [
+"llm",
+"大型語言模型",
+"大語言模型"
+],
+"latex": [
+"latex typesetting",
+"latex排版"
+],
+"law": [
+"法學",
+"法律"
+],
+"layout design": [
+"page layout",
+"排版設計",
+"版面設計"
+],
+"leadership": [
+"領導",
+"領導力"
+],
+"legal research": [
+"法律研究"
+],
+"level design": [
+"關卡設計"
+],
+"life cycle assessment": [
+"lca",
+"生命週期評估",
+"生命週期評估分析"
+],
+"lightgbm": [
+"light gbm",
+"lightgbm library"
+],
+"lightroom": [
+"adobe lightroom"
+],
+"line official account": [
+"line oa",
+"line@經營",
+"line官方帳號經營"
+],
+"linear algebra": [
+"線代",
+"線性代數"
+],
+"linguistics": [
+"語言學"
+],
+"linux": [
+"gnu/linux",
+"linux系統"
+],
+"literary translation": [
+"translation of literature",
+"文學翻譯"
+],
+"literature": [
+"文學"
+],
+"literature review": [
+"文獻回顧",
+"文獻探討",
+"文獻綜述"
+],
+"live streaming": [
+"直播"
+],
+"llama.cpp": [
+"llama cpp",
+"llamacpp"
+],
+"localization": [
+"l10n",
+"localisation",
+"在地化",
+"本地化"
+],
+"logic pro": [
+"apple logic pro",
+"logic pro x"
+],
+"logical thinking": [
+"logical reasoning",
+"邏輯思維",
+"邏輯思考"
+],
+"logistics": [
+"物流",
+"物流管理"
+],
+"logo design": [
+"logo設計",
+"標誌設計"
+],
+"looker studio": [
+"google data studio",
+"looker studio報表",
+"lookerstudio"
+],
+"lua": [
+"lua scripting"
+],
+"lyric writing": [
+"lyrics writing",
+"作詞"
+],
+"machine learning": [],
+"machine translation": [
+"automatic translation",
+"機器翻譯"
+],
+"machining": [
+"機械加工"
+],
+"macroeconomics": [
+"宏觀經濟學",
+"總經",
+"總體經濟學"
+],
+"mail merge": [
+"word mail merge",
+"合併列印"
+],
+"managerial accounting": [
+"management accounting",
+"管理會計"
+],
+"mariadb": [
+"maria db",
+"mariadb server"
+],
+"markdown": [
+"markdown語法",
+"md"
+],
+"market research": [
+"市場研究",
+"市場調查",
+"市場調研"
+],
+"marketing": [
+"市場行銷",
+"營銷"
+],
+"marketing analytics": [
+"marketing data analysis",
+"行銷分析"
+],
+"marketing plan": [
+"marketing planning",
+"行銷企劃書",
+"行銷計畫"
+],
+"mass spectrometry": [
+"質譜",
+"質譜分析"
+],
+"mastering": [
+"audio mastering",
+"母帶後製",
+"母帶處理"
+],
+"materials laboratory": [
+"materials lab",
+"材料實驗"
+],
+"materials science": [
+"material science",
+"材料科學"
+],
+"mathematical modeling": [
+"mathematical modelling",
+"數學建模",
+"數學模型"
+],
+"matlab": [
+"matlab programming",
+"matlab程式設計"
+],
+"matplotlib": [
+"matplot lib",
+"pyplot"
+],
+"maya": [
+"autodesk maya",
+"maya 3d"
+],
+"mechanical design": [
+"machine design",
+"機械設計"
+],
+"mechanical vibrations": [
+"vibrations",
+"振動學"
+],
+"mechanics of materials": [
+"strength of materials",
+"材料力學"
+],
+"mechatronics": [
+"mechatronic engineering",
+"機電整合"
+],
+"media relations": [
+"媒體公關",
+"媒體關係"
+],
+"meditation": [
+"冥想",
+"靜坐"
+],
+"mentoring": [
+"mentorship"
+],
+"merchandising": [
+"retail merchandising",
+"商品企劃"
+],
+"meta analysis": [
+"後設分析",
+"統合分析"
+],
+"metaverse": [
+"元宇宙"
+],
+"microbiology": [
+"微生物學"
+],
+"microeconomics": [
+"個經",
+"個體經濟學",
+"微觀經濟學"
+],
+"microprocessors": [
+"microprocessor systems",
+"微處理器",
+"微處理機"
+],
+"microscopy": [
+"顯微鏡技術"
+],
+"microsoft azure": [
+"azure",
+"azure cloud"
+],
+"microsoft office": [
+"ms office",
+"office 365",
+"office軟體"
+],
+"microsoft outlook": [
+"ms outlook",
+"outlook",
+"outlook郵件"
+],
+"microsoft sql server": [
+"ms sql server",
+"mssql",
+"sql server"
+],
+"microsoft visio": [
+"ms visio",
+"visio"
+],
+"microsoft word": [
+"ms word",
+"word文書處理"
+],
+"mind mapping": [
+"mind maps",
+"心智圖"
+],
+"mini program development": [
+"小程式開發"
+],
+"minitab": [
+"minitab statistical software"
+],
+"miro": [
+"miro board",
+"miro白板"
+],
+"mixed reality": [
+"mr",
+"混合實境",
+"混合現實"
+],
+"mixing": [
+"audio mixing",
+"混音"
+],
+"mlops": [
+"machine learning operations",
+"ml ops",
+"mlops流程"
+],
+"mobile app development": [
+"app開發",
+"手機app開發",
+"移動應用開發",
+"行動應用程式開發"
+],
+"model deployment": [
+"ml model deployment",
+"模型上線",
+"模型部署"
+],
+"model united nations": [
+"mun",
+"模擬聯合國",
+"模聯"
+],
+"molecular biology": [
+"分子生物學",
+"分生"
+],
+"mongodb": [
+"mongo",
+"mongo db"
+],
+"motion graphics": [
+"mg動畫",
+"動態圖像",
+"動態圖形",
+"動態設計"
+],
+"multitasking": [
+"multi tasking",
+"多工",
+"多工處理"
+],
+"multithreading": [
+"multi threaded programming",
+"多執行緒",
+"多執行緒程式設計"
+],
+"multivariate analysis": [
+"multivariate statistics",
+"多變量分析"
+],
+"music arrangement": [
+"arranging",
+"編曲"
+],
+"music composition": [
+"composing",
+"作曲"
+],
+"music production": [
+"音樂製作"
+],
+"music theory": [
+"樂理",
+"音樂理論"
+],
+"mysql": [
+"my sql",
+"mysql database"
+],
+"named entity recognition": [
+"ner",
+"命名實體識別",
+"命名實體辨識"
+],
+"natural language processing": [
+"nlp",
+"自然語言處理"
+],
+"negotiation": [
+"negotiating",
+"協商",
+"談判"
+],
+"neo4j": [
+"neo 4j",
+"neo4j graph database"
+],
+"net": [
+"dot net",
+"dotnet",
+"net core"
+],
+"network security": [],
+"neural networks": [
+"ann",
+"artificial neural networks",
+"神經網路",
+"類神經網路"
+],
+"neuroscience": [
+"神經科學"
+],
+"news writing": [
+"journalistic writing",
+"新聞寫作"
+],
+"next.js": [
+"next js",
+"nextjs"
+],
+"nft": [
+"non fungible tokens",
+"非同質化代幣"
+],
+"nltk": [
+"natural language toolkit",
+"nltk library"
+],
+"nmr spectroscopy": [
+"nmr",
+"核磁共振",
+"核磁共振光譜"
+],
+"node.js": [
+"node js"
+],
+"nosql": [
+"no sql",
+"non relational databases",
+"非關聯式資料庫"
+],
+"notion": [
+"notion app",
+"notion筆記"
+],
+"nuclear engineering": [
+"核子工程",
+"核工",
+"核工程"
+],
+"numerical analysis": [
+"numerical methods",
+"數值分析",
+"數值方法"
+],
+"numpy": [
+"num py",
+"numpy library"
+],
+"nursing": [
+"護理"
+],
+"nutrition": [
+"營養學"
+],
+"object detection": [
+"物件偵測",
+"目標檢測"
+],
+"object oriented programming": [
+"oop",
+"物件導向",
+"物件導向程式設計"
+],
+"objective c": [
+"objc"
+],
+"obs": [
+"obs studio",
+"open broadcaster software"
+],
+"ocaml": [
+"o caml",
+"ocaml programming"
+],
+"occupational therapy": [
+"職能治療"
+],
+"onenote": [
+"microsoft onenote",
+"one note"
+],
+"onnx runtime": [
+"onnx runtime inference",
+"onnxruntime"
+],
+"opencv": [
+"open cv",
+"opencv python"
+],
+"operating systems": [
+"os",
+"作業系統"
+],
+"operations management": [
+"作業管理",
+"營運管理",
+"運營管理"
+],
+"optical character recognition": [
+"ocr",
+"光學字元辨識",
+"文字辨識"
+],
+"optics": [
+"光學"
+],
+"optimization": [
+"mathematical optimization",
+"最佳化",
+"最佳化理論",
+"最最佳化"
+],
+"optoelectronics": [
+"光電",
+"光電子學",
+"光電工程"
+],
+"oracle database": [
+"oracle db",
+"oracle sql",
+"oracle資料庫"
+],
+"organic chemistry": [
+"有機",
+"有機化學"
+],
+"organic synthesis": [
+"synthetic organic chemistry",
+"有機合成"
+],
+"organizational": [
+"organization",
+"組織",
+"統籌"
+],
+"organizational behavior": [
+"ob",
+"組織行為",
+"組織行為學"
+],
+"orientation leader": [
+"迎新幹部"
+],
+"overleaf": [
+"over leaf",
+"overleaf latex editor"
+],
+"packaging design": [
+"包裝設計"
+],
+"painting": [
+"繪畫"
+],
+"pandas": [
+"pandas library",
+"python pandas"
+],
+"parallel programming": [
+"平行程式設計"
+],
+"patent analysis": [
+"專利分析"
+],
+"pcb design": [
+"pcb設計",
+"printed circuit board design",
+"電路板設計"
+],
+"pcr": [
+"polymerase chain reaction",
+"聚合酶連鎖反應",
+"聚合酶鏈式反應"
+],
+"penetration testing": [
+"pen testing",
+"pentesting",
+"滲透測試"
+],
+"performance marketing": [
+"成效行銷",
+"效果營銷"
+],
+"perl": [
+"perl programming",
+"perl語言"
+],
+"personal finance": [
+"個人理財",
+"理財規劃"
+],
+"persuasion": [
+"persuasive communication",
+"說服",
+"說服力"
+],
+"pharmacology": [
+"藥理學"
+],
+"philosophy": [
+"哲學"
+],
+"phoenix framework": [
+"elixir phoenix",
+"phoenix"
+],
+"photo editing": [
+"photo retouching",
+"修圖",
+"照片編輯"
+],
+"photography": [
+"photo shooting"
+],
+"photoshop": [
+"adobe photoshop",
+"photoshop修圖",
+"ps"
+],
+"php": [
+"php programming",
+"php程式設計"
+],
+"physical chemistry": [
+"物化",
+"物理化學"
+],
+"physical therapy": [
+"physiotherapy",
+"物理治療"
+],
+"physics laboratory": [
+"physics lab",
+"普物實驗",
+"物理實驗"
+],
+"piano": [
+"piano playing",
+"彈鋼琴",
+"鋼琴"
+],
+"pitching": [
+"pitch presentation",
+"提案簡報",
+"路演"
+],
+"pivot tables": [
+"excel pivot tables",
+"樞紐分析",
+"樞紐分析表"
+],
+"plc programming": [
+"plc",
+"plc程式設計",
+"可程式邏輯控制器"
+],
+"plotly": [
+"plot.ly"
+],
+"podcast production": [
+"podcast製作",
+"播客制作",
+"播客製作"
+],
+"political science": [
+"政治學"
+],
+"polymer chemistry": [
+"macromolecular chemistry",
+"高分子化學"
+],
+"polymer processing": [
+"plastics processing",
+"高分子加工"
+],
+"portfolio management": [
+"portfolio construction",
+"投資組合管理"
+],
+"pose estimation": [
+"human pose estimation",
+"姿勢辨識",
+"姿態估計"
+],
+"poster design": [
+"海報設計"
+],
+"postgresql": [
+"postgre sql",
+"postgres"
+],
+"postman": [
+"postman api testing"
+],
+"power bi": [
+"microsoft power bi",
+"powerbi"
+],
+"power electronics": [
+"電力電子",
+"電力電子學"
+],
+"powerpoint": [
+"microsoft powerpoint",
+"powerpoint簡報",
+"ppt"
+],
+"premiere pro": [
+"adobe premiere",
+"pr",
+"premiere"
+],
+"presentation": [
+"presenting",
+"演示",
+"簡報"
+],
+"press release writing": [
+"press releases",
+"新聞稿撰寫"
+],
+"pricing strategy": [
+"price strategy",
+"定價策略"
+],
+"principles of economics": [
+"introductory economics",
+"經原",
+"經濟學原理"
+],
+"principles of management": [
+"management principles",
+"管理學"
+],
+"pro tools": [
+"avid pro tools",
+"protools"
+],
+"probability": [
+"probability theory",
+"機率",
+"機率論"
+],
+"problem solving": [
+"問題解決",
+"解決問題"
+],
+"process engineering": [
+"工藝工程",
+"製程工程"
+],
+"procreate": [
+"procreate app"
+],
+"procurement": [
+"purchasing",
+"採購"
+],
+"product design": [
+"產品設計"
+],
+"product launch": [
+"go to market launch",
+"產品上市"
+],
+"product management": [
+"產品管理"
+],
+"project management": [],
+"prompt engineering": [
+"提示工程",
+"提示詞工程"
+],
+"proofreading": [
+"校對"
+],
+"proposal writing": [
+"project proposal writing",
+"專案申請書寫作",
+"計畫書撰寫"
+],
+"prototyping": [
+"原型設計"
+],
+"psychological counseling": [
+"counseling",
+"心理諮商",
+"心理諮詢"
+],
+"psychology": [
+"心理學"
+],
+"public health": [
+"公共衛生",
+"公衛"
+],
+"public policy": [
+"公共政策"
+],
+"public relations": [
+"公共關係",
+"公關"
+],
+"public speaking": [
+"speech giving",
+"公眾演說",
+"公衆演講"
+],
+"pycharm": [
+"py charm",
+"pycharm ide"
+],
+"python": [
+"python programming",
+"python程式設計"
+],
+"pytorch": [
+"py torch",
+"pytorch framework"
+],
+"qlik": [
+"qlik sense"
+],
+"qualitative research": [
+"qualitative methods",
+"質性研究"
+],
+"quality management": [
+"品管",
+"品質管理",
+"質量管理"
+],
+"quantitative research": [
+"quantitative methods",
+"定量研究",
+"量化研究"
+],
+"quantitative trading": [
+"量化交易"
+],
+"quantum mechanics": [
+"量力",
+"量子力學"
+],
+"query optimization": [
+"sql performance tuning",
+"sql效能調校",
+"查詢最佳化"
+],
+"r programming": [
+"r lang",
+"r language",
+"r語言"
+],
+"r shiny": [
+"shiny",
+"shiny apps"
+],
+"r studio": [
+"rstudio"
+],
+"radio hosting": [
+"廣播主持",
+"電台主持"
+],
+"raspberry pi": [
+"raspberrypi",
+"rpi",
+"樹莓派"
+],
+"react": [
+"react框架"
+],
+"react native": [
+"reactnative"
+],
+"real analysis": [
+"實分析",
+"實變函數論"
+],
+"real time systems": [
+"即時系統"
+],
+"recommender systems": [
+"recommendation systems",
+"推薦系統"
+],
+"recruiting": [
+"recruitment",
+"人才招募",
+"招募",
+"招聘"
+],
+"redis": [
+"redis cache"
+],
+"regression analysis": [
+"regression modeling",
+"回歸分析",
+"迴歸分析"
+],
+"regular expressions": [
+"reg ex",
+"regex",
+"正則表達式",
+"正規表示式"
+],
+"reinforcement learning": [
+"rl",
+"增強式學習",
+"強化學習"
+],
+"religious studies": [
+"study of religion",
+"宗教學"
+],
+"renewable energy": [
+"再生能源",
+"可再生能源",
+"綠能"
+],
+"research": [],
+"research ethics": [
+"irb ethics",
+"研究倫理"
+],
+"responsibility": [
+"sense of responsibility",
+"負責任",
+"責任感"
+],
+"responsive web design": [
+"rwd",
+"rwd網頁設計",
+"響應式網頁設計"
+],
+"retrieval augmented generation": [
+"rag",
+"rag系統",
+"檢索增強生成"
+],
+"reverse engineering": [
+"逆向工程"
+],
+"rhino": [
+"rhino 3d",
+"rhinoceros 3d"
+],
+"risk management": [
+"風控",
+"風險管理"
+],
+"robotics": [
+"機器人學"
+],
+"ros": [
+"robot operating system",
+"ros2"
+],
+"ruby": [
+"ruby programming",
+"ruby程式設計"
+],
+"ruby on rails": [
+"rails",
+"ror"
+],
+"russian": [
+"俄文",
+"俄語"
+],
+"rust": [
+"rust programming",
+"rust語言"
+],
+"sales": [
+"selling",
+"業務",
+"銷售"
+],
+"sampling methods": [
+"sampling techniques",
+"抽樣技術",
+"抽樣方法"
+],
+"sas": [
+"sas programming",
+"sas software"
+],
+"scala": [
+"scala programming"
+],
+"scikit learn": [
+"sklearn"
+],
+"screenwriting": [
+"scriptwriting",
+"劇本寫作",
+"編劇"
+],
+"scrum": [
+"scrum framework",
+"scrum開發流程"
+],
+"seaborn": [
+"python seaborn",
+"sns plotting"
+],
+"self learning": [
+"self directed learning",
+"自主學習",
+"自學"
+],
+"self supervised learning": [
+"自監督學習"
+],
+"sem": [
+"search engine marketing",
+"搜尋引擎營銷",
+"搜尋引擎行銷"
+],
+"semiconductor devices": [
+"semiconductor device physics",
+"半導體元件",
+"半導體器件"
+],
+"semiconductor manufacturing": [
+"semiconductor fabrication",
+"半導體製程",
+"半導體製造"
+],
+"sensors": [
+"sensor integration",
+"感測器",
+"感測器應用"
+],
+"sentiment analysis": [
+"opinion mining",
+"情感分析",
+"情緒分析"
+],
+"seo": [
+"search engine optimization",
+"seo優化",
+"搜尋引擎最佳化"
+],
+"serverless computing": [
+"serverless",
+"無伺服器運算"
+],
+"shell scripting": [
+"shell指令碼",
+"shell腳本"
+],
+"short form video": [
+"short video production",
+"短影片製作",
+"短影音製作"
+],
+"signal processing": [
+"信號處理",
+"訊號處理"
+],
+"signals and systems": [
+"signals & systems",
+"信號與系統",
+"訊號與系統"
+],
+"simultaneous interpretation": [
+"simultaneous interpreting",
+"同口譯",
+"同步口譯"
+],
+"singing": [
+"vocals",
+"唱歌",
+"歌唱"
+],
+"sketch": [
+"sketch app",
+"sketch design tool"
+],
+"sketchup": [
+"google sketchup",
+"sketch up"
+],
+"slack": [
+"slack app",
+"slack協作"
+],
+"smart contracts": [
+"智慧合約",
+"智能合約"
+],
+"social media management": [
+"online community management",
+"社交媒體管理",
+"社羣媒體管理",
+"社羣小編",
+"社羣管理",
+"社羣經營",
+"社羣運營"
+],
+"social media marketing": [
+"smm",
+"社交媒體營銷",
+"社羣媒體行銷",
+"社羣行銷"
+],
+"sociology": [
+"社會學"
+],
+"socket programming": [
+"network socket programming",
+"socket程式設計"
+],
+"software engineering": [
+"軟體工程"
+],
+"software testing": [
+"software qa testing",
+"軟體測試"
+],
+"solid state physics": [
+"固態物理",
+"固體物理"
+],
+"solidity": [
+"solidity programming"
+],
+"solidworks": [
+"solid works",
+"solidworks cad"
+],
+"sound design": [
+"音效設計"
+],
+"spacy": [
+"space y",
+"spacy nlp"
+],
+"spanish": [
+"spanish language",
+"西班牙文",
+"西班牙語"
+],
+"spectroscopy": [
+"光譜分析",
+"光譜學"
+],
+"speech recognition": [
+"asr",
+"automatic speech recognition",
+"語音識別",
+"語音辨識"
+],
+"sponsorship": [
+"sponsorship sales",
+"尋求贊助",
+"贊助洽談"
+],
+"sports coaching": [
+"athletic coaching",
+"運動教練"
+],
+"sports science": [
+"exercise science",
+"運動科學"
+],
+"spring boot": [
+"springboot"
+],
+"spring framework": [
+"spring",
+"spring mvc"
+],
+"spss": [
+"ibm spss",
+"spss statistics"
+],
+"sql": [
+"sql queries",
+"sql語法",
+"structured query language"
+],
+"sqlite": [
+"sql lite",
+"sqlite3"
+],
+"stata": [
+"stata software"
+],
+"statics": [
+"engineering statics",
+"靜力學"
+],
+"statistical mechanics": [
+"statistical physics",
+"統計力學"
+],
+"statistics": [
+"statistical analysis",
+"統計分析"
+],
+"statsmodels": [
+"python statsmodels",
+"stats models"
+],
+"storytelling": [
+"說故事",
+"講故事"
+],
+"strategic planning": [
+"business strategy",
+"戰略規劃",
+"策略規劃",
+"經營策略"
+],
+"streamlit": [
+"stream lit",
+"streamlit apps"
+],
+"stress management": [
+"managing stress",
+"壓力管理"
+],
+"structural analysis": [
+"結構分析",
+"結構學"
+],
+"structural equation modeling": [
+"結構方程式",
+"結構方程模型"
+],
+"student council": [
+"student government",
+"學生會",
+"學生自治會"
+],
+"subtitling": [
+"subtitle translation",
+"字幕翻譯"
+],
+"supabase": [
+"supa base"
+],
+"supply chain management": [
+"scm",
+"供應鏈管理"
+],
+"survey design": [
+"questionnaire design",
+"問卷設計"
+],
+"surveying": [
+"land surveying",
+"土木測量",
+"測量學"
+],
+"survival analysis": [
+"存活分析",
+"生存分析"
+],
+"sustainability": [
+"sustainable development",
+"可持續發展",
+"永續",
+"永續發展"
+],
+"svelte": [],
+"swift": [
+"swift 5",
+"swift programming",
+"swift程式設計"
+],
+"swimming": [
+"游泳"
+],
+"symfony": [
+"symfony php framework"
+],
+"system design": [
+"software system design",
+"系統設計"
+],
+"system programming": [
+"systems programming",
+"系統程式",
+"系統程式設計"
+],
+"systematic review": [
+"systematic literature review",
+"系統性回顧"
+],
+"systems thinking": [
+"系統思維",
+"系統思考"
+],
+"tableau": [
+"tableau desktop",
+"tableau software"
+],
+"tailwind css": [
+"tailwind",
+"tailwindcss"
+],
+"taiwan studies": [
+"台灣學",
+"台灣研究"
+],
+"taiwanese hokkien": [
+"taiwanese",
+"台灣閩南語",
+"台語",
+"閩南語"
+],
+"taxation": [
+"tax",
+"稅務"
+],
+"tcp/ip": [
+"tcp ip protocols",
+"tcp/ip協定",
+"tcpip"
+],
+"teaching": [
+"instruction",
+"教學"
+],
+"teaching assistant": [
+"ta",
+"助教"
+],
+"teamwork": [
+"collaboration",
+"團隊協作",
+"團隊合作"
+],
+"technical translation": [
+"technical document translation",
+"技術翻譯"
+],
+"technical writing": [
+"技術寫作",
+"技術文件撰寫"
+],
+"tensorflow": [
+"tensor flow",
+"tensorflow 2"
+],
+"terminology management": [
+"termbase management",
+"術語管理"
+],
+"text mining": [
+"text analytics",
+"文字探勘",
+"文本探勘"
+],
+"text to speech": [
+"speech synthesis",
+"tts",
+"語音合成"
+],
+"texturing": [
+"3d texturing",
+"材質貼圖"
+],
+"thai": [
+"泰文",
+"泰語"
+],
+"theory of computation": [
+"計算理論"
+],
+"thermodynamics": [
+"thermo dynamics",
+"熱力學"
+],
+"thin film deposition": [
+"薄膜沉積"
+],
+"tiktok content creation": [
+"tiktok短影音",
+"抖音經營"
+],
+"time management": [
+"時間管理"
+],
+"time series analysis": [
+"時間序列分析"
+],
+"titration": [
+"acid base titration",
+"滴定"
+],
+"transcription": [
+"audio transcription",
+"聽打",
+"逐字稿"
+],
+"transfer learning": [
+"transfer learning methods",
+"轉移學習",
+"遷移學習"
+],
+"transformer models": [
+"transformer architecture",
+"transformer架構",
+"transformer模型"
+],
+"translation": [
+"written translation",
+"筆譯"
+],
+"transportation engineering": [
+"交通工程"
+],
+"trello": [
+"trello boards",
+"trello看板"
+],
+"tutoring": [
+"家教",
+"課業輔導"
+],
+"typescript": [
+"type script"
+],
+"typing": [
+"touch typing",
+"打字"
+],
+"typography": [
+"字型排印",
+"字體排印"
+],
+"ui design": [
+"user interface design"
+],
+"unit operations": [
+"chemical unit operations",
+"單元操作"
+],
+"unit testing": [
+"單元測試"
+],
+"unity": [
+"unity engine",
+"unity3d",
+"unity遊戲引擎"
+],
+"unreal engine": [
+"ue",
+"ue5",
+"unreal"
+],
+"urban planning": [
+"城市規劃",
+"都市規劃",
+"都市計畫"
+],
+"urban sociology": [
+"都市社會學"
+],
+"usability testing": [
+"可用性測試",
+"易用性測試"
+],
+"user acquisition": [
+"customer acquisition",
+"獲客",
+"用戶獲取"
+],
+"user research": [
+"用戶研究"
+],
+"ux design": [
+"user experience design"
+],
+"valuation": [
+"company valuation",
+"企業評價",
+"估值"
+],
+"vba": [
+"excel vba",
+"vba macros",
+"visual basic for applications"
+],
+"vector databases": [
+"vector db",
+"向量數據庫",
+"向量資料庫"
+],
+"verilog": [
+"verilog hdl",
+"verilog programming"
+],
+"vhdl": [
+"vhdl design",
+"vhdl programming"
+],
+"video editing": [
+"剪片",
+"影音剪輯"
+],
+"videography": [
+"video shooting",
+"影片拍攝",
+"錄影"
+],
+"vietnamese": [
+"越南文",
+"越南語"
+],
+"vim": [
+"neovim",
+"vim editor"
+],
+"violin": [
+"violin playing",
+"小提琴"
+],
+"virtual reality": [
+"vr",
+"虛擬實境",
+"虛擬現實"
+],
+"virtualization": [
+"虛擬化",
+"虛擬化技術"
+],
+"visual basic": [
+"vb",
+"vb.net",
+"visual basic程式設計"
+],
+"volunteering": [
+"volunteer work",
+"志工",
+"志願服務"
+],
+"vs code": [
+"visual studio code",
+"vscode"
+],
+"vue": [
+"vue 3",
+"vue.js",
+"vuejs"
+],
+"waste management": [
+"solid waste management",
+"廢棄物管理"
+],
+"water treatment": [
+"water treatment engineering",
+"水處理"
+],
+"web design": [
+"網頁設計"
+],
+"web development": [
+"webdev",
+"website development",
+"網站開發"
+],
+"web scraping": [
+"爬蟲",
+"網路爬蟲"
+],
+"web security": [
+"web application security",
+"web安全",
+"網頁安全"
+],
+"web3": [
+"web 3",
+"web 3.0"
+],
+"webgl": [
+"web gl",
+"web graphics library"
+],
+"welding": [
+"welding techniques",
+"焊接"
+],
+"western blot": [
+"western blotting",
+"蛋白質印跡法",
+"西方墨點法"
+],
+"workshop facilitation": [
+"工作坊引導"
+],
+"written communication": [
+"writing communication",
+"文字溝通",
+"書面溝通"
+],
+"xgboost": [
+"xg boost",
+"xgboost library"
+],
+"yoga": [
+"yoga practice",
+"瑜伽"
+],
+"youtube content creation": [
+"youtube影片製作",
+"youtube經營",
+"油管內容創作"
+],
+"zbrush": [
+"z brush"
+],
+"zig": [
+"zig programming language"
+],
+"zotero": [
+"zotero reference manager",
+"zotero文獻管理"
+]
+},
+"not_typos": [
+"abditive",
+"absi",
+"abstracts",
+"acad",
+"academia",
+"academics",
+"accounts",
+"accourt",
+"aced",
+"aching",
+"acids",
+"acis",
+"acquisitions",
+"acrid",
+"actin",
+"actine",
+"actives",
+"actuarian",
+"added",
+"addictive",
+"addition",
+"additives",
+"administrations",
+"adobo",
+"adoptability",
+"adore",
+"adoze",
+"adure",
+"adversaria",
+"afer",
+"affiliated",
+"affiliates",
+"aftereffect",
+"agent",
+"agible",
+"agiel",
+"aide",
+"aiden",
+"aider",
+"aides",
+"aile",
+"aimed",
+"aired",
+"algebar",
+"algebras",
+"alps",
+"alter",
+"alto",
+"alure",
+"amazona",
+"amazons",
+"ambassadors",
+"amid",
+"ample",
+"amps",
+"analogs",
+"analogy",
+"analyse",
+"analyses",
+"analysing",
+"analysts",
+"analytic",
+"analytica",
+"andi",
+"androids",
+"aneroid",
+"angolar",
+"angula",
+"angulare",
+"anile",
+"animations",
+"anis",
+"anni",
+"annotations",
+"annular",
+"anomal",
+"anomala",
+"ansa",
+"ansu",
+"anti",
+"apace",
+"apaches",
+"apes",
+"apis",
+"apos",
+"appa",
+"appel",
+"appl",
+"apples",
+"apply",
+"appt",
+"apteryx",
+"apus",
+"archeology",
+"architectures",
+"arid",
+"arided",
+"arrangements",
+"artworks",
+"assemble",
+"assessments",
+"assi",
+"assistants",
+"aster",
+"athletics",
+"atomatic",
+"attentions",
+"atter",
+"audi",
+"audion",
+"audios",
+"audit",
+"auditions",
+"auditive",
+"aueto",
+"augmenter",
+"aute",
+"auth",
+"autocab",
+"autocade",
+"autocar",
+"automat",
+"automate",
+"automath",
+"automatin",
+"autos",
+"avie",
+"avile",
+"avis",
+"aviv",
+"avoid",
+"axile",
+"azur",
+"azured",
+"azurn",
+"azury",
+"babe",
+"baca",
+"bace",
+"bach",
+"backbend",
+"backed",
+"backen",
+"backs",
+"bade",
+"baek",
+"bahama",
+"baic",
+"bake",
+"bale",
+"balk",
+"band",
+"banding",
+"bane",
+"bank",
+"bard",
+"bards",
+"bare",
+"baric",
+"bark",
+"barse",
+"based",
+"basel",
+"bases",
+"basf",
+"bash",
+"basics",
+"basie",
+"basil",
+"basin",
+"basis",
+"bask",
+"bass",
+"bast",
+"baste",
+"basu",
+"bate",
+"bauk",
+"baze",
+"beard",
+"beards",
+"beck",
+"behaviors",
+"behaviours",
+"beild",
+"bender",
+"bick",
+"bild",
+"bise",
+"black",
+"bland",
+"blase",
+"blat",
+"bldg",
+"bleeder",
+"blende",
+"blended",
+"blendor",
+"blet",
+"bletting",
+"blinder",
+"bloat",
+"bloating",
+"blob",
+"bloc",
+"blogs",
+"blote",
+"blout",
+"blow",
+"blunder",
+"blush",
+"boar",
+"boardy",
+"boars",
+"boast",
+"boat",
+"bock",
+"bogard",
+"boist",
+"bokard",
+"bolt",
+"boob",
+"bood",
+"boof",
+"book",
+"bool",
+"boom",
+"boon",
+"boop",
+"boor",
+"boort",
+"boos",
+"boose",
+"boosts",
+"boosy",
+"booth",
+"boots",
+"booty",
+"bord",
+"bort",
+"bose",
+"bott",
+"bourd",
+"bout",
+"boyard",
+"brack",
+"brad",
+"braid",
+"braiding",
+"bran",
+"brandi",
+"brandling",
+"brando",
+"brands",
+"brandt",
+"brandy",
+"brank",
+"brant",
+"brash",
+"brender",
+"broadcasted",
+"broadcasters",
+"brog",
+"brond",
+"brot",
+"brugh",
+"bruh",
+"brushy",
+"brusk",
+"buck",
+"budge",
+"budger",
+"budgets",
+"budlet",
+"buildings",
+"builds",
+"built",
+"buisness",
+"bush",
+"bushiness",
+"busyness",
+"byard",
+"caber",
+"cached",
+"caches",
+"cachet",
+"caching",
+"cade",
+"cadre",
+"cafe",
+"cage",
+"cain",
+"cake",
+"calculous",
+"cale",
+"caligraphy",
+"call",
+"calligraph",
+"calligrapha",
+"calm",
+"calor",
+"calyculus",
+"camb",
+"came",
+"camel",
+"cami",
+"camo",
+"camous",
+"camp",
+"campaign",
+"campos",
+"camps",
+"cams",
+"camus",
+"cana",
+"cane",
+"canna",
+"canvas",
+"cape",
+"captured",
+"capturer",
+"captures",
+"caput",
+"cara",
+"caracter",
+"carb",
+"carbo",
+"carbona",
+"carbone",
+"carbons",
+"carboy",
+"card",
+"cardon",
+"cared",
+"carer",
+"cares",
+"caret",
+"carew",
+"carex",
+"carey",
+"carf",
+"cark",
+"carl",
+"carle",
+"carne",
+"caro",
+"caron",
+"caroon",
+"carp",
+"carpe",
+"carpus",
+"carr",
+"cars",
+"carse",
+"carson",
+"cart",
+"carte",
+"carton",
+"carve",
+"cary",
+"casa",
+"casal",
+"cased",
+"casel",
+"caser",
+"cases",
+"casey",
+"cash",
+"cask",
+"caso",
+"cass",
+"casse",
+"cast",
+"caste",
+"casual",
+"catalyses",
+"catalysts",
+"cate",
+"caudal",
+"caul",
+"causa",
+"cause",
+"cava",
+"cave",
+"cavil",
+"cbse",
+"cease",
+"cede",
+"ceil",
+"cella",
+"cello",
+"cells",
+"celt",
+"ceration",
+"cere",
+"cest",
+"chabot",
+"chai",
+"chaim",
+"chains",
+"chainz",
+"chair",
+"chais",
+"chait",
+"cham",
+"chan",
+"chapin",
+"char",
+"chara",
+"characters",
+"charactery",
+"charbon",
+"chard",
+"chare",
+"chark",
+"charms",
+"charr",
+"chars",
+"chart",
+"charterer",
+"chary",
+"chase",
+"chasm",
+"chatot",
+"chaun",
+"chemiatry",
+"chemicals",
+"chian",
+"chin",
+"chinee",
+"chinse",
+"chirm",
+"chlor",
+"chode",
+"choking",
+"chore",
+"chromatograph",
+"chub",
+"churm",
+"chymistry",
+"cibol",
+"cill",
+"cinemas",
+"cinematograph",
+"circuity",
+"circulary",
+"cise",
+"cist",
+"civic",
+"civily",
+"clare",
+"classic",
+"classifications",
+"classis",
+"clausal",
+"cleading",
+"clearing",
+"cleaving",
+"climata",
+"climates",
+"climath",
+"clod",
+"closter",
+"closure",
+"cloture",
+"clouds",
+"cloudy",
+"clour",
+"clout",
+"clubs",
+"clubster",
+"clue",
+"clum",
+"clusters",
+"clustery",
+"clutter",
+"cluttering",
+"clyster",
+"coarse",
+"coast",
+"coat",
+"cobola",
+"coby",
+"cocking",
+"cocle",
+"cocurrent",
+"coda",
+"codec",
+"coded",
+"coder",
+"codes",
+"codex",
+"codle",
+"codo",
+"codol",
+"cody",
+"coed",
+"coft",
+"cohol",
+"coit",
+"coke",
+"coking",
+"coky",
+"cole",
+"coll",
+"collaborations",
+"colo",
+"colon",
+"colors",
+"colory",
+"colour",
+"colt",
+"coly",
+"come",
+"commando",
+"commands",
+"commence",
+"commend",
+"commercer",
+"commerge",
+"communization",
+"commutation",
+"commuter",
+"commuting",
+"competing",
+"competitions",
+"compile",
+"compiled",
+"compiles",
+"compliancy",
+"complier",
+"compony",
+"compositions",
+"composting",
+"compotation",
+"compter",
+"computations",
+"compute",
+"computed",
+"computers",
+"computes",
+"conceit",
+"concent",
+"concepts",
+"concert",
+"concurrence",
+"conde",
+"cone",
+"conflicts",
+"confract",
+"conor",
+"consecutives",
+"consent",
+"consol",
+"const",
+"constriction",
+"constructions",
+"consume",
+"consumed",
+"consumers",
+"consumes",
+"cont",
+"contact",
+"contacts",
+"container",
+"contect",
+"contend",
+"contents",
+"contest",
+"context",
+"contexts",
+"contiguous",
+"contrast",
+"contrasts",
+"controls",
+"convent",
+"cony",
+"cooing",
+"cookin",
+"cool",
+"cooling",
+"coost",
+"coot",
+"copa",
+"copd",
+"cope",
+"coppy",
+"copr",
+"cops",
+"copsy",
+"copt",
+"cora",
+"corb",
+"corbe",
+"cord",
+"cored",
+"coree",
+"corer",
+"cores",
+"corey",
+"corf",
+"corge",
+"cori",
+"cork",
+"corke",
+"corking",
+"corm",
+"corn",
+"corol",
+"corp",
+"corporace",
+"corporale",
+"corporates",
+"corr",
+"corrasion",
+"corse",
+"cort",
+"corve",
+"cory",
+"cosa",
+"coset",
+"cosh",
+"coss",
+"costa",
+"costs",
+"cosy",
+"cote",
+"cots",
+"couching",
+"coude",
+"coue",
+"councils",
+"counselling",
+"courge",
+"cours",
+"coursed",
+"courser",
+"coursey",
+"cove",
+"cowy",
+"coxy",
+"coyol",
+"coze",
+"cozy",
+"crache",
+"crain",
+"crare",
+"crase",
+"crasis",
+"crass",
+"creatin",
+"creatine",
+"creations",
+"creatives",
+"credits",
+"cremation",
+"crenation",
+"cress",
+"cretion",
+"crises",
+"crisic",
+"crisps",
+"criss",
+"crocs",
+"crois",
+"crops",
+"crore",
+"crosa",
+"crosse",
+"croud",
+"crows",
+"croys",
+"cruster",
+"cryptograph",
+"cubage",
+"cuber",
+"cull",
+"cultual",
+"cultura",
+"cultured",
+"cultures",
+"cure",
+"curriculums",
+"curse",
+"curses",
+"cuse",
+"cust",
+"custer",
+"customers",
+"cycled",
+"cycler",
+"cycles",
+"cyder",
+"cyst",
+"dabs",
+"daca",
+"dace",
+"dacker",
+"dada",
+"dads",
+"daft",
+"dago",
+"dais",
+"dalt",
+"dama",
+"dams",
+"dana",
+"danced",
+"dancer",
+"dances",
+"dancin",
+"dancy",
+"dane",
+"dans",
+"danta",
+"dante",
+"dara",
+"darat",
+"dard",
+"dare",
+"darg",
+"dari",
+"dark",
+"darn",
+"darr",
+"darst",
+"darth",
+"darts",
+"dass",
+"date",
+"dato",
+"datta",
+"daut",
+"daya",
+"days",
+"daza",
+"debase",
+"debated",
+"debater",
+"debates",
+"debuting",
+"decate",
+"decisions",
+"decker",
+"deed",
+"deem",
+"deen",
+"deepa",
+"deer",
+"dees",
+"deev",
+"defail",
+"defection",
+"deice",
+"deign",
+"dejection",
+"delate",
+"delices",
+"deliver",
+"deliverly",
+"delivers",
+"dems",
+"deployments",
+"depositions",
+"depp",
+"derail",
+"derate",
+"derision",
+"derivative",
+"derive",
+"dermography",
+"derp",
+"designed",
+"designee",
+"designers",
+"designs",
+"desktops",
+"desmography",
+"details",
+"detain",
+"detention",
+"developed",
+"developers",
+"developments",
+"devine",
+"devise",
+"devises",
+"devoice",
+"devos",
+"dicker",
+"differentia",
+"differentials",
+"digs",
+"dione",
+"directer",
+"dirt",
+"discreate",
+"discreet",
+"distribute",
+"distributee",
+"distributer",
+"distributes",
+"dita",
+"dive",
+"dock",
+"docked",
+"docken",
+"dockers",
+"docket",
+"docks",
+"docu",
+"documents",
+"does",
+"dogs",
+"doms",
+"done",
+"donet",
+"dons",
+"doss",
+"dota",
+"dots",
+"doucker",
+"draba",
+"dracma",
+"drags",
+"dram",
+"dramas",
+"dramm",
+"drat",
+"dratting",
+"drave",
+"drawings",
+"drawling",
+"dreep",
+"drie",
+"drifting",
+"drivel",
+"driven",
+"driver",
+"drives",
+"drome",
+"drona",
+"droner",
+"drones",
+"dronte",
+"drony",
+"drove",
+"ducker",
+"dunce",
+"dynam",
+"dynamic",
+"dynamis",
+"dynamos",
+"eclipsed",
+"eclipser",
+"eclipses",
+"econometric",
+"economic",
+"economies",
+"edict",
+"edie",
+"edin",
+"edith",
+"editors",
+"edits",
+"educations",
+"eduction",
+"effect",
+"elastica",
+"elastin",
+"electic",
+"elector",
+"electra",
+"electre",
+"electrics",
+"electrionic",
+"electron",
+"electronica",
+"elements",
+"ellipse",
+"emails",
+"emergence",
+"emil",
+"emit",
+"employe",
+"employed",
+"employees",
+"employer",
+"empress",
+"emptional",
+"engined",
+"enginer",
+"engines",
+"enmity",
+"entify",
+"entre",
+"escorts",
+"estimations",
+"estivation",
+"ethic",
+"ethography",
+"even",
+"evene",
+"evens",
+"events",
+"evert",
+"evet",
+"excels",
+"exchanged",
+"exchanger",
+"exchanges",
+"excl",
+"exercised",
+"exerciser",
+"exercises",
+"exhibitions",
+"exit",
+"exiting",
+"exorcise",
+"expedience",
+"expel",
+"experienced",
+"experiencer",
+"experiences",
+"experiment",
+"exports",
+"expresses",
+"expression",
+"extractions",
+"extracts",
+"extrait",
+"extruct",
+"extruction",
+"fabrications",
+"faced",
+"facer",
+"faces",
+"facet",
+"facia",
+"facials",
+"facie",
+"fack",
+"fact",
+"facy",
+"fade",
+"fage",
+"faire",
+"fait",
+"fake",
+"falcial",
+"fall",
+"fame",
+"fanal",
+"fane",
+"fant",
+"farce",
+"farcial",
+"fare",
+"farm",
+"farms",
+"fart",
+"fascial",
+"fash",
+"fashions",
+"faso",
+"fass",
+"fasti",
+"fasts",
+"fate",
+"fatness",
+"fats",
+"faucial",
+"faust",
+"fave",
+"fawe",
+"faye",
+"faze",
+"feast",
+"featured",
+"features",
+"fecial",
+"federate",
+"feine",
+"fele",
+"fell",
+"fenite",
+"fere",
+"ferm",
+"fest",
+"fiance",
+"fibre",
+"fice",
+"ficus",
+"fide",
+"fife",
+"fike",
+"fila",
+"filed",
+"filer",
+"files",
+"filet",
+"filite",
+"fill",
+"fille",
+"films",
+"filmy",
+"filo",
+"fils",
+"fina",
+"finale",
+"finals",
+"financed",
+"finances",
+"financials",
+"find",
+"findal",
+"fined",
+"finer",
+"fines",
+"finew",
+"fingal",
+"finial",
+"finity",
+"fink",
+"finn",
+"fins",
+"fint",
+"fiore",
+"firebare",
+"fired",
+"firer",
+"fires",
+"firk",
+"firm",
+"firma",
+"firms",
+"firn",
+"firs",
+"firsts",
+"fise",
+"fist",
+"five",
+"flab",
+"flac",
+"flack",
+"flagg",
+"flags",
+"flak",
+"flam",
+"flan",
+"flang",
+"flank",
+"flap",
+"flash",
+"flasks",
+"flat",
+"flatter",
+"flaw",
+"flax",
+"flay",
+"flench",
+"flew",
+"flisk",
+"flitter",
+"flob",
+"floc",
+"floe",
+"flog",
+"flon",
+"flop",
+"flor",
+"flot",
+"flowk",
+"flown",
+"flows",
+"flued",
+"fluids",
+"flusk",
+"fluster",
+"fluter",
+"fluttery",
+"fluxibility",
+"foam",
+"foams",
+"fogus",
+"fole",
+"fone",
+"font",
+"fora",
+"forb",
+"ford",
+"fords",
+"fore",
+"forensic",
+"foreran",
+"fork",
+"forks",
+"forma",
+"forman",
+"format",
+"forme",
+"formel",
+"formol",
+"formy",
+"formyl",
+"forst",
+"fort",
+"forts",
+"forum",
+"forums",
+"fotmal",
+"foundling",
+"frag",
+"frameworks",
+"freity",
+"frenchy",
+"frist",
+"from",
+"fron",
+"frond",
+"frons",
+"fronted",
+"fronts",
+"frost",
+"frot",
+"frow",
+"fruit",
+"fruits",
+"fucus",
+"fuel",
+"fuga",
+"fulk",
+"fully",
+"funding",
+"fungibles",
+"furl",
+"fust",
+"gabe",
+"gade",
+"gage",
+"gale",
+"gama",
+"gamb",
+"gamer",
+"games",
+"gamey",
+"gamin",
+"gamp",
+"gamy",
+"gander",
+"gane",
+"gaonic",
+"gape",
+"gaping",
+"gare",
+"gate",
+"gating",
+"gave",
+"gaye",
+"gaze",
+"gazing",
+"gearman",
+"gedder",
+"gelder",
+"gena",
+"genal",
+"genders",
+"genera",
+"generale",
+"generall",
+"generals",
+"generations",
+"generics",
+"genetic",
+"genic",
+"genii",
+"genji",
+"geographics",
+"geonic",
+"germain",
+"germal",
+"germane",
+"germans",
+"germany",
+"germen",
+"germin",
+"germon",
+"gibing",
+"givin",
+"gleen",
+"gobang",
+"goggle",
+"golan",
+"gome",
+"gonia",
+"goniac",
+"gonid",
+"googled",
+"googles",
+"googly",
+"goric",
+"gorman",
+"goup",
+"goverment",
+"governante",
+"governments",
+"gracing",
+"gradin",
+"gradine",
+"gradino",
+"grame",
+"grape",
+"grapes",
+"graphis",
+"graphy",
+"graping",
+"grapy",
+"grating",
+"graving",
+"grazing",
+"gree",
+"greed",
+"greek",
+"greene",
+"greens",
+"greeny",
+"greer",
+"greet",
+"grein",
+"grene",
+"groomy",
+"groop",
+"grooty",
+"groove",
+"grouf",
+"grounden",
+"grounder",
+"groupe",
+"grout",
+"grouts",
+"grovy",
+"growths",
+"growthy",
+"guetar",
+"guitars",
+"gynic",
+"hackin",
+"haet",
+"haka",
+"hakea",
+"harka",
+"hating",
+"hawking",
+"head",
+"heading",
+"heaf",
+"heal",
+"healing",
+"healthy",
+"heam",
+"heap",
+"heaping",
+"hear",
+"hearing",
+"heart",
+"hearth",
+"hearting",
+"heath",
+"heats",
+"heaving",
+"heft",
+"heml",
+"hent",
+"herat",
+"hert",
+"hest",
+"hewt",
+"hiding",
+"hiring",
+"hocking",
+"hogging",
+"hoisting",
+"huggin",
+"huggins",
+"hulan",
+"huma",
+"humana",
+"humane",
+"humans",
+"humean",
+"humin",
+"hunan",
+"husting",
+"hydraulics",
+"hyman",
+"hypotheses",
+"hypothesist",
+"iaea",
+"idalian",
+"ideal",
+"idean",
+"ideas",
+"ideat",
+"idem",
+"ides",
+"ikea",
+"illustrations",
+"illustrators",
+"illustratory",
+"imaged",
+"imager",
+"images",
+"imago",
+"impack",
+"impacts",
+"impart",
+"inde",
+"indew",
+"indonesians",
+"indurance",
+"infection",
+"inferences",
+"inferior",
+"infern",
+"infernal",
+"infestment",
+"infirmation",
+"influence",
+"influenced",
+"influencers",
+"influences",
+"informations",
+"inherence",
+"initiatives",
+"injections",
+"inro",
+"insection",
+"instructions",
+"insulance",
+"insurancer",
+"insurances",
+"integrate",
+"integrates",
+"integrations",
+"intellectuals",
+"intelligenced",
+"intelligencer",
+"intelligency",
+"inter",
+"interactions",
+"interfaces",
+"interiors",
+"interlace",
+"internationale",
+"internationals",
+"interne",
+"interned",
+"internee",
+"internets",
+"interns",
+"internships",
+"interpretations",
+"interrace",
+"interset",
+"interval",
+"intervals",
+"interview",
+"into",
+"intra",
+"introductions",
+"introductor",
+"intros",
+"introsuction",
+"inturn",
+"invection",
+"investient",
+"investments",
+"iphones",
+"italia",
+"italiana",
+"italiano",
+"italians",
+"italican",
+"itea",
+"jada",
+"jaga",
+"jama",
+"jana",
+"japanee",
+"japanesy",
+"jara",
+"javan",
+"javanese",
+"javi",
+"jaya",
+"jima",
+"jina",
+"jird",
+"jirga",
+"jiri",
+"jiro",
+"jiva",
+"journalish",
+"journalist",
+"journeys",
+"jova",
+"juli",
+"julian",
+"julid",
+"julie",
+"julio",
+"jupiter",
+"jura",
+"juvia",
+"kennel",
+"kerat",
+"kerel",
+"keres",
+"kerned",
+"kernels",
+"kerner",
+"kers",
+"keynoter",
+"kibe",
+"knife",
+"knowledged",
+"kobe",
+"koran",
+"korea",
+"koreans",
+"kras",
+"kuba",
+"kubo",
+"kuge",
+"laang",
+"labelling",
+"ladd",
+"lader",
+"lago",
+"laid",
+"laine",
+"laing",
+"lama",
+"lana",
+"lanch",
+"lando",
+"lands",
+"landscaped",
+"landscapes",
+"landy",
+"lane",
+"lange",
+"langi",
+"lango",
+"langrage",
+"languaged",
+"lani",
+"lank",
+"lans",
+"lant",
+"lanx",
+"lapd",
+"lard",
+"lare",
+"largen",
+"larger",
+"larget",
+"largo",
+"larue",
+"larve",
+"latax",
+"late",
+"lated",
+"laten",
+"later",
+"lates",
+"laud",
+"launce",
+"laund",
+"lave",
+"lawnd",
+"layouts",
+"lead",
+"leaded",
+"leaden",
+"leaders",
+"leafer",
+"leafs",
+"leafy",
+"leah",
+"leak",
+"leaker",
+"leal",
+"leam",
+"leamer",
+"lean",
+"leander",
+"leaner",
+"leaning",
+"leann",
+"leap",
+"leaper",
+"lear",
+"learns",
+"learnt",
+"leary",
+"leaser",
+"leat",
+"leaver",
+"leef",
+"lego",
+"leif",
+"lemel",
+"lend",
+"lender",
+"lene",
+"leng",
+"lepal",
+"lete",
+"leve",
+"levee",
+"levels",
+"leven",
+"lever",
+"levet",
+"liane",
+"liang",
+"lice",
+"lide",
+"lief",
+"lien",
+"lieve",
+"lifen",
+"lifer",
+"lifes",
+"lifey",
+"lifo",
+"lift",
+"lige",
+"lighte",
+"lights",
+"lighty",
+"ligne",
+"like",
+"lile",
+"lime",
+"lina",
+"linc",
+"lind",
+"linde",
+"linea",
+"lineal",
+"lineary",
+"lined",
+"linen",
+"liner",
+"lines",
+"linet",
+"ling",
+"linge",
+"linguistic",
+"linie",
+"linje",
+"link",
+"linn",
+"linne",
+"lino",
+"lint",
+"linum",
+"linus",
+"liny",
+"linz",
+"lire",
+"lise",
+"lisne",
+"lita",
+"liter",
+"literacy",
+"literatures",
+"lith",
+"lithe",
+"litre",
+"litt",
+"litz",
+"lived",
+"liven",
+"liver",
+"lives",
+"livre",
+"livy",
+"llamas",
+"loader",
+"loads",
+"loaf",
+"loam",
+"loan",
+"lobo",
+"locker",
+"loco",
+"loge",
+"logia",
+"logics",
+"logie",
+"login",
+"logistic",
+"logoi",
+"logos",
+"logs",
+"logy",
+"lolo",
+"lond",
+"lone",
+"long",
+"longo",
+"lood",
+"looked",
+"looks",
+"loomer",
+"looms",
+"loons",
+"loop",
+"looper",
+"loopy",
+"loos",
+"looser",
+"looter",
+"loover",
+"lord",
+"loric",
+"loro",
+"lote",
+"lotic",
+"loto",
+"loud",
+"loups",
+"love",
+"loxic",
+"loyd",
+"ltte",
+"luang",
+"lugo",
+"luite",
+"lunch",
+"lund",
+"lune",
+"lung",
+"lute",
+"lyne",
+"lyrid",
+"lyrie",
+"lytic",
+"maas",
+"maba",
+"mach",
+"machin",
+"machina",
+"machined",
+"machiner",
+"machines",
+"macos",
+"macro",
+"macroeconomic",
+"macron",
+"macs",
+"madia",
+"mads",
+"mafa",
+"mafia",
+"maga",
+"magh",
+"magnetic",
+"mags",
+"maha",
+"maia",
+"maid",
+"mails",
+"maim",
+"main",
+"mair",
+"mais",
+"maja",
+"makin",
+"makings",
+"mala",
+"mali",
+"malia",
+"mall",
+"mama",
+"mana",
+"manage",
+"managed",
+"managee",
+"managers",
+"managery",
+"manages",
+"mand",
+"mandrin",
+"manerial",
+"manger",
+"mango",
+"mani",
+"mania",
+"mans",
+"mapo",
+"mappings",
+"mara",
+"marai",
+"maral",
+"marca",
+"marcia",
+"marcos",
+"marge",
+"mari",
+"mariah",
+"mariam",
+"marian",
+"marid",
+"marie",
+"mariet",
+"marika",
+"marin",
+"marina",
+"mario",
+"maris",
+"marisa",
+"marka",
+"markeb",
+"marked",
+"markee",
+"marker",
+"markets",
+"markey",
+"marking",
+"markus",
+"marl",
+"marla",
+"maro",
+"marplot",
+"mars",
+"marta",
+"masa",
+"mase",
+"mash",
+"mask",
+"masking",
+"masks",
+"massa",
+"masse",
+"massy",
+"mast",
+"masterling",
+"masts",
+"masu",
+"mata",
+"match",
+"mate",
+"materia",
+"materiel",
+"maternal",
+"mathematic",
+"mathematica",
+"mathematicals",
+"maths",
+"mating",
+"mato",
+"mats",
+"matt",
+"maty",
+"maul",
+"maus",
+"mavs",
+"maxed",
+"mayan",
+"mayda",
+"maying",
+"mayo",
+"mays",
+"maza",
+"mbaya",
+"mbps",
+"mbta",
+"mead",
+"meak",
+"meaking",
+"meals",
+"mealy",
+"mean",
+"mear",
+"meat",
+"meath",
+"meaw",
+"meawl",
+"mechanic",
+"medal",
+"medea",
+"medi",
+"mediad",
+"medial",
+"median",
+"medias",
+"mediation",
+"medic",
+"medica",
+"medication",
+"medina",
+"medio",
+"meditations",
+"mega",
+"mehta",
+"mejia",
+"mela",
+"melding",
+"melia",
+"mell",
+"mena",
+"mend",
+"menge",
+"meps",
+"mera",
+"merce",
+"mere",
+"merged",
+"merger",
+"merges",
+"mergh",
+"merke",
+"merl",
+"merle",
+"mero",
+"merse",
+"mesa",
+"mesal",
+"mesic",
+"mess",
+"metad",
+"metal",
+"mete",
+"meth",
+"methid",
+"methody",
+"methol",
+"metra",
+"mets",
+"metz",
+"mewl",
+"mexal",
+"miao",
+"mico",
+"micro",
+"microcopy",
+"microscope",
+"midi",
+"miho",
+"miki",
+"miko",
+"mild",
+"mili",
+"milo",
+"mimi",
+"mimo",
+"mina",
+"mincing",
+"minding",
+"minds",
+"mindy",
+"mine",
+"mined",
+"ming",
+"mingo",
+"minh",
+"minim",
+"minis",
+"mink",
+"minn",
+"minning",
+"mino",
+"mins",
+"mint",
+"minx",
+"miny",
+"mips",
+"mira",
+"mird",
+"mire",
+"mired",
+"miri",
+"mirk",
+"miry",
+"miso",
+"miss",
+"mita",
+"miting",
+"mixe",
+"mixen",
+"mixer",
+"mixes",
+"moaria",
+"mobil",
+"mobiles",
+"moble",
+"modal",
+"modding",
+"mode",
+"modem",
+"modems",
+"moder",
+"modes",
+"mogo",
+"mohel",
+"moil",
+"moile",
+"molal",
+"moldings",
+"molecula",
+"molting",
+"monal",
+"mond",
+"mondo",
+"monel",
+"mong",
+"mongol",
+"moni",
+"mono",
+"mopping",
+"mops",
+"mora",
+"morale",
+"morals",
+"moran",
+"morat",
+"moray",
+"morel",
+"moria",
+"moril",
+"morion",
+"mormal",
+"moro",
+"morsal",
+"mortal",
+"mosel",
+"moss",
+"mota",
+"motel",
+"motels",
+"moth",
+"motile",
+"motions",
+"moton",
+"moulding",
+"moya",
+"msps",
+"mucic",
+"mufti",
+"mukti",
+"mult",
+"mund",
+"mungo",
+"muni",
+"mural",
+"musci",
+"musica",
+"musico",
+"musics",
+"musie",
+"musik",
+"musit",
+"muss",
+"mustering",
+"muta",
+"muth",
+"mutic",
+"mvps",
+"myal",
+"myaria",
+"myops",
+"mysel",
+"myth",
+"naive",
+"naked",
+"name",
+"namer",
+"names",
+"narratives",
+"nate",
+"nation",
+"natives",
+"natura",
+"naturals",
+"neat",
+"neet",
+"negotiations",
+"nems",
+"ness",
+"nest",
+"nete",
+"nets",
+"nett",
+"neurad",
+"neurale",
+"neutral",
+"newsy",
+"newt",
+"nide",
+"nite",
+"noded",
+"nodes",
+"nodi",
+"nods",
+"noie",
+"nolde",
+"nole",
+"nome",
+"none",
+"nonion",
+"nope",
+"norte",
+"nose",
+"nosel",
+"nota",
+"noted",
+"noter",
+"notes",
+"noth",
+"notions",
+"notre",
+"nots",
+"nott",
+"nucleal",
+"nucleary",
+"nude",
+"numps",
+"nursling",
+"objectives",
+"objectize",
+"objects",
+"obtect",
+"oden",
+"oder",
+"ofer",
+"officers",
+"offices",
+"officials",
+"officinal",
+"oker",
+"omen",
+"omer",
+"ondine",
+"oner",
+"onna",
+"onyx",
+"opec",
+"opel",
+"opens",
+"oper",
+"operation",
+"opinions",
+"optic",
+"optimal",
+"optimisation",
+"optimizations",
+"orache",
+"oracles",
+"oren",
+"organics",
+"organisation",
+"organisational",
+"organizations",
+"orientations",
+"outbook",
+"outler",
+"outlie",
+"outliers",
+"outliner",
+"outliver",
+"outlooks",
+"outnook",
+"outvier",
+"oven",
+"overlead",
+"overlean",
+"overleap",
+"overs",
+"overt",
+"ovey",
+"owen",
+"ower",
+"oxen",
+"oxer",
+"oyer",
+"paage",
+"pace",
+"padge",
+"paga",
+"paged",
+"pager",
+"pages",
+"paget",
+"paige",
+"paining",
+"painted",
+"paintings",
+"pale",
+"palus",
+"pament",
+"panda",
+"pandal",
+"pandan",
+"pandar",
+"pane",
+"panning",
+"pantas",
+"panting",
+"pape",
+"papulation",
+"parallels",
+"pare",
+"parent",
+"parge",
+"paster",
+"patch",
+"patching",
+"pate",
+"paten",
+"patena",
+"patents",
+"patient",
+"pave",
+"pawer",
+"paye",
+"paying",
+"peage",
+"peal",
+"pean",
+"pearl",
+"peel",
+"pell",
+"peopled",
+"peopler",
+"peoples",
+"peoplet",
+"pera",
+"perc",
+"pere",
+"perel",
+"perf",
+"performances",
+"peri",
+"peril",
+"perk",
+"perla",
+"perle",
+"perm",
+"pern",
+"pero",
+"perp",
+"pers",
+"persona",
+"personals",
+"personas",
+"pert",
+"peru",
+"perv",
+"pery",
+"pese",
+"pess",
+"pester",
+"peul",
+"phage",
+"phan",
+"phano",
+"phenix",
+"philosoph",
+"philosophe",
+"phono",
+"phonography",
+"phoo",
+"phose",
+"phot",
+"photograph",
+"photographs",
+"photon",
+"photos",
+"physic",
+"physicals",
+"physicotherapy",
+"phytography",
+"pian",
+"pianos",
+"pice",
+"picot",
+"pieno",
+"pilch",
+"pilot",
+"pilus",
+"pinch",
+"pinching",
+"pino",
+"pinot",
+"piot",
+"pipelike",
+"piperine",
+"pipevine",
+"pirl",
+"pise",
+"pitchi",
+"pitchy",
+"pith",
+"pius",
+"pivots",
+"placing",
+"plage",
+"plain",
+"plaining",
+"plak",
+"plane",
+"planform",
+"plang",
+"planing",
+"plank",
+"planking",
+"plano",
+"plans",
+"plant",
+"planting",
+"plap",
+"plastic",
+"plat",
+"platforms",
+"platformy",
+"plating",
+"platly",
+"platting",
+"play",
+"playin",
+"plos",
+"plotty",
+"plower",
+"plud",
+"plug",
+"plugs",
+"plum",
+"plums",
+"plup",
+"plush",
+"plying",
+"poculation",
+"podcasts",
+"pointed",
+"pointing",
+"poise",
+"poke",
+"poker",
+"pole",
+"poler",
+"police",
+"polity",
+"polymere",
+"polymers",
+"pome",
+"pomster",
+"pone",
+"pope",
+"popeline",
+"populations",
+"pore",
+"porer",
+"porter",
+"portfolios",
+"portman",
+"posed",
+"posen",
+"poser",
+"poses",
+"posey",
+"posh",
+"posi",
+"posner",
+"poss",
+"posse",
+"post",
+"postea",
+"posted",
+"postel",
+"postern",
+"postero",
+"posters",
+"posture",
+"postures",
+"posy",
+"potch",
+"pote",
+"potent",
+"poter",
+"potman",
+"potter",
+"potting",
+"pouter",
+"powder",
+"powen",
+"powers",
+"powter",
+"poze",
+"practic",
+"practiced",
+"practicer",
+"practices",
+"practick",
+"practico",
+"practise",
+"practive",
+"praying",
+"precess",
+"precreate",
+"preds",
+"prees",
+"premier",
+"premiered",
+"premieres",
+"premiers",
+"preps",
+"pres",
+"presensation",
+"presentations",
+"preses",
+"presse",
+"prest",
+"preventing",
+"preys",
+"priced",
+"pricer",
+"prices",
+"pricey",
+"prich",
+"prick",
+"pricking",
+"pride",
+"priding",
+"prie",
+"prime",
+"priming",
+"prince",
+"principes",
+"principle",
+"principled",
+"prine",
+"printer",
+"prise",
+"priss",
+"pritch",
+"prize",
+"prizing",
+"proauction",
+"problems",
+"processed",
+"processional",
+"produce",
+"productions",
+"products",
+"profess",
+"professes",
+"professing",
+"professionals",
+"programing",
+"projects",
+"projet",
+"prompts",
+"properly",
+"proposals",
+"prose",
+"prosect",
+"pross",
+"protect",
+"proto",
+"protocol",
+"provability",
+"provect",
+"prowess",
+"pruce",
+"prunted",
+"pryce",
+"psilosophy",
+"puan",
+"pubic",
+"publics",
+"publix",
+"purl",
+"pythons",
+"qualify",
+"queery",
+"queres",
+"queried",
+"querier",
+"querl",
+"quern",
+"querry",
+"questionnaires",
+"quey",
+"rabot",
+"radii",
+"radios",
+"radix",
+"raids",
+"rail",
+"rains",
+"rais",
+"rask",
+"ratio",
+"rawls",
+"reaal",
+"reach",
+"reactions",
+"reacts",
+"read",
+"reak",
+"realm",
+"reals",
+"realty",
+"realy",
+"ream",
+"reap",
+"rear",
+"recognitions",
+"recommencer",
+"recommendations",
+"recommended",
+"recommendee",
+"rect",
+"rection",
+"redact",
+"redaction",
+"redia",
+"redid",
+"redif",
+"redig",
+"redip",
+"reds",
+"redtail",
+"reductions",
+"reel",
+"reenforcement",
+"reest",
+"reet",
+"refaction",
+"referenced",
+"references",
+"reft",
+"regal",
+"regality",
+"regel",
+"regen",
+"reges",
+"reget",
+"regis",
+"regula",
+"regulars",
+"regulator",
+"regulators",
+"reinforcements",
+"reis",
+"reit",
+"rejail",
+"relation",
+"relationships",
+"released",
+"releasee",
+"releaser",
+"relesse",
+"religions",
+"remail",
+"remex",
+"renail",
+"renal",
+"renderings",
+"renewables",
+"renewably",
+"rent",
+"renverse",
+"reposting",
+"repression",
+"reprieval",
+"rerail",
+"resail",
+"rese",
+"reset",
+"resex",
+"resh",
+"residencer",
+"residences",
+"residency",
+"resole",
+"resolutions",
+"resolved",
+"resolver",
+"resolves",
+"resorting",
+"resource",
+"resourced",
+"resp",
+"resto",
+"rests",
+"resty",
+"retails",
+"retain",
+"retection",
+"retex",
+"retial",
+"revere",
+"reverence",
+"reverie",
+"revers",
+"reversed",
+"reverser",
+"reverses",
+"reversi",
+"reverso",
+"revie",
+"reviews",
+"revis",
+"revolution",
+"revolve",
+"rhina",
+"rhine",
+"rhinos",
+"rial",
+"rick",
+"rikk",
+"rink",
+"rino",
+"risa",
+"rise",
+"rish",
+"risks",
+"risky",
+"risp",
+"riss",
+"rissian",
+"rist",
+"robo",
+"robotic",
+"robots",
+"roby",
+"root",
+"rost",
+"roust",
+"rube",
+"rubs",
+"rudy",
+"ruft",
+"rugby",
+"ruly",
+"runby",
+"runt",
+"rusa",
+"ruse",
+"rush",
+"rusk",
+"rusot",
+"russ",
+"russia",
+"russians",
+"rusty",
+"ryal",
+"sack",
+"sacrum",
+"sade",
+"safes",
+"sages",
+"sail",
+"sakes",
+"sala",
+"salas",
+"sale",
+"saleb",
+"saleh",
+"salem",
+"salep",
+"salite",
+"salse",
+"salts",
+"sapa",
+"sapling",
+"sark",
+"sart",
+"sass",
+"sata",
+"sate",
+"sats",
+"saves",
+"scalar",
+"scald",
+"scale",
+"scales",
+"scalia",
+"scall",
+"scalma",
+"scalp",
+"scalt",
+"scaly",
+"scarp",
+"scarping",
+"scart",
+"scate",
+"scaum",
+"schell",
+"scienced",
+"sciences",
+"scram",
+"scrapling",
+"scrapping",
+"scream",
+"screaming",
+"scrim",
+"scrip",
+"scripts",
+"scrit",
+"scrub",
+"scruf",
+"scrump",
+"scum",
+"scyle",
+"seabord",
+"sealch",
+"sealing",
+"searce",
+"seats",
+"seaworn",
+"seech",
+"seeling",
+"seise",
+"seld",
+"sele",
+"sell",
+"sellin",
+"selt",
+"sely",
+"semiconductors",
+"sence",
+"senge",
+"senhor",
+"senior",
+"seniors",
+"senor",
+"sens",
+"sensa",
+"sensed",
+"sensei",
+"senses",
+"senso",
+"sensory",
+"sentient",
+"sentiments",
+"senyor",
+"serer",
+"seres",
+"serf",
+"serger",
+"serie",
+"serum",
+"serve",
+"served",
+"servers",
+"servery",
+"serves",
+"servet",
+"serviced",
+"servile",
+"servite",
+"sess",
+"sever",
+"shack",
+"shales",
+"shall",
+"shap",
+"shar",
+"shard",
+"share",
+"shari",
+"shark",
+"sharn",
+"sharpe",
+"sharps",
+"sharpy",
+"shaup",
+"sheal",
+"sheet",
+"sheety",
+"sheil",
+"shel",
+"shela",
+"sheld",
+"shelf",
+"shelling",
+"shells",
+"shelly",
+"sheol",
+"shide",
+"shift",
+"shill",
+"shily",
+"shin",
+"shina",
+"shindy",
+"shine",
+"shing",
+"shinn",
+"shinny",
+"shins",
+"shinty",
+"shirt",
+"shivy",
+"shoat",
+"shoot",
+"shootin",
+"shootings",
+"shor",
+"shore",
+"shorl",
+"shorn",
+"shorting",
+"shorts",
+"shorty",
+"shory",
+"shot",
+"shott",
+"shout",
+"shouting",
+"shrap",
+"sice",
+"sida",
+"sided",
+"sider",
+"sides",
+"sidhe",
+"sidi",
+"sidle",
+"sids",
+"sidy",
+"sife",
+"sift",
+"signing",
+"sike",
+"sile",
+"sills",
+"sime",
+"simulations",
+"sinal",
+"sine",
+"singeing",
+"singin",
+"singling",
+"singsing",
+"sinking",
+"sinning",
+"siol",
+"sipe",
+"sire",
+"siress",
+"sise",
+"siss",
+"site",
+"size",
+"skart",
+"skate",
+"skelf",
+"skell",
+"sketchy",
+"skift",
+"skil",
+"skill",
+"skilly",
+"skilts",
+"skimming",
+"skulls",
+"slacks",
+"slank",
+"slart",
+"slate",
+"slats",
+"sleck",
+"sleech",
+"slick",
+"slid",
+"slide",
+"slimming",
+"slinging",
+"slit",
+"slite",
+"slock",
+"sludy",
+"smack",
+"smalt",
+"smarm",
+"smarts",
+"smarty",
+"smeech",
+"smell",
+"smelling",
+"smift",
+"snack",
+"snark",
+"sneaking",
+"snell",
+"snelling",
+"snide",
+"snift",
+"snort",
+"snorts",
+"soal",
+"socal",
+"socials",
+"socker",
+"sockets",
+"soils",
+"soily",
+"soir",
+"sold",
+"soldi",
+"soles",
+"soli",
+"solidi",
+"solidify",
+"solids",
+"solio",
+"solis",
+"solod",
+"sond",
+"sool",
+"sopa",
+"sort",
+"sorts",
+"soss",
+"sotil",
+"soud",
+"soul",
+"soun",
+"sounds",
+"soune",
+"sowl",
+"soyle",
+"spaced",
+"spacer",
+"spaces",
+"spacex",
+"spacey",
+"spack",
+"spade",
+"spae",
+"spaik",
+"spak",
+"spake",
+"spaky",
+"spale",
+"spane",
+"spank",
+"spar",
+"sparch",
+"spare",
+"sparing",
+"sparks",
+"sparky",
+"sparm",
+"spars",
+"spart",
+"spary",
+"spas",
+"spass",
+"spate",
+"spats",
+"spave",
+"spay",
+"spearing",
+"spece",
+"specking",
+"spectroscope",
+"speece",
+"spell",
+"spelling",
+"spense",
+"spetch",
+"spice",
+"spicy",
+"spills",
+"spilt",
+"spiny",
+"spiring",
+"spiss",
+"spit",
+"splat",
+"splet",
+"splint",
+"splits",
+"spoil",
+"sponsorships",
+"spores",
+"sport",
+"sporty",
+"spots",
+"spouts",
+"sprang",
+"spreadsheet",
+"spreng",
+"sprig",
+"springe",
+"springs",
+"springy",
+"sprink",
+"sprint",
+"sprit",
+"sprong",
+"sprung",
+"spurts",
+"spying",
+"stabs",
+"stacks",
+"stacte",
+"stacy",
+"stade",
+"stage",
+"stags",
+"staia",
+"stake",
+"stale",
+"stalk",
+"standard",
+"stane",
+"stank",
+"stans",
+"starch",
+"stare",
+"stark",
+"stars",
+"start",
+"starts",
+"startups",
+"stat",
+"statal",
+"stated",
+"staten",
+"stater",
+"states",
+"static",
+"statice",
+"statins",
+"statistic",
+"statua",
+"statue",
+"status",
+"stauk",
+"stave",
+"stays",
+"steam",
+"steaming",
+"stele",
+"stell",
+"stelling",
+"sternberg",
+"stetch",
+"stick",
+"stil",
+"stile",
+"stills",
+"stimulation",
+"stinging",
+"stite",
+"stock",
+"stole",
+"stolid",
+"stolidity",
+"stote",
+"stound",
+"strack",
+"stram",
+"strass",
+"strata",
+"stratege",
+"strategi",
+"strategics",
+"streak",
+"streaking",
+"streamlet",
+"streamling",
+"streams",
+"streamy",
+"strengths",
+"strengthy",
+"strenth",
+"strictured",
+"strictures",
+"string",
+"stript",
+"stroam",
+"structure",
+"strum",
+"stuck",
+"stud",
+"stude",
+"students",
+"studia",
+"studied",
+"studien",
+"studier",
+"studios",
+"studs",
+"stupa",
+"stupent",
+"sturdy",
+"stye",
+"styled",
+"styler",
+"styles",
+"stylet",
+"stylo",
+"subport",
+"subtile",
+"subtitled",
+"subtitles",
+"sucket",
+"suga",
+"sula",
+"supai",
+"supe",
+"supervise",
+"supervises",
+"supp",
+"supple",
+"supports",
+"suppost",
+"supra",
+"supt",
+"sura",
+"surrey",
+"surveys",
+"suss",
+"sustainably",
+"suva",
+"svanish",
+"swack",
+"swart",
+"swate",
+"sweets",
+"swell",
+"swelling",
+"swerver",
+"swifts",
+"swifty",
+"swinging",
+"swound",
+"syle",
+"sylid",
+"syntheses",
+"synthesism",
+"synthesist",
+"synthetics",
+"systematics",
+"tabes",
+"table",
+"tableaux",
+"tabled",
+"tabler",
+"tablet",
+"tablets",
+"tacking",
+"tahin",
+"tain",
+"tainan",
+"taipan",
+"taking",
+"tales",
+"talking",
+"talles",
+"tame",
+"tanking",
+"tape",
+"taping",
+"tasting",
+"tchai",
+"teachings",
+"teat",
+"technica",
+"technicals",
+"technique",
+"techniquer",
+"tecnology",
+"teet",
+"teeting",
+"tegminal",
+"telt",
+"tenor",
+"tenson",
+"tent",
+"terminals",
+"termital",
+"termonology",
+"test",
+"texting",
+"texts",
+"thad",
+"thais",
+"thak",
+"than",
+"thani",
+"thanking",
+"thar",
+"that",
+"thaw",
+"thay",
+"thei",
+"then",
+"theody",
+"therm",
+"thermodynamic",
+"thermos",
+"thig",
+"thine",
+"thing",
+"thingy",
+"think",
+"thinkin",
+"thinkling",
+"thinks",
+"thinning",
+"thins",
+"thio",
+"thir",
+"this",
+"thisn",
+"thon",
+"thongs",
+"threaden",
+"threader",
+"thun",
+"tice",
+"tide",
+"tige",
+"tike",
+"tile",
+"timbe",
+"timed",
+"timer",
+"times",
+"timex",
+"timey",
+"timne",
+"timo",
+"tims",
+"tine",
+"tining",
+"tipe",
+"tire",
+"tite",
+"titeration",
+"titter",
+"toil",
+"token",
+"toll",
+"tolls",
+"tome",
+"toning",
+"tonsor",
+"took",
+"toom",
+"toon",
+"toons",
+"toop",
+"toot",
+"toots",
+"tope",
+"topography",
+"torah",
+"torc",
+"torminal",
+"touche",
+"touchy",
+"tough",
+"tracing",
+"trailing",
+"trainings",
+"transcriptions",
+"transfers",
+"transformed",
+"transforms",
+"translations",
+"treading",
+"treatments",
+"triding",
+"trillo",
+"trin",
+"trullo",
+"tsai",
+"tubing",
+"tuch",
+"tume",
+"turing",
+"turning",
+"twin",
+"twinter",
+"twister",
+"twitten",
+"twittery",
+"tyee",
+"tying",
+"tyke",
+"tyking",
+"tyne",
+"typed",
+"typer",
+"types",
+"typo",
+"typograph",
+"typoscript",
+"typp",
+"typy",
+"tyre",
+"uber",
+"unability",
+"unbit",
+"uncited",
+"uncity",
+"unfit",
+"unheal",
+"unhit",
+"uniat",
+"uniced",
+"unie",
+"unify",
+"unio",
+"uniped",
+"unis",
+"unite",
+"uniter",
+"unites",
+"units",
+"univ",
+"unix",
+"unleal",
+"unlit",
+"unpity",
+"unread",
+"unreel",
+"unregal",
+"unseal",
+"unser",
+"unsty",
+"untied",
+"unty",
+"unweal",
+"unwit",
+"uran",
+"urbana",
+"urbane",
+"urbian",
+"ureal",
+"urian",
+"urman",
+"usar",
+"used",
+"usee",
+"users",
+"uses",
+"usher",
+"ussr",
+"uster",
+"vacuation",
+"vallation",
+"valuations",
+"vectors",
+"versions",
+"vibration",
+"victor",
+"victual",
+"vide",
+"videos",
+"vidual",
+"vied",
+"vier",
+"viet",
+"viewy",
+"vimeo",
+"vince",
+"vinic",
+"violina",
+"violine",
+"violins",
+"violon",
+"vireo",
+"vishal",
+"visie",
+"visions",
+"visit",
+"vison",
+"vistal",
+"visto",
+"visualizations",
+"visuals",
+"vocal",
+"volunteers",
+"wader",
+"waer",
+"wafer",
+"wafter",
+"wager",
+"waite",
+"waiter",
+"waiting",
+"waker",
+"waler",
+"walter",
+"wanter",
+"ward",
+"warehoused",
+"warehouser",
+"warehouses",
+"wark",
+"warmhouse",
+"wase",
+"wasite",
+"wast",
+"wasted",
+"wastel",
+"waster",
+"wastes",
+"wasty",
+"waters",
+"watery",
+"wath",
+"waver",
+"waxer",
+"websites",
+"wedding",
+"weeding",
+"welling",
+"welting",
+"werk",
+"weste",
+"wester",
+"westerns",
+"whiting",
+"whitten",
+"wich",
+"width",
+"wielding",
+"wilding",
+"wird",
+"wirth",
+"wish",
+"wiste",
+"witch",
+"wite",
+"withe",
+"withy",
+"witing",
+"wits",
+"witt",
+"witten",
+"woad",
+"woak",
+"woden",
+"woken",
+"wold",
+"woman",
+"womens",
+"wood",
+"wook",
+"wopen",
+"words",
+"wordy",
+"wore",
+"worf",
+"workship",
+"workshops",
+"worky",
+"world",
+"worm",
+"worms",
+"worn",
+"wort",
+"woven",
+"woxen",
+"writh",
+"writhen",
+"writhing",
+"writings",
+"writter",
+"wuste",
+"yoda",
+"yogh",
+"yogi",
+"youtuber",
+"yuga",
+"ableton",
+"abstract",
+"academic",
+"account",
+"accounting",
+"acid",
+"acquisition",
+"acting",
+"active",
+"actuarial",
+"adaptability",
+"additive",
+"administration",
+"adobe",
+"adversarial",
+"advertising",
+"adwords",
+"affiliate",
+"after",
+"agents",
+"agile",
+"aided",
+"airflow",
+"algebra",
+"algorithm",
+"algorithms",
+"amazon",
+"ambassador",
+"analog",
+"analysis",
+"analyst",
+"analytical",
+"analytics",
+"analyzing",
+"android",
+"angular",
+"animation",
+"annotation",
+"anomaly",
+"ansi",
+"anthropology",
+"apache",
+"apparel",
+"apple",
+"application",
+"applications",
+"apps",
+"archaeology",
+"architectural",
+"architecture",
+"arduino",
+"arrangement",
+"arranging",
+"artificial",
+"artwork",
+"assembly",
+"assessment",
+"assistant",
+"astrophysics",
+"athletic",
+"attention",
+"audio",
+"auditing",
+"audition",
+"augmented",
+"auto",
+"autocad",
+"autodesk",
+"automata",
+"automatic",
+"avid",
+"azure",
+"back",
+"backend",
+"badminton",
+"bahasa",
+"base",
+"basic",
+"basketball",
+"bayesian",
+"behavior",
+"behavioral",
+"behaviour",
+"behavioural",
+"biochemistry",
+"bioinformatics",
+"biology",
+"blender",
+"blockchain",
+"blog",
+"blogging",
+"bloomberg",
+"blot",
+"blotting",
+"board",
+"boards",
+"boost",
+"boot",
+"bootstrap",
+"brand",
+"branding",
+"broadcaster",
+"brush",
+"budget",
+"budgeting",
+"build",
+"building",
+"business",
+"cache",
+"calculus",
+"calligraphy",
+"campaigns",
+"campus",
+"cantonese",
+"capture",
+"carbon",
+"cardiopulmonary",
+"care",
+"caregiving",
+"cascading",
+"case",
+"cassandra",
+"catalysis",
+"causal",
+"cell",
+"chain",
+"character",
+"charm",
+"chartered",
+"chemical",
+"chemistry",
+"chinese",
+"chromatography",
+"cinema",
+"cinematography",
+"circuit",
+"circuits",
+"circular",
+"civil",
+"classical",
+"classics",
+"classification",
+"cleaning",
+"cleansing",
+"climate",
+"cloud",
+"club",
+"cluster",
+"clustering",
+"coaching",
+"cobol",
+"code",
+"collaboration",
+"color",
+"command",
+"commerce",
+"communication",
+"communications",
+"community",
+"company",
+"competition",
+"competitive",
+"compiler",
+"compilers",
+"complex",
+"compliance",
+"composing",
+"composition",
+"computation",
+"computational",
+"computer",
+"computing",
+"concept",
+"concurrency",
+"concurrent",
+"conditioning",
+"conflict",
+"confluence",
+"consecutive",
+"construction",
+"consulting",
+"consumer",
+"containers",
+"content",
+"contests",
+"continuous",
+"contract",
+"contracts",
+"control",
+"cooking",
+"copy",
+"copywriting",
+"core",
+"corporate",
+"corrosion",
+"cost",
+"council",
+"counseling",
+"course",
+"courses",
+"creation",
+"creative",
+"creativity",
+"credit",
+"criminology",
+"crisis",
+"critical",
+"cross",
+"crowdfunding",
+"cryptocurrency",
+"cryptography",
+"crystallography",
+"cultural",
+"culture",
+"curriculum",
+"customer",
+"cyber",
+"cybersecurity",
+"cycle",
+"dags",
+"dance",
+"dancing",
+"dart",
+"data",
+"database",
+"databases",
+"dbms",
+"debate",
+"debating",
+"decision",
+"deep",
+"delivery",
+"demography",
+"deployment",
+"deposition",
+"derivatives",
+"design",
+"designer",
+"desktop",
+"detail",
+"detection",
+"developer",
+"development",
+"device",
+"devices",
+"devops",
+"dietary",
+"differential",
+"digital",
+"dimensionality",
+"directed",
+"directing",
+"discrete",
+"distributed",
+"django",
+"docker",
+"docs",
+"document",
+"dormitory",
+"drafting",
+"drama",
+"drawing",
+"drive",
+"drone",
+"dynamics",
+"dynamo",
+"eclipse",
+"ecology",
+"ecommerce",
+"econometrics",
+"economics",
+"economy",
+"edit",
+"editing",
+"editor",
+"education",
+"effects",
+"elastic",
+"electric",
+"electro",
+"electrochemistry",
+"electromagnetic",
+"electromagnetics",
+"electronic",
+"electronics",
+"electrophoresis",
+"element",
+"elixir",
+"email",
+"embedded",
+"emergency",
+"emotional",
+"employee",
+"energy",
+"engine",
+"engineering",
+"english",
+"entity",
+"entrepreneurship",
+"entry",
+"environmental",
+"epidemiology",
+"equation",
+"equations",
+"esports",
+"estimation",
+"ethics",
+"ethnographic",
+"ethnography",
+"event",
+"excel",
+"exchange",
+"exercise",
+"exhibition",
+"experience",
+"experimental",
+"experiments",
+"explainable",
+"express",
+"expressions",
+"extract",
+"extraction",
+"fabrication",
+"face",
+"facebook",
+"facial",
+"facilitation",
+"fashion",
+"fast",
+"feature",
+"federated",
+"file",
+"filesystem",
+"film",
+"final",
+"finance",
+"financial",
+"fine",
+"finite",
+"fintech",
+"fire",
+"first",
+"fitness",
+"flag",
+"flask",
+"flexibility",
+"flow",
+"fluid",
+"flutter",
+"focus",
+"forensics",
+"form",
+"formal",
+"forms",
+"fortran",
+"founding",
+"fpga",
+"framework",
+"french",
+"front",
+"frontend",
+"fruity",
+"full",
+"fungible",
+"game",
+"gaming",
+"gender",
+"general",
+"generation",
+"generative",
+"genetics",
+"geographic",
+"geography",
+"geotechnical",
+"german",
+"github",
+"giving",
+"google",
+"governance",
+"government",
+"grading",
+"graph",
+"graphic",
+"graphics",
+"graphs",
+"green",
+"groovy",
+"grounded",
+"group",
+"groups",
+"growth",
+"guitar",
+"hackathon",
+"hacking",
+"hadoop",
+"hakka",
+"haskell",
+"health",
+"heat",
+"heating",
+"hiking",
+"history",
+"hosting",
+"html",
+"hugging",
+"human",
+"hvac",
+"hydraulic",
+"hypertext",
+"hypothesis",
+"idea",
+"ifrs",
+"illustration",
+"illustrator",
+"image",
+"immunology",
+"impact",
+"index",
+"indexing",
+"indonesia",
+"indonesian",
+"industrial",
+"inference",
+"influencer",
+"infographic",
+"infographics",
+"information",
+"initiative",
+"injection",
+"inorganic",
+"instagram",
+"instruction",
+"insurance",
+"integrated",
+"integration",
+"intellectual",
+"intelligence",
+"interaction",
+"intercultural",
+"interface",
+"interior",
+"intern",
+"internal",
+"internals",
+"international",
+"internet",
+"internship",
+"interpersonal",
+"interpretation",
+"interpreting",
+"interviewing",
+"interviews",
+"intro",
+"introduction",
+"introductory",
+"investment",
+"iphone",
+"italian",
+"japanese",
+"java",
+"javascript",
+"journalism",
+"journalistic",
+"journey",
+"jquery",
+"julia",
+"kernel",
+"keynote",
+"knowledge",
+"korean",
+"labeling",
+"laboratory",
+"land",
+"landscape",
+"lang",
+"language",
+"languages",
+"large",
+"latex",
+"launch",
+"layout",
+"leader",
+"leadership",
+"leaf",
+"learn",
+"learning",
+"legal",
+"level",
+"library",
+"life",
+"light",
+"lightroom",
+"line",
+"linear",
+"linguistics",
+"linux",
+"listening",
+"lite",
+"literary",
+"literature",
+"live",
+"llama",
+"load",
+"localisation",
+"localization",
+"logic",
+"logical",
+"logistics",
+"logo",
+"looker",
+"loops",
+"lyric",
+"lyrics",
+"machine",
+"machining",
+"macroeconomics",
+"macromolecular",
+"macros",
+"magnetics",
+"mail",
+"making",
+"management",
+"manager",
+"managerial",
+"managing",
+"mandarin",
+"manufacturing",
+"mapping",
+"maps",
+"maria",
+"markdown",
+"market",
+"marketing",
+"markup",
+"mass",
+"mastering",
+"material",
+"materials",
+"math",
+"mathematical",
+"mathematics",
+"matlab",
+"maya",
+"meal",
+"mechanical",
+"mechanics",
+"media",
+"meditation",
+"mentoring",
+"mentorship",
+"merchandising",
+"merge",
+"meta",
+"method",
+"methodology",
+"methods",
+"microbiology",
+"microprocessor",
+"microprocessors",
+"microscopy",
+"microsoft",
+"mind",
+"mini",
+"mining",
+"miro",
+"mixed",
+"mixing",
+"mobile",
+"model",
+"modeling",
+"modelling",
+"models",
+"molding",
+"molecular",
+"mongo",
+"moral",
+"motion",
+"multi",
+"multitasking",
+"multivariate",
+"music",
+"mysql",
+"named",
+"narrative",
+"nations",
+"native",
+"natural",
+"negotiating",
+"negotiation",
+"network",
+"networking",
+"networks",
+"neural",
+"neuroscience",
+"neutrality",
+"news",
+"next",
+"node",
+"note",
+"notebook",
+"notebooks",
+"notion",
+"nuclear",
+"numerical",
+"nursing",
+"nutrition",
+"object",
+"objective",
+"occupational",
+"office",
+"officer",
+"official",
+"online",
+"open",
+"operating",
+"operations",
+"opinion",
+"optical",
+"optics",
+"optimization",
+"oracle",
+"organic",
+"organization",
+"organizational",
+"orientation",
+"oriented",
+"outlier",
+"outlook",
+"over",
+"overleaf",
+"packaging",
+"page",
+"painting",
+"pandas",
+"parallel",
+"patent",
+"penetration",
+"people",
+"performance",
+"perl",
+"personal",
+"persuasion",
+"persuasive",
+"pharmacology",
+"philosophy",
+"phoenix",
+"photo",
+"photography",
+"photoshop",
+"physical",
+"physics",
+"physiotherapy",
+"piano",
+"pipeline",
+"pipelines",
+"pitch",
+"pitching",
+"pivot",
+"plan",
+"planning",
+"plastics",
+"platform",
+"playing",
+"plotting",
+"plus",
+"podcast",
+"policy",
+"political",
+"polymer",
+"polymerase",
+"population",
+"portfolio",
+"pose",
+"poster",
+"postman",
+"power",
+"powerpoint",
+"practice",
+"premiere",
+"presentation",
+"presenting",
+"press",
+"price",
+"pricing",
+"principles",
+"printed",
+"printing",
+"probability",
+"problem",
+"process",
+"processes",
+"processing",
+"procreate",
+"procurement",
+"product",
+"production",
+"professional",
+"program",
+"programming",
+"programs",
+"project",
+"prompt",
+"proofreading",
+"property",
+"proposal",
+"protocols",
+"prototyping",
+"psychological",
+"psychology",
+"public",
+"purchasing",
+"python",
+"qualitative",
+"quality",
+"quantitative",
+"quantum",
+"queries",
+"query",
+"questionnaire",
+"radio",
+"rails",
+"raspberry",
+"react",
+"reaction",
+"real",
+"reality",
+"reasoning",
+"recognition",
+"recommendation",
+"recommender",
+"recruiting",
+"recruitment",
+"reduction",
+"reference",
+"regression",
+"regular",
+"regulatory",
+"reinforcement",
+"relational",
+"relations",
+"relationship",
+"release",
+"releases",
+"religion",
+"religious",
+"rendering",
+"renewable",
+"reporting",
+"research",
+"residence",
+"resolution",
+"resolve",
+"resources",
+"responsibility",
+"responsive",
+"rest",
+"resuscitation",
+"retail",
+"retention",
+"retouching",
+"retrieval",
+"reverse",
+"review",
+"rhino",
+"rhinoceros",
+"risk",
+"robot",
+"robotics",
+"ruby",
+"runtime",
+"russian",
+"rust",
+"sales",
+"sampling",
+"scala",
+"science",
+"scraping",
+"screenwriting",
+"script",
+"scripting",
+"scrum",
+"search",
+"security",
+"segmentation",
+"self",
+"selling",
+"semiconductor",
+"sense",
+"sensor",
+"sensors",
+"sentiment",
+"series",
+"server",
+"service",
+"services",
+"sharp",
+"sheets",
+"shell",
+"shiny",
+"shooting",
+"short",
+"side",
+"signal",
+"signals",
+"simulation",
+"simultaneous",
+"singing",
+"sketch",
+"skills",
+"slack",
+"smart",
+"social",
+"sociology",
+"socket",
+"software",
+"soil",
+"solid",
+"solidity",
+"solving",
+"sound",
+"space",
+"spacy",
+"spanish",
+"spark",
+"speaking",
+"spectrometry",
+"spectroscopy",
+"speech",
+"split",
+"sponsorship",
+"sports",
+"spreadsheets",
+"spring",
+"stack",
+"standards",
+"startup",
+"state",
+"statement",
+"statements",
+"statics",
+"statistical",
+"statistics",
+"stats",
+"steinberg",
+"storytelling",
+"strategic",
+"strategy",
+"stream",
+"streaming",
+"strength",
+"stress",
+"structural",
+"structured",
+"structures",
+"student",
+"studies",
+"studio",
+"study",
+"style",
+"subtitle",
+"supa",
+"supervised",
+"supply",
+"support",
+"survey",
+"surveying",
+"survival",
+"sustainability",
+"sustainable",
+"svelte",
+"swift",
+"swimming",
+"synthesis",
+"synthetic",
+"system",
+"systematic",
+"systems",
+"tableau",
+"tables",
+"taiwan",
+"taiwanese",
+"tasking",
+"taxation",
+"teaching",
+"teamwork",
+"technical",
+"techniques",
+"technology",
+"tensor",
+"terminal",
+"terminology",
+"testing",
+"text",
+"thai",
+"theory",
+"therapy",
+"thermo",
+"thermodynamics",
+"thin",
+"things",
+"thinking",
+"threaded",
+"tiktok",
+"time",
+"titration",
+"tokens",
+"tool",
+"toolkit",
+"tools",
+"torch",
+"touch",
+"trading",
+"training",
+"transcription",
+"transfer",
+"transform",
+"transformer",
+"transformers",
+"translation",
+"transportation",
+"treatment",
+"tuning",
+"tutoring",
+"twitter",
+"type",
+"typescript",
+"typesetting",
+"typing",
+"typography",
+"unit",
+"united",
+"unity",
+"unreal",
+"urban",
+"usability",
+"user",
+"valuation",
+"vector",
+"ventilation",
+"version",
+"vibrations",
+"video",
+"videography",
+"vietnamese",
+"view",
+"views",
+"vinci",
+"violin",
+"virtual",
+"virtualization",
+"vision",
+"visual",
+"visualisation",
+"visualization",
+"vocals",
+"volunteer",
+"volunteering",
+"warehouse",
+"warehousing",
+"waste",
+"water",
+"website",
+"welding",
+"western",
+"with",
+"women",
+"word",
+"work",
+"workbench",
+"works",
+"workshop",
+"writing",
+"written",
+"yoga",
+"youtube"
+]
+}

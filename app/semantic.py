@@ -106,7 +106,7 @@ def threshold(a, b):
 def allowed(need, have):
     """Whether `have` may ever stand in for `need` (before looking at the similarity)."""
     if need == have: return False
-    if need in SK.ALIASES and have in SK.ALIASES: return False   # both on the reviewed list: they are different skills
+    if need in SK.KNOWN and have in SK.KNOWN: return False      # both reviewed (skills.ALIASES, skill_words.json): different skills
     if SK.related(need, have): return False                     # related but different, by definition (skills.RELATED)
     if GUARDS == "min": return True                              # the tuned model learned the rest (chosen on dev)
     for x in (need, have):
@@ -118,19 +118,28 @@ def allowed(need, have):
     return True
 
 
+class Skills(set):
+    """A set of written skills where `x in skills` is also true for a known other spelling of x (skills.key)."""
+    def __init__(self, items=()):
+        super().__init__(items); self.keys = {SK.key(x) for x in self} if mode() != "tags" else set()
+    def __contains__(self, x): return super().__contains__(x) or (bool(self.keys) and SK.key(x) in self.keys)
+
+
 def close(needs, have):
     """[(needed skill, the person's skill, similarity)] for needs the person lacks by name but has as a very close
-    synonym or translation. Empty when the model is not ready."""
-    if not on() or not needs or not have: return []
+    synonym or translation. A known other spelling (skills.key) counts at once, also while the model is not ready;
+    the model decides the rest. Empty with MATCH_MODE=tags."""
+    if mode() == "tags" or not needs or not have: return []
     hk = [(x, SK.key(x)) for x in have]
-    hv = [(x, k, skill_vec(x)) for x, k in hk]
+    ready = on()
+    hv = [(x, k, skill_vec(x)) for x, k in hk] if ready else []
     hv = [(x, k, v) for x, k, v in hv if v is not None]
     out = []
     for n in needs:
         kn = SK.key(n)
         same = next((x for x, k in hk if k == kn), None)   # same key: 机器学习 / 機器學習能力 / machine-learning skills
         if same is not None: out.append((n, same, 1.0)); continue
-        nv = skill_vec(n)
+        nv = skill_vec(n) if ready else None
         if nv is None: continue
         best = max(((float(nv @ v), x) for x, k, v in hv if allowed(kn, k) and float(nv @ v) >= threshold(kn, k)), default=None)
         if best: out.append((n, best[1], round(best[0], 3)))

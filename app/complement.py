@@ -15,7 +15,7 @@ Someone who adds nothing the team lacks is not listed, however similar their pro
 from sqlmodel import Session, select, or_
 from .models import User, Role, Application, Invitation, Block, CandidateDismiss
 from .matching import coverage, pct, count as cov_count
-from . import skills as SK
+from . import skills as SK, semantic as SEM
 
 SHOW = 5
 
@@ -60,7 +60,7 @@ def complements(s: Session, pr, gap, limit=SHOW, lang="en"):
     out = []
     for u, ui in eligible_people(s, pr):
         if u.id in dismissed or u.id in applied: continue
-        mine = set(SK.tags(u.skills or ""))
+        mine = SEM.Skills(SK.tags(u.skills or ""))
         fills_must = [t for t in missing_must if t in mine]
         fills_nice = [t for t in missing_nice if t in mine]
         if not (fills_must or fills_nice): continue

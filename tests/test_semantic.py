@@ -170,8 +170,8 @@ def test_encoder_matches_sentence_transformers_method():
 def test_reason_names_the_close_skill_in_both_languages():
     fake_ready(); put("skill", "public speaking", "public speaking", unit(4)); put("skill", "公眾演說", "公眾演說", unit(4))
     c = coverage("公眾演說", seat("public speaking"))
-    assert "Your skill 公眾演說 is close to public speaking" in explain(c)
-    assert "你的技能「公眾演說」與「public speaking」相近" in explain(c, "zh")
+    assert "Your skill 公眾演說 counts as public speaking" in explain(c)
+    assert "你的技能「公眾演說」視同「public speaking」" in explain(c, "zh")
     assert explain(c)[0] == "Covers 1 of 1 must-have skills: public speaking"
 
 
@@ -188,9 +188,9 @@ def test_for_you_counts_a_translation_and_says_so():
     for t in ("game development", "遊戲開發"): put("skill", t, t, unit(8))
     me = FY.Me(person("遊戲開發, unity"))
     ok, why, _ = FY.project(me, proj(), [seat("game development, unity", name="Game developer")], None)
-    assert ok and "Your skill 遊戲開發 is close to game development" in why
+    assert ok and "Your skill 遊戲開發 counts as game development" in why
     ok, why, _ = FY.project(me, proj(), [seat("game development, unity", name="Game developer")], None, "zh")
-    assert ok and "你的技能「遊戲開發」與「game development」相近" in why
+    assert ok and "你的技能「遊戲開發」視同「game development」" in why
 
 
 def test_for_you_fit_reason_only_when_the_fit_made_the_pick():
@@ -252,25 +252,36 @@ def board_setup():
         return me.email
 
 
-def test_pages_render_while_the_model_is_still_loading(db):
-    SEM.state["status"] = "loading"
+def unknown_skill(monkeypatch):
+    """公眾演說 is a reviewed spelling of public speaking; these tests need a word only the model could judge."""
+    monkeypatch.setattr(SK, "_FORMS", {k: v for k, v in SK._FORMS.items() if k != "公眾演說"}); SK.key.cache_clear()
+
+
+def test_pages_render_while_the_model_is_still_loading(db, monkeypatch):
+    unknown_skill(monkeypatch); SEM.state["status"] = "loading"
     c = login(board_setup())
-    r = c.get("/")
+    r = c.get("/"); SK.key.cache_clear()
     assert r.status_code == 200 and "Pitch team" in r.text and "50% match" in r.text and "1 of 2 must-have skills" in r.text   # plain coverage meanwhile
     assert "is close to" not in r.text
 
 
-def test_pages_render_when_the_model_failed(db):
-    SEM.state.update(status="failed", reason="test")
-    r = login(board_setup()).get("/")
+def test_pages_render_when_the_model_failed(db, monkeypatch):
+    unknown_skill(monkeypatch); SEM.state.update(status="failed", reason="test")
+    r = login(board_setup()).get("/"); SK.key.cache_clear()
     assert r.status_code == 200 and "50% match" in r.text and "1 of 2 must-have skills" in r.text
 
 
-def test_project_page_explains_each_seat(db):
-    SEM.state["status"] = "tags"
+def test_a_known_other_spelling_counts_without_the_model(db):
+    SEM.state.update(status="failed", reason="test")
+    r = login(board_setup()).get("/")
+    assert r.status_code == 200 and "100% match" in r.text and "Your skill 公眾演說 counts as public speaking" in r.text
+
+
+def test_project_page_explains_each_seat(db, monkeypatch):
+    unknown_skill(monkeypatch); SEM.state["status"] = "tags"
     c = login(board_setup())
     with Session(engine) as s: pid = s.exec(select(Project)).first().id
-    r = c.get(f"/projects/{pid}")
+    r = c.get(f"/projects/{pid}"); SK.key.cache_clear()
     assert r.status_code == 200 and 'class="covwhy"' in r.text and "Covers 1 of 2 must-have skills: python" in r.text
 
 
@@ -289,9 +300,9 @@ def test_board_uses_the_synonym_once_ready_and_saves_keep_vectors_fresh(db):
     with Session(engine) as s:
         assert s.exec(select(Embedding).where(Embedding.kind == "user", Embedding.ref == str(uid))).first().text_hash != old
     c = login(email); r = c.get("/")
-    assert r.status_code == 200 and "100% match" in r.text and "2 of 2 must-have skills" in r.text and "Your skill 公眾演說 is close to public speaking" in r.text
+    assert r.status_code == 200 and "100% match" in r.text and "2 of 2 must-have skills" in r.text and "Your skill 公眾演說 counts as public speaking" in r.text
     c.cookies.set("lang", "zh"); r = c.get("/")
-    assert r.status_code == 200 and "你的技能「公眾演說」與「public speaking」相近" in r.text
+    assert r.status_code == 200 and "你的技能「公眾演說」視同「public speaking」" in r.text
     with Session(engine) as s:
         s.delete(s.get(Role, rid)); s.commit()
     assert SEM.drain()
@@ -347,7 +358,7 @@ def test_selfcheck_mismatch_falls_back(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(E, "REFERENCE", str(p))
     assert SEM.load_now() is False and SEM.state["status"] == "failed" and "self-check" in SEM.state["reason"]
     assert not E.ready() and "skill coverage only" in capsys.readouterr().out   # the model was dropped again
-    assert coverage("公眾演說", seat("public speaking"))["must_have"] == []      # plain coverage
+    assert coverage("公眾演說", seat("public speaking"))["must_have"] == ["public speaking"]   # a reviewed spelling needs no model
 
 
 @needs_model
@@ -385,7 +396,7 @@ def test_startup_backfill_encodes_everything_without_a_manual_step(db, monkeypat
     out = capsys.readouterr().out
     assert re.search(r">>> matching: backfill \d+ texts queued", out) and re.search(r">>> matching: backfill done in [0-9.]+s", out)
     r = login(email).get("/")
-    assert "100% match" in r.text and "2 of 2 must-have skills" in r.text and "Your skill 公眾演說 is close to public speaking" in r.text
+    assert "100% match" in r.text and "2 of 2 must-have skills" in r.text and "Your skill 公眾演說 counts as public speaking" in r.text
     with Session(engine) as s: assert SEM.plan(s)["todo"] == []   # nothing left; a restart queues nothing
     SEM.last_backfill.clear(); SEM.last_backfill["status"] = "none"; SEM.auto_backfill()
     assert SEM.last_backfill["status"] == "done" and SEM.last_backfill["texts"] == 0
@@ -414,11 +425,11 @@ from app import skills as SK
 
 @pytest.mark.parametrize("text,key", [
     ("机器学习", "machine learning"), ("機器學習能力", "machine learning"), ("Machine-Learning skills", "machine learning"),
-    ("ＭＡＣＨＩＮＥ　ＬＥＡＲＮＩＮＧ", "machine learning"), ("后端开发", "後端開發"), ("软件工程", "軟體工程"), ("数据分析", "data analysis"),
+    ("ＭＡＣＨＩＮＥ　ＬＥＡＲＮＩＮＧ", "machine learning"), ("后端开发", "backend"), ("软件工程", "software engineering"), ("数据分析", "data analysis"),
     ("网络安全", "network security"), ("台湾大学", "台灣大學"), ("臺灣大學", "台灣大學"), ("头发", "頭髮"),
     ("干涉", "干涉"), ("皇后", "皇后"), ("程序正義", "程序正義"),          # valid Traditional text is never converted
-    ("soft skills", "soft skills"), ("people skills", "people skills"), ("python skills", "python"), ("簡報技巧", "簡報"),
-    ("front_end development", "front end development"), ("c++", "c++"), ("a/b testing", "a/b testing")])
+    ("soft skills", "soft skills"), ("people skills", "interpersonal skills"), ("python skills", "python"), ("簡報技巧", "presentation"),
+    ("front_end development", "frontend"), ("c++", "c++"), ("a/b testing", "a/b testing")])
 def test_matching_key(text, key):
     assert SK.key(text) == key
 
@@ -487,3 +498,26 @@ def test_model_change_reencodes_and_forgets_the_old_vectors(db, monkeypatch):
     with Session(engine) as s:
         assert {e.model for e in s.exec(select(Embedding))} == {E.MODEL_ID}
         assert SEM.plan(s)["todo"] == []
+
+
+@pytest.mark.parametrize("a,b", [("ui-design", "UI Design"), ("Pyhton", "python"), ("javascrip", "javascript"), ("Adobe Photoshop", "photoshop"), ("video editor", "video editing"),
+                                 ("唱歌", "singing"), ("机器学习", "machine learning"), ("React JS", "react"), ("copy writing", "copywriting")])
+def test_other_spellings_share_a_key(a, b): assert SK.key(a) == SK.key(b)
+
+
+@pytest.mark.parametrize("a,b", [("java", "javascript"), ("painting", "printing"), ("topography", "typography"), ("composting", "composing"), ("statics", "statistics"),
+                                 ("ui design", "ux design"), ("react", "react native"), ("mandarin", "cantonese"), ("biology", "geology"), ("banking", "baking")])
+def test_different_skills_never_share_a_key(a, b): assert SK.key(a) != SK.key(b)
+
+
+def test_what_people_wrote_is_not_rewritten():
+    assert SK.tags("唱歌, Adobe Photoshop, pyhton") == ["唱歌", "adobe photoshop", "pyhton"]
+    assert SK.tags("UI/UX design") == ["ui design", "ux design"]
+
+
+def test_team_gap_and_skill_sets_know_other_spellings():
+    from types import SimpleNamespace as N
+    from app.matching import team_gap
+    g = team_gap([N(skills="唱歌")], [N(skills="singing, guitar", nice_skills="", filled=False)])
+    assert g["must_missing"] == ["guitar"] and g["have"] == ["唱歌"]
+    assert "video editing" in SEM.Skills(["video editor"]) and "java" not in SEM.Skills(["javascript"])

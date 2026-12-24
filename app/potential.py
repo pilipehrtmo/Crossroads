@@ -13,7 +13,7 @@ import unicodedata
 from collections import defaultdict
 from sqlmodel import Session, select
 from .models import Project, Role, Application, Invitation, User, Competition
-from . import skills as SK
+from . import skills as SK, semantic as SEM
 from . import foryou as FY
 
 T = {
@@ -38,7 +38,7 @@ def discover(s: Session, user, lang="en", limit=12):
     from .main import days_left
     from .eligibility import for_project, project_inst
     from .academics import inst_name
-    me = FY.Me(user); mine = set(SK.tags(user.skills or ""))
+    me = FY.Me(user); mine = SEM.Skills(SK.tags(user.skills or ""))
     touched = set(s.exec(select(Role.project_id).join(Application, Application.role_id == Role.id)
                          .where(Application.user_id == user.id, Application.status != "withdrawn")).all())
     touched |= set(s.exec(select(Invitation.project_id).where(Invitation.user_id == user.id, Invitation.status.in_(["pending", "accepted"]))).all())
@@ -66,6 +66,7 @@ def discover(s: Session, user, lang="en", limit=12):
         team_have = set()
         for uid in [p.owner_id] + acc[p.id]:
             team_have |= set(SK.tags(getattr(people.get(uid), "skills", "") or ""))
+        team_have = SEM.Skills(team_have)
         text = " ".join([p.title, p.description or "", p.category or "", p.kind or "", (p.tags or "").replace(":", " "), p.needs or ""]).lower()
         ints = [x for x in me.interests if FY.hit(x, text)][:2]
         hours_ok = not me.hours or (p.hours_per_week or 0) <= me.hours + 1

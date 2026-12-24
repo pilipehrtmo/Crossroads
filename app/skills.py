@@ -14,7 +14,7 @@ ALIASES = {
     "python": ["py", "python3", "python 3"],
     "javascript": ["js", "es6", "ecmascript"],
     "typescript": ["ts"],
-    "react": ["react.js", "reactjs"],
+    "react": ["react.js", "reactjs", "react js"],
     "node.js": ["nodejs", "node"],
     "c++": ["cpp"],
     "c#": ["csharp", "c sharp"],
@@ -23,7 +23,7 @@ ALIASES = {
     "html": [], "css": [],   # different skills (2026-11 review); "html/css" written together expands to both (EXPAND)
     "machine learning": ["ml", "機器學習"],
     "deep learning": ["dl", "深度學習"],
-    "data analysis": ["資料分析", "數據分析", "data analytics"],
+    "data analysis": ["資料分析", "數據分析", "data analytics", "data analyst"],
     "data visualization": ["資料視覺化", "數據視覺化", "data viz", "dataviz"],
     "statistics": ["統計", "統計學"],
     "ui design": ["ui", "ui設計", "使用者介面設計", "介面設計"],
@@ -31,9 +31,9 @@ ALIASES = {
     "user research": ["使用者研究", "ux research"],
     "interviews": ["訪談", "user interviews", "interviewing"],
     "graphic design": ["平面設計", "視覺設計"],
-    "illustration": ["插畫"],
+    "illustration": ["插畫", "插圖"],
     "3d modeling": ["3d建模", "3d 建模", "3d modelling"],
-    "video editing": ["影片剪輯", "剪輯"],
+    "video editing": ["影片剪輯", "剪輯", "影片編輯", "video editor", "video edit"],
     "photography": ["攝影"],
     "copywriting": ["文案", "文案撰寫"],
     "translation": ["翻譯"],
@@ -49,8 +49,8 @@ ALIASES = {
     "event planning": ["活動企劃", "活動規劃"],
     "research": ["研究"],
     "web development": ["網頁開發", "web dev"],
-    "frontend": ["前端", "front-end", "front end"],
-    "backend": ["後端", "back-end", "back end"],
+    "frontend": ["前端", "front-end", "front end", "frontend development", "front end development", "frontend developer"],
+    "backend": ["後端", "back-end", "back end", "backend development", "back end development", "backend developer"],
     "embedded systems": ["嵌入式系統"],
     "chinese": ["中文", "mandarin", "華語"],
     "english": ["英文", "英語"],
@@ -123,15 +123,60 @@ _KEEP_SUFFIX = {"soft", "hard", "people", "life", "social", "basic", "core", "te
 _SUFFIX = re.compile(r"(?:\s+skills?|\s+abilit(?:y|ies)|能力|技能|技巧)$")
 
 
-@functools.lru_cache(maxsize=16384)   # a pure function of the string; the board calls it for every seat on every page
-def key(tag):
-    """Matching key for the semantic layer only (never displayed; plain coverage and MATCH_MODE=tags don't use it):
-    cleaned, Simplified -> Traditional, '-'/'_' as spaces, a trailing "skills" / "能力" / "技能" / "技巧" dropped,
-    then the canonical name if that is a known alias. So 機器學習能力, 机器学习 and Machine-Learning skills share a key."""
+def plain_key(tag):
+    """Cleaned, Simplified -> Traditional, '-'/'_' as spaces, a trailing "skills" / "能力" / "技能" / "技巧" dropped."""
     t = re.sub(r"[\s_\-\u2013\u2014]+", " ", s2t(_clean(tag)).replace("臺", "台")).strip(" .,;:")
     k = _SUFFIX.sub("", t).strip()
-    k = k if len(k) >= 2 and k not in _KEEP_SUFFIX else t
-    return _INDEX.get(k, k)
+    return k if len(k) >= 2 and k not in _KEEP_SUFFIX else t
+
+
+@functools.lru_cache(maxsize=16384)   # a pure function of the string; the board calls it for every seat on every page
+def key(tag):
+    """Matching key: plain_key, then the canonical name if that is a known form of a skill (or one typing slip away from
+    one). So 機器學習能力, 机器学习 and Machine-Learning skills share a key. Never displayed for an unknown skill."""
+    k = plain_key(tag)
+    return _FORMS.get(k) or _typo(k) or k
+
+
+# Reviewed other spellings (scripts/build_skill_words.py). The hand-made ALIASES above always win.
+def _load_words():
+    import json, os
+    p = os.path.join(os.path.dirname(__file__), "skill_words.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+_FILE = _load_words()
+_WORDS, _REAL = _FILE.get("skills", {}), set(_FILE.get("not_typos", []))   # not_typos: real English words one slip away from a skill word
+_FORMS = dict(_INDEX)   # every known form, for key() only: what a person wrote is still shown as written
+for _canon, _alts in _WORDS.items():
+    for _a in (_canon, *_alts): _FORMS.setdefault(_a, _canon)
+KNOWN = set(ALIASES) | set(_WORDS)   # reviewed skills: two different names in here are two different skills
+
+
+# Typing slips: "pyhton", "javascrip". Only one slip, only in long enough Latin words, only when exactly one known skill
+# fits; two neighbouring letters swapped is allowed from 6 letters, a missing, extra or wrong letter from 8.
+_SLIP_FORMS = [f for f in _FORMS if f.isascii() and len(f) >= 6 and not re.search(r"[^a-z ]", f)]
+
+
+def _slip(a, b):
+    """'swap' | 'edit' when a and b differ by exactly one typing slip, else None."""
+    if abs(len(a) - len(b)) > 1 or a[0] != b[0]: return None
+    i = next((n for n in range(min(len(a), len(b))) if a[n] != b[n]), min(len(a), len(b)))
+    if len(a) == len(b):
+        if a[i:i + 2] == b[i:i + 2][::-1] and a[i + 2:] == b[i + 2:]: return "swap"
+        return "edit" if a[i + 1:] == b[i + 1:] else None
+    s, l = sorted((a, b), key=len)
+    return "edit" if s[i:] == l[i + 1:] else None
+
+
+@functools.lru_cache(maxsize=8192)
+def _typo(k):
+    if len(k) < 6 or not re.fullmatch(r"[a-z ]+", k): return None
+    hits = {}
+    for f in _SLIP_FORMS:
+        s = _slip(k, f)
+        if s and (set(k.split()) - set(f.split())) & _REAL: continue   # "painting" is a word, not a slip of "printing"
+        if s == "swap" or (s == "edit" and min(len(k), len(f)) >= 8): hits.setdefault(s, set()).add(_FORMS[f])
+    best = hits.get("swap") or hits.get("edit") or set()
+    return next(iter(best)) if len(best) == 1 else None
 
 
 @functools.lru_cache(maxsize=16384)   # pure; the board normalizes the same strings on every page
@@ -143,7 +188,8 @@ def normalize(tag):
 
 EXPAND = {_clean(k): v for k, v in {   # one written entry that names several skills
     "html/css": ["html", "css"], "html css": ["html", "css"], "html and css": ["html", "css"], "html & css": ["html", "css"],
-    "html+css": ["html", "css"], "html、css": ["html", "css"]}.items()}
+    "html+css": ["html", "css"], "html、css": ["html", "css"],
+    **{w: ["ui design", "ux design"] for w in ("ui/ux", "ui/ux design", "ui/ux設計", "uiux", "uiux design", "ui ux", "ui ux design", "ui & ux", "ui & ux design", "ui and ux design")}}.items()}
 
 
 def tags(text):
@@ -156,7 +202,7 @@ def _tags(text):
     out = []
     for part in SPLIT.split(text):
         c = _clean(part)
-        for t in EXPAND.get(c) or [_INDEX.get(c, c)]:
+        for t in EXPAND.get(c) or [normalize(c)]:
             if t and t not in out: out.append(t)
     return tuple(out)
 

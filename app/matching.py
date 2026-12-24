@@ -75,6 +75,7 @@ COV_T = {   # explanation lines, in both site languages
     "label": {"en": "{p}% match", "zh": "{p}% 符合"},
     "count": {"en": "{n} of {m} must-have skills", "zh": "符合 {m} 項必備技能中的 {n} 項"},
     "close": {"en": "Your skill {have} is close to {need}", "zh": "你的技能「{have}」與「{need}」相近"},
+    "same": {"en": "Your skill {have} counts as {need}", "zh": "你的技能「{have}」視同「{need}」"},
 }
 def _say(k, lang, **kw): return COV_T[k]["zh" if lang == "zh" else "en"].format(**kw)
 
@@ -93,13 +94,13 @@ def coverage(person_skills, role, team_skills=None, person=None):
     must = SK.tags(role.skills)
     nice = [t for t in SK.tags(getattr(role, "nice_skills", "") or "") if t not in must]
     hs = set(have)
-    close = SEM.close([t for t in must + nice if t not in hs], have) if SEM.on() else []
+    close = SEM.close([t for t in must + nice if t not in hs], have)
     via = {need: theirs for need, theirs, _ in close}
     must_have = [t for t in must if t in hs or t in via]; must_missing = [t for t in must if t not in hs and t not in via]
     nice_have = [t for t in nice if t in hs or t in via]; nice_missing = [t for t in nice if t not in hs and t not in via]
     rel = [(t, SK.related_to(t, hs)) for t in must_missing + nice_missing]
     rel = [(t, r) for t, r in rel if r]
-    team = set(SK.tags(team_skills)) if isinstance(team_skills, str) else set(team_skills or [])
+    team = SEM.Skills(SK.tags(team_skills) if isinstance(team_skills, str) else team_skills or [])
     adds = [t for t in must_have + nice_have if t not in team] if team_skills is not None else []
     rank = None if not must else 1000 * len(must_have) // len(must) + len(nice_have)
     return dict(must=must, nice=nice, must_have=must_have, must_missing=must_missing, nice_have=nice_have,
@@ -121,7 +122,7 @@ def explain(c, lang="en"):
     else: out = [_say("covers0", lang, m=len(c["must"]))]
     if c["must"] and c["must_missing"]: out.append(_say("missing", lang, x=", ".join(c["must_missing"])))
     if c["nice_have"]: out.append(_say("nice", lang, x=", ".join(c["nice_have"])))
-    for need, theirs, _ in c.get("close", [])[:2]: out.append(_say("close", lang, have=theirs, need=need))   # only when the model counted it
+    for need, theirs, sim in c.get("close", [])[:2]: out.append(_say("same" if sim >= 1 else "close", lang, have=theirs, need=need))   # only when the model counted it
     for need, have in c["related"][:2]: out.append(_say("related", lang, have=", ".join(have), need=need))
     if c["adds"]: out.append(_say("complement", lang, x=", ".join(c["adds"])))
     return out
@@ -163,7 +164,7 @@ def team_gap(people, roles):
     for u in people:
         for t in SK.tags(getattr(u, "skills", "") if u else ""):
             if t not in have: have.append(t)
-    hs = set(have); must, nice = [], []
+    hs = SEM.Skills(have); must, nice = [], []
     for r in roles:
         for t in SK.tags(r.skills):
             if t not in must: must.append(t)

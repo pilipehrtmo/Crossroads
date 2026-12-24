@@ -31,6 +31,7 @@ T = {   # reasons, in both site languages
     "closing": {"en": "Closes in {n} days", "zh": "{n} 天後截止"},
     "closing0": {"en": "Closes today", "zh": "今天截止"}, "closing1": {"en": "Closes tomorrow", "zh": "明天截止"},
     "close": {"en": "Your skill {have} is close to {need}", "zh": "你的技能「{have}」與「{need}」相近"},
+    "same": {"en": "Your skill {have} counts as {need}", "zh": "你的技能「{have}」視同「{need}」"},
     "fit": {"en": "Your profile reads close to what the {x} seat describes", "zh": "你的個人檔案和「{x}」職位的描述很接近"},
 }
 CAT_ZH = {"Tech & Data": "科技與資料", "Business": "商業", "Design & Arts": "設計與藝術", "Law & Policy": "法律與政策",
@@ -100,7 +101,7 @@ def project(me, pr, seats, owner, lang="en"):
     for r in seats:
         need = tags(r.skills)
         shared = sorted(me.skills & set(need))
-        close = SEM.close([t for t in need if t not in me.skills], sorted(me.skills)) if SEM.on() else []
+        close = SEM.close([t for t in need if t not in me.skills], sorted(me.skills))
         rw = _words(r.name)
         role = next((x for x in me.roles if _words(x) & rw or hit(x, r.name.lower())), "")
         strength = 2 * min(len(shared) + len(close), 3) + (2 if role else 0)
@@ -116,7 +117,7 @@ def project(me, pr, seats, owner, lang="en"):
     why = []
     if len(shared) >= 2: why.append(_say("skills", lang, n=len(shared), x=", ".join(shared[:4])))
     elif shared: why.append(_say("skill", lang, x=shared[0]))
-    for need, theirs, _ in close[:2]: why.append(_say("close", lang, have=theirs, need=need))   # the model counted these
+    for need, theirs, sim in close[:2]: why.append(_say("same" if sim >= 1 else "close", lang, have=theirs, need=need))   # the model counted these
     if role: why.append(_say("role", lang, x=seat.name))
     for x in ints: why.append(_say("interest", lang, x=x))
     picked = strength >= 4 and hours_ok
