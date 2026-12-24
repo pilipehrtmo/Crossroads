@@ -1,0 +1,107 @@
+# More spellings of skills people write on Crossroads (2026-12-24), for app/skill_words.json only: never used for test pairs.
+# One line = one skill: canonical name first (an existing one, or a new one), then other ways to write exactly that skill.
+# Rule: same = a seat asking for one is fully satisfied by the other. Role names count when the role IS the skill
+# (photographer = photography). Left out on purpose: broader or narrower words, and short forms with two meanings (PS, AI, PM, CV).
+
+## role names
+photography | photographer | 攝影師 | 拍照 | 照片拍攝
+videography | videographer | 攝影機操作 | 影片拍攝 | 拍影片 | video shooting | filming
+video editing | film editor | 影片後製 | 影片剪接 | 剪片 | 剪影片 | 剪輯師 | 影音剪輯 | 影像剪輯 | 視頻剪輯 | edit video | editing videos
+photo editing | photo editor | 修圖 | 照片編輯 | image editing | photo retouching
+graphic design | graphic designer | graphics design | graphics designer | 平面設計師 | 美編 | 美術編輯
+illustration | 插畫師 | 繪製插畫
+ui design | ui designer | 介面設計師 | user interface design | user interface designer | ui設計師
+ux design | ux designer | user experience design | user experience designer | ux設計師
+copywriting | copywriter | copy writing | 文案寫作 | 寫文案 | 文案企劃 | 廣告文案
+translation | translator | 翻譯人員 | 筆譯 | translating
+interpretation | interpreter | 口譯員
+social media management | 小編 | 社群小編 | 社群管理 | 社群媒體經營 | 社群媒體管理 | 粉專經營 | 粉絲專頁經營 | social media manager | managing social media | ig經營
+event planning | event planner | event organizing | event organiser | event organizer | event organization | 活動策劃 | 辦活動 | 活動籌辦 | 活動執行企劃
+project management | project manager | 專案經理 | 專案管理師 | managing projects
+marketing | marketer | 行銷企劃 | 行銷人員 | 市場行銷
+data analysis | analyzing data | analysing data | 資料分析師 | 數據分析師 | 分析數據 | 分析資料
+data science | data scientist | 資料科學 | 資料科學家 | 數據科學
+data engineering | data engineer | 資料工程師
+machine learning | machine learning engineer | 機器學習工程師
+software engineering | software engineer | 軟體工程師
+frontend development | frontend engineer | front end engineer | 前端工程師 | front end dev | frontend dev | 前端程式
+backend development | backend engineer | back end engineer | 後端工程師 | back end dev | backend dev | 後端程式
+full-stack development | fullstack | full stack | full stack developer | fullstack developer | full stack engineer | 全端工程師 | 全端
+web development | web developer | website development | website developer | 網站開發 | 架網站 | 網頁製作 | 網站製作 | building websites | making websites
+mobile app development | app development | app developer | mobile development | mobile developer | app開發 | 手機app開發 | 手機應用程式開發 | 寫app | making apps
+game development | game dev | game developer | 遊戲製作 | 做遊戲 | making games | 遊戲程式設計
+songwriting | song writing | songwriter | 寫歌 | 詞曲創作
+music composition | composer | composing | composing music | 作曲 | 作曲家
+singing | singer | vocals | vocalist | 歌手 | 主唱 | 演唱
+piano | pianist | piano playing | playing piano | 彈鋼琴
+guitar | guitarist | playing guitar | guitar playing | 彈吉他
+violin | violinist | playing violin | 拉小提琴
+dance | dancer | dancing | 跳舞 | 舞者
+painting | painter | 畫畫 | 繪畫
+cooking | cook | 煮飯 | 料理 | 烹飪
+teaching | teacher | 教書 | 教學
+tutoring | tutor | 家教 | 家教老師
+accounting | accountant | 會計 | 會計師
+hosting | emcee | 主持 | 主持人 | master of ceremonies
+public speaking | public speaker | 公眾演講 | 演說 | 上台演講 | 演講能力
+presentation skills | presenting | giving presentations | 上台報告 | 簡報 | 做簡報 | 口頭報告
+leadership | leader | 領導力 | 領導 | 領導能力 | 帶團隊
+teamwork | team player | team work | 團隊合作 | 團隊協作 | working in a team
+writing | writer | 寫作 | 寫文章 | article writing | 文字創作
+research | researcher | doing research | 研究能力 | 做研究
+sales | salesperson | 業務 | 業務銷售 | 銷售 | selling
+entrepreneurship | entrepreneur | 創業 | 創業者
+journalism | journalist | 記者 | 新聞採訪寫作
+animation | animator | 動畫 | 動畫製作 | 動畫師
+3d modeling | 3d modeler | 3d modeller | 3d model making | 3d模型製作 | 3d建模師 | 立體建模
+podcast production | podcaster | podcasting | podcast製作 | 錄podcast
+
+## school subjects and everyday words
+physics | 物理 | 物理學
+chemistry | 化學
+biology | 生物 | 生物學
+mathematics | math | maths | 數學
+economics | 經濟 | 經濟學
+psychology | 心理 | 心理學
+statistics | stats | 統計分析
+history | 歷史 | 歷史學
+law | 法律 | 法學
+robotics | robot building | 機器人開發 | 機器人學 | 機器人製作
+electronics | 電子學 | 電子電路
+soldering | 焊電路 | 電路焊接 | 焊電路板 | 銲錫 | 焊錫
+sewing | 縫紉 | 裁縫
+woodworking | wood working | 木工
+laser cutting | laser cutter | 雷射切割 | 雷切
+3d printing | 3d printer | 3d列印 | 3d print
+fundraising | fund raising | 募款 | 募資 | raising funds
+photogrammetry | 攝影測量
+taiwan sign language | 台灣手語 | tsl
+sign language | 手語
+environmental science | 環境科學 | 環科
+data labeling | data annotation | data labelling | 資料標註 | 標註資料
+user testing | 使用者測試 | usability test | 易用性測試
+healthcare | health care | 醫療照護 | 健康照護
+communication | communicating | 溝通 | 溝通能力 | communication ability
+debate | debating | debater | 辯論 | 辯論比賽
+
+## tools and technology
+python | phyton | pyton | phython | 派森 | python程式 | python 程式語言
+javascript | java-script | javascripts | vanilla js
+c++ | c/c++ 程式設計 | cplusplus
+sql | sql queries | sql query | sql語法 | structured query language
+wordpress | word press
+premiere pro | premiere | adobe pr | premier pro
+after effects | aftereffects | after effect
+powerpoint | ppt | power point | ppt製作 | 製作ppt | powerpoint slides
+microsoft word | word processing in word | ms word
+internet of things | iot | 物聯網 | iot development | iot開發
+arduino | arduino board | arduino uno | arduino開發板
+raspberry pi | raspberrypi | 樹莓派 | rpi
+chatgpt | chat gpt
+rest api | restful api | rest apis | restful apis | rest api design
+esp32 | esp 32
+autocad | auto cad
+solidworks | solid works
+photoshop | photo shop | 用photoshop
+capcut | cap cut | 剪映
+google docs | google doc

@@ -1,4 +1,5 @@
-"""Build app/skill_words.json: other spellings of the same skill, from the reviewed groups in data/eval/.
+"""Build app/skill_words.json: other spellings of the same skill, from the reviewed groups in data/eval/
+and data/skill_words_extra.txt.
 
     python scripts/build_skill_words.py [english_words.txt]
 
@@ -15,11 +16,36 @@ sys.path.insert(0, ROOT)
 from app import skills as SK
 
 
+TOOLS = {"prog_core", "prog_more", "web_frameworks_js", "web_frameworks_other", "ml_libs", "data_tools", "databases", "dev_tools", "design_tools",
+         "three_d_tools", "av_tools", "music_tools"}   # families of named tools and languages: "matlab programming" is matlab
+TOOL_NAMES = {"flutter", "react native", "html", "css", "arduino", "raspberry pi", "unity", "unreal engine", "docker", "kubernetes", "linux", "solidity", "labview", "ansys", "solidworks",
+              "autocad", "latex", "powerpoint", "microsoft word", "wordpress", "verilog", "vhdl", "ros"}
+LANGS = {"languages_east_asia", "languages_other"}   # spoken languages: "fluent english", "japanese language"
+NOT_TOOLS = {"database design", "database management", "database indexing", "query optimization", "regular expressions", "command line", "vector databases"}
+
+
+def family(names):
+    """Canonical names of the skills in these families."""
+    out, fam = set(), ""
+    for f in ("skill_groups.txt", "train_groups_extra.txt"):
+        for line in open(os.path.join(ROOT, "data", "eval", f), encoding="utf-8"):
+            line = line.strip()
+            if line.startswith("## "): fam = line[3:].split(" (")[0]
+            elif line and line[0] != "#" and fam in names: out.add(SK.plain_key(line.split(" | ")[0].split("=", 1)[1].strip()))
+    return out
+
+
 def groups():
     for name in ("skill_groups.txt", "train_groups_extra.txt"):
         for line in open(os.path.join(ROOT, "data", "eval", name), encoding="utf-8"):
             line = line.strip()
             if line and not line.startswith("#"): yield [p.split("=", 1)[1].strip() for p in line.split(" | ")]
+
+
+def extra():
+    for line in open(os.path.join(ROOT, "data", "skill_words_extra.txt"), encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("#"): yield [p.strip() for p in line.split(" | ")]
 
 
 def build():
@@ -34,6 +60,15 @@ def build():
             if known.get(k) or k == canon: continue
             owner.setdefault(k, set()).add(canon)
         out.setdefault(canon, [])
+    first = {k: next(iter(c)) for k, c in owner.items() if len(c) == 1}
+    for forms in extra():
+        keys = [SK.plain_key(f) for f in forms]
+        canon = known.get(keys[0]) or first.get(keys[0]) or keys[0]
+        out.setdefault(canon, [])
+        for k in keys[1:]:
+            if k == canon or known.get(k) == canon: continue
+            if k in known or k in out: dropped.append([k, known.get(k) or k, canon]); continue   # already another skill
+            owner.setdefault(k, set()).add(canon)
     for k, cs in owner.items():
         if len(cs) == 1 and k not in out: out[next(iter(cs))].append(k)
         else: dropped.append([k, *sorted(cs)])
@@ -51,5 +86,7 @@ if __name__ == "__main__":
         for p in parts: near.setdefault(p[0], []).append(p)
         real = sorted(w for w in english if w not in parts and any(SK._slip(w, p) for p in near.get(w[0], [])))
         real += sorted(parts & set(english))
-    json.dump(dict(skills=words, not_typos=real), open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    print(len(words), "skills,", sum(map(len, words.values())), "other forms,", len(dropped), "left out:", dropped[:12])
+    index = {**{f: c for c, v in words.items() for f in (c, *v)}, **SK._INDEX}
+    tools = sorted({index.get(t, t) for t in (family(TOOLS) | TOOL_NAMES) - NOT_TOOLS}); langs = sorted({index.get(t, t) for t in family(LANGS)})
+    json.dump(dict(skills=words, tools=tools, languages=langs, not_typos=real), open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    print(len(words), "skills,", sum(map(len, words.values())), "other forms,", len(dropped), "left out:", dropped)

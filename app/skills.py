@@ -135,7 +135,26 @@ def key(tag):
     """Matching key: plain_key, then the canonical name if that is a known form of a skill (or one typing slip away from
     one). So 機器學習能力, 机器学习 and Machine-Learning skills share a key. Never displayed for an unknown skill."""
     k = plain_key(tag)
-    return _FORMS.get(k) or _typo(k) or k
+    return _FORMS.get(k) or _shape(k) or _typo(k) or k
+
+
+_TOOL_TAIL = re.compile(r"(?:\s+(?:programming|programing|programmer|coding|code|scripting|development|developer|dev|language|framework|library|software|app|tool|tools|design|editing|containers?|3d)|\s*(?:程式語言|程式設計|程式開發|程式|開發|語言|軟體))$")
+_TOOL_HEAD = re.compile(r"^(?:adobe|microsoft|ms|autodesk|google|apache)\s+")
+_LANG_TAIL = re.compile(r"(?:\s+(?:speaking|speaker|language|conversation|fluency)|\s*(?:口說|會話))$")
+_LANG_HEAD = re.compile(r"^(?:fluent|native|speaking|spoken)\s+(?:in\s+)?")
+
+
+def _shape(k):
+    """Known skills written in a longer way: "matlab programming", "adobe illustrator", "fluent english", "song writing".
+    Extra words are dropped only around a named tool or a spoken language, never around a general word ("game design")."""
+    for cut, ok in (((_TOOL_HEAD, _TOOL_TAIL), _TOOLS), ((_LANG_HEAD, _LANG_TAIL), _LANGS)):
+        h = cut[0].sub("", k).strip()
+        for v in (h, cut[1].sub("", k).strip(), cut[1].sub("", h).strip()):
+            if v and v != k and _FORMS.get(v) in ok: return _FORMS[v]
+    if k.isascii():
+        c = _JOINED.get(k.replace(" ", ""), ())
+        if len(c) == 1: return next(iter(c))
+    return None
 
 
 # Reviewed other spellings (scripts/build_skill_words.py). The hand-made ALIASES above always win.
@@ -148,6 +167,10 @@ _WORDS, _REAL = _FILE.get("skills", {}), set(_FILE.get("not_typos", []))   # not
 _FORMS = dict(_INDEX)   # every known form, for key() only: what a person wrote is still shown as written
 for _canon, _alts in _WORDS.items():
     for _a in (_canon, *_alts): _FORMS.setdefault(_a, _canon)
+_TOOLS, _LANGS = set(_FILE.get("tools", [])), set(_FILE.get("languages", []))
+_JOINED = {}   # "wordpress" / "word press", "songwriting" / "song writing": the same letters without spaces
+for _f, _c in _FORMS.items():
+    if _f.isascii() and len(_f.replace(" ", "")) >= 7 and len(_f.split()[0]) >= 3: _JOINED.setdefault(_f.replace(" ", ""), set()).add(_c)
 KNOWN = set(ALIASES) | set(_WORDS)   # reviewed skills: two different names in here are two different skills
 
 
@@ -158,7 +181,7 @@ _SLIP_FORMS = [f for f in _FORMS if f.isascii() and len(f) >= 6 and not re.searc
 
 def _slip(a, b):
     """'swap' | 'edit' when a and b differ by exactly one typing slip, else None."""
-    if abs(len(a) - len(b)) > 1 or a[0] != b[0]: return None
+    if abs(len(a) - len(b)) > 1 or not a or not b or a[0] != b[0]: return None
     i = next((n for n in range(min(len(a), len(b))) if a[n] != b[n]), min(len(a), len(b)))
     if len(a) == len(b):
         if a[i:i + 2] == b[i:i + 2][::-1] and a[i + 2:] == b[i + 2:]: return "swap"

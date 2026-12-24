@@ -501,12 +501,12 @@ def test_model_change_reencodes_and_forgets_the_old_vectors(db, monkeypatch):
 
 
 @pytest.mark.parametrize("a,b", [("ui-design", "UI Design"), ("Pyhton", "python"), ("javascrip", "javascript"), ("Adobe Photoshop", "photoshop"), ("video editor", "video editing"),
-                                 ("唱歌", "singing"), ("机器学习", "machine learning"), ("React JS", "react"), ("copy writing", "copywriting")])
+                                 ("唱歌", "singing"), ("phyton", "python"), ("photographer", "photography"), ("小編", "social media management"), ("matlab programming", "matlab"), ("fluent english", "english"), ("word press", "wordpress"), ("project managment", "project management"), ("机器学习", "machine learning"), ("React JS", "react"), ("copy writing", "copywriting")])
 def test_other_spellings_share_a_key(a, b): assert SK.key(a) == SK.key(b)
 
 
 @pytest.mark.parametrize("a,b", [("java", "javascript"), ("painting", "printing"), ("topography", "typography"), ("composting", "composing"), ("statics", "statistics"),
-                                 ("ui design", "ux design"), ("react", "react native"), ("mandarin", "cantonese"), ("biology", "geology"), ("banking", "baking")])
+                                 ("ui design", "ux design"), ("react", "react native"), ("mandarin", "cantonese"), ("biology", "geology"), ("banking", "baking"), ("git", "github"), ("game design", "game development"), ("english literature", "english"), ("statistics", "statics"), ("casting", "coating"), ("netapp", ".net")])
 def test_different_skills_never_share_a_key(a, b): assert SK.key(a) != SK.key(b)
 
 
@@ -521,3 +521,13 @@ def test_team_gap_and_skill_sets_know_other_spellings():
     g = team_gap([N(skills="唱歌")], [N(skills="singing, guitar", nice_skills="", filled=False)])
     assert g["must_missing"] == ["guitar"] and g["have"] == ["唱歌"]
     assert "video editing" in SEM.Skills(["video editor"]) and "java" not in SEM.Skills(["javascript"])
+
+
+def test_no_two_different_skills_of_the_test_set_are_merged():
+    """Every "different" pair in data/eval stays different, also with typing slips and longer names."""
+    import csv, os
+    root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "eval")
+    for f in ("dev.tsv", "test.tsv"):
+        with open(os.path.join(root, f), encoding="utf-8") as fh:
+            merged = [(r["a"], r["b"]) for r in csv.DictReader(fh, delimiter="\t") if r["label"] == "0" and SK.key(r["a"]) == SK.key(r["b"])]
+        assert merged == []
