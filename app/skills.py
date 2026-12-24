@@ -218,13 +218,22 @@ def _slip(a, b):
     return "edit" if s[i:] == l[i + 1:] else None
 
 
+def _one_s(k): return " ".join(w[:-1] if len(w) >= 6 and w.endswith("s") and not w.endswith("ss") else w for w in k.split())
+_NO_S = {}   # "physic laboratory", "principle of management": the same words with or without a final s; never for tool names
+for _f, _c in _FORMS.items():
+    if _f.isascii() and _c not in _TOOLS: _NO_S.setdefault(_one_s(_f), set()).add(_c)
+
+
 @functools.lru_cache(maxsize=8192)
 def _typo(k):
     if len(k) < 6 or not re.fullmatch(r"[a-z ]+", k): return None
+    c = _NO_S.get(_one_s(k), ())
+    if len(c) == 1: return next(iter(c))
     hits = {}
     for f in _SLIP_FORMS:
         s = _slip(k, f)
-        if s and (set(k.split()) - set(f.split())) & _REAL: continue   # "painting" is a word, not a slip of "printing"
+        if s and len(k.split()) < 3 and (set(k.split()) - set(f.split())) & _REAL: continue   # "painting" is a word, not a slip of "printing"
+        if s == "edit" and any(len(w) == 1 for w in set(k.split()) ^ set(f.split())): continue   # objective j is not objective c
         if s == "swap" or (s == "edit" and min(len(k), len(f)) >= 8): hits.setdefault(s, set()).add(_FORMS[f])
     best = hits.get("swap") or hits.get("edit") or set()
     return next(iter(best)) if len(best) == 1 else None
@@ -245,16 +254,16 @@ def _far(a, b):
     return p[-1]
 
 
-_VOCAB = {}   # every word (6+ letters) inside a known form, by first letter
-for _w in {w for f in _FORMS if f.isascii() for w in f.split() if len(w) >= 6 and w.isalpha()}: _VOCAB.setdefault(_w[0], []).append(_w)
+_VOCAB = {}   # every word (5+ letters) inside a known form, by first letter
+for _w in {w for f in _FORMS if f.isascii() for w in f.split() if len(w) >= 5 and w.isalpha()}: _VOCAB.setdefault(_w[0], []).append(_w)
 _ALL_WORDS = {w for f in _FORMS for w in f.split()}
 
 
 @functools.lru_cache(maxsize=8192)
 def _word(w):
-    """The skill word that `w` is a misspelling of, or None. Never for a real English word or another real tool. One slip
-    from 6 letters, two from 9 (first letter right); None when two words fit equally well."""
-    if len(w) < 6 or not (w.isascii() and w.isalpha()) or w in _REAL: return None
+    """The skill word that `w` is a misspelling of, or None. Never for a real English word or the name of another real tool or
+    library (not_typos). One slip from 5 letters, two from 9 (first letter right); None when two words fit equally well."""
+    if len(w) < 4 or not (w.isascii() and w.isalpha()) or w in _REAL: return None
     best, names = 3, set()
     for v in _VOCAB.get(w[0], []):
         d = _far(w, v)
@@ -264,7 +273,7 @@ def _word(w):
 
 _MISSPELT = {w: r for r, ws in {"video": "vedio vidio vidoe viedo vdeo", "graphic": "grafic grafik grapic graphik grahpic", "design": "desing dezign disign desgin deisgn dsign",
                                 "photo": "poto fhoto", "public": "publik pubic pulic", "digital": "digitl digtal", "web": "wab", "social": "sosial soical",
-                                "music": "musik", "speaking": "speking", "game": "gmae"}.items() for w in ws.split()}
+                                "music": "musik", "speaking": "speking", "game": "gmae", "writing": "writting writeing", "programming": "programing progamming programmming", "modeling": "modeing", "management": "managment mangement"}.items() for w in ws.split()}
 
 
 def _words(k):

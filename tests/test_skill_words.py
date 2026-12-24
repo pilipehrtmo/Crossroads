@@ -12,14 +12,15 @@ from app import validate as V
     ("vedio editing", "video editing"), ("grafic design", "graphic design"), ("machne lerning", "machine learning"), ("photografy", "photography"),
     ("fotografi", "photography"), ("desain grafis", "graphic design"), ("吉他手", "guitar"), ("econ", "economics"), ("good at python", "python"),
     ("experience in java", "java"), ("擅長攝影", "photography"), ("python (pandas)", "python"), ("presentations", "presentation"), ("program manager", "program manager"),
-    ("prototype", "prototyping"), ("exel", "excel"), ("tensor flow", "tensorflow"), ("nextjs", "next.js")])
+    ("prototype", "prototyping"), ("exel", "excel"), ("pytho", "python"), ("docer", "docker"), ("figmp", "figma"), ("news writting", "news writing"), ("physic laboratory", "physics laboratory"), ("tensor flow", "tensorflow"), ("nextjs", "next.js")])
 def test_same_skill_written_differently(a, b): assert S.key(a) == S.key(b)
 
 
 @pytest.mark.parametrize("a,b", [
     ("java", "javascript"), ("canvas", "canva"), ("nuxt", "next.js"), ("vuex", "vue"), ("mssql", "mysql"), ("painting", "printing"), ("banking", "baking"),
     ("pr", "premiere pro"), ("pr", "public relations"), ("drama", "drums"), ("photography", "videography"), ("c", "c++"), ("react", "react native"),
-    ("chinese (basic)", "chinese"), ("basic chinese", "chinese"), ("game design", "game development"), ("accounting", "finance"), ("candance", "dance")])
+    ("chinese (basic)", "chinese"), ("basic chinese", "chinese"), ("game design", "game development"), ("accounting", "finance"), ("candance", "dance"),
+    ("objective-j", "objective-c"), ("cython", "python"), ("jython", "python"), ("chess", "chefs"), ("pandas", "panda3d"), ("plotly", "plot"), ("svelte", "swelte dance")])
 def test_different_skills_stay_different(a, b): assert S.key(a) != S.key(b)
 
 

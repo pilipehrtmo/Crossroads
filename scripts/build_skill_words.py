@@ -1,10 +1,11 @@
 """Build app/skill_words.json: other spellings of the same skill, from the reviewed groups in data/eval/
 and data/skill_words_extra.txt.
 
-    python scripts/build_skill_words.py [english_words.txt]
+    python scripts/build_skill_words.py [english_words.txt [tool_names.txt]]
 
 The optional file is any list of English words, one per line: words that are one typing slip away from a skill word are
-stored as "not_typos", so "painting" is never read as a slip of "printing". Without it the stored list is kept.
+stored as "not_typos", so "painting" is never read as a slip of "printing". The second one is the same for names of real
+tools and libraries (made from the top PyPI and npm packages and Simple Icons). Without them the stored list is kept.
 
 One entry = {canonical name: [other forms]}. app/skills.py looks a written skill up here after its own short ALIASES list,
 which always wins. A form that would point at two skills is left out, so a match is never a guess.
@@ -110,7 +111,7 @@ if __name__ == "__main__":
         parts = {w for forms in ([*words, *SK._INDEX], *words.values()) for f in forms if f.isascii() for w in f.split() if w.isalpha() and len(w) >= 4}
         near = {}
         for p in parts: near.setdefault(p[0], []).append(p)
-        tools = open(os.path.join(ROOT, "data", "real_tools.txt"), encoding="utf-8").read().split()   # real product names, not misspellings
+        tools = open(os.path.join(ROOT, "data", "real_tools.txt"), encoding="utf-8").read().split() + (open(sys.argv[2], encoding="utf-8").read().split() if len(sys.argv) > 2 else [])   # real product names, not misspellings
         real = sorted({w for w in [*english, *tools] if w not in parts and any(SK._slip(w, p) or (len(w) >= 9 and len(p) >= 9 and SK._far(w, p) <= 2) for p in near.get(w[0], []))})
         real += sorted(parts & set(english))
     index = {**{f: c for c, v in words.items() for f in (c, *v)}, **SK._INDEX}
