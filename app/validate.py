@@ -3,7 +3,7 @@
 Every rule here is enforced on the server; the browser only repeats them to give quicker feedback.
 Nothing in this module changes what a person typed except trimming spaces: suggestions are offered, never applied.
 """
-import re, unicodedata
+import functools, hashlib, os, re, unicodedata
 from datetime import date, datetime
 from urllib.parse import urlparse
 
@@ -172,13 +172,20 @@ def parse_date(v: str):
     except ValueError: return None
 
 LABELS = {
-    "en": dict(count="{n} / {max}", need="at least {min}", mean="Did you mean {x}?", use="Use {x}", use_email="Use suggestion", keep="Keep original",
+    "en": dict(count="{n} / {max}", need="at least {min}", mean="Did you mean {x}?", use="Use {x}", use_email="Use suggestion", keep="Keep original", pick="Suggestions:",
                too_many="At most {max} skills: remove {extra}.", too_long="“{x}” is too long (at most {max} characters)."),
-    "zh": dict(count="{n} / {max}", need="至少 {min} 個字", mean="你是不是要輸入 {x}？", use="改成 {x}", use_email="使用建議", keep="保留原本的",
+    "zh": dict(count="{n} / {max}", need="至少 {min} 個字", mean="你是不是要輸入 {x}？", use="改成 {x}", use_email="使用建議", keep="保留原本的", pick="建議：",
                too_many="最多 {max} 個技能：請刪除 {extra} 個。", too_long="「{x}」太長了（最多 {max} 個字）。"),
 }
 
+@functools.lru_cache(maxsize=1)
+def skill_names_url() -> str:
+    """The list behind the suggestions while typing (scripts/build_skill_words.py), fetched only when a skills field is used."""
+    p = os.path.join(os.path.dirname(__file__), "static", "skill-names.json")
+    return f"/static/skill-names.json?v={hashlib.sha1(open(p, 'rb').read()).hexdigest()[:10]}" if os.path.exists(p) else ""
+
+
 def client_data(lang: str = "en") -> dict:
     """What the pages need to repeat these rules in the browser (word lists and the messages in the page's language)."""
-    return dict(canon=CANON, typos=KNOWN_TYPOS, domains=FUZZY_DOMAINS, known_domains=EMAIL_DOMAINS, domain_typos=DOMAIN_TYPOS,
+    return dict(names=skill_names_url(), pick=LABELS["zh" if lang == "zh" else "en"]["pick"], canon=CANON, typos=KNOWN_TYPOS, domains=FUZZY_DOMAINS, known_domains=EMAIL_DOMAINS, domain_typos=DOMAIN_TYPOS,
                 max_skills=MAX_SKILLS, max_skill_len=MAX_SKILL_LEN, t=LABELS["zh" if lang == "zh" else "en"])

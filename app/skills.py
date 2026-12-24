@@ -105,6 +105,9 @@ def _longest(text, table, single=None):
     return "".join(out)
 
 
+_TW_FORMS = str.maketrans("羣峯牀衆", "群峰床眾")   # the table's rare variants -> what people write in Taiwan
+
+
 def s2t(text):
     """Simplified -> Traditional Chinese with Taiwan words (软件工程 -> 軟體工程), only for text that has at least one
     character never used in Traditional Chinese, so Taiwan text (干涉, 皇后, 程序正義) is never touched.
@@ -113,10 +116,10 @@ def s2t(text):
     if _S2T is None:
         import json, os
         d = json.load(open(os.path.join(os.path.dirname(__file__), "s2t.json"), encoding="utf-8"))
-        _S2T = (d["chars"], set(d["pure"]), d["phrases"], d["tw"])
+        _S2T = (d["chars"], set(d["pure"]) - set("群峰床"), d["phrases"], d["tw"])   # 群, 峰, 床 are the normal Taiwan forms
     chars, pure, phrases, tw = _S2T
     if not any(c in pure for c in text): return text
-    return _longest(_longest(text, phrases, chars), tw)
+    return _longest(_longest(text, phrases, chars), tw).translate(_TW_FORMS)
 
 
 _KEEP_SUFFIX = {"soft", "hard", "people", "life", "social", "basic", "core", "technical", "transferable", "interpersonal", "language"}   # "soft skills" is a name
@@ -135,7 +138,7 @@ def key(tag):
     """Matching key: plain_key, then the canonical name if that is a known form of a skill (or one typing slip away from
     one). So 機器學習能力, 机器学习 and Machine-Learning skills share a key. Never displayed for an unknown skill."""
     k = plain_key(tag)
-    return _FORMS.get(k) or _shape(k) or _typo(k) or k
+    return _FORMS.get(k) or _shape(k) or _loose(k) or _typo(k) or _words(k) or k
 
 
 _TOOL_TAIL = re.compile(r"(?:\s+(?:programming|programing|programmer|coding|code|scripting|development|developer|dev|language|framework|library|software|app|tool|tools|design|editing|containers?|3d)|\s*(?:程式語言|程式設計|程式開發|程式|開發|語言|軟體))$")
@@ -154,6 +157,31 @@ def _shape(k):
     if k.isascii():
         c = _JOINED.get(k.replace(" ", ""), ())
         if len(c) == 1: return next(iter(c))
+    return None
+
+
+_FILLER = re.compile(r"^(?:(?:very |really |pretty )?good (?:at|in|with)|great at|(?:experienced?|proficient|proficiency|fluency|knowledgeable|skilled|competent) (?:in|with|at|of)|"
+                     r"(?:knowledge|understanding|mastery) of|familiar with|(?:able|ability) to(?: use)?|can use|know(?:s|ing)?(?: how to)?(?: use)?|expert (?:in|at)|"
+                     r"passionate about|bisa|jago|mahir|pandai|menguasai)\s+|^(?:我會|擅長|精通|熟悉|熟練|會|懂|使用)\s*")
+_FILLER_TAIL = re.compile(r"\s*(?:experience|knowledge|proficiency|expertise|stuff|相關經驗|經驗|專長)$")
+_LEVEL = re.compile(r"basic|begin|element|entry|learn|little|初|基礎|入門|學習中|[abc][12]\b|n[1-5]\b|dasar|pemula")
+
+
+def _loose(k):
+    """A known skill inside a small phrase: "good at python", "擅長攝影", "java experience", "python (pandas)", "presentations".
+    Only when what is left is exactly a known form. A stated beginner level ("chinese (basic)") is never dropped."""
+    m = re.fullmatch(r"(.+?)\s*[(\[].*[)\]]", k)
+    if m and not _LEVEL.search(k):
+        b = m.group(1); r = _FORMS.get(b)
+        if r in _TOOLS or r in _LANGS: return r
+    h = _FILLER.sub("", k)
+    for v in (h, _FILLER_TAIL.sub("", k), _FILLER_TAIL.sub("", h)):
+        if v and v != k and len(v) >= 2:
+            r = _FORMS.get(v) or _shape(v)
+            if r: return r
+    if k.isascii() and len(k) >= 6 and k.endswith("s") and not k.endswith("ss"):
+        r = _FORMS.get(k[:-1])
+        return None if r in _TOOLS else r   # "canvas" is not canva
     return None
 
 
@@ -202,6 +230,51 @@ def _typo(k):
     return next(iter(best)) if len(best) == 1 else None
 
 
+def _far(a, b):
+    """Typing slips between two words (a swap of neighbours is one), counted up to 3."""
+    if abs(len(a) - len(b)) > 2: return 3
+    p2, p = None, list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        c = [i]
+        for j in range(1, len(b) + 1):
+            v = min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]: v = min(v, p2[j - 2] + 1)
+            c.append(v)
+        if min(c) > 2: return 3
+        p2, p = p, c
+    return p[-1]
+
+
+_VOCAB = {}   # every word (6+ letters) inside a known form, by first letter
+for _w in {w for f in _FORMS if f.isascii() for w in f.split() if len(w) >= 6 and w.isalpha()}: _VOCAB.setdefault(_w[0], []).append(_w)
+_ALL_WORDS = {w for f in _FORMS for w in f.split()}
+
+
+@functools.lru_cache(maxsize=8192)
+def _word(w):
+    """The skill word that `w` is a misspelling of, or None. Never for a real English word or another real tool. One slip
+    from 6 letters, two from 9 (first letter right); None when two words fit equally well."""
+    if len(w) < 6 or not (w.isascii() and w.isalpha()) or w in _REAL: return None
+    best, names = 3, set()
+    for v in _VOCAB.get(w[0], []):
+        d = _far(w, v)
+        if d <= (2 if min(len(w), len(v)) >= 9 else 1) and d <= best: names = {v} if d < best else names | {v}; best = d
+    return next(iter(names)) if len(names) == 1 else (None if len({_FORMS.get(n, n) for n in names}) != 1 else sorted(names)[0])
+
+
+_MISSPELT = {w: r for r, ws in {"video": "vedio vidio vidoe viedo vdeo", "graphic": "grafic grafik grapic graphik grahpic", "design": "desing dezign disign desgin deisgn dsign",
+                                "photo": "poto fhoto", "public": "publik pubic pulic", "digital": "digitl digtal", "web": "wab", "social": "sosial soical",
+                                "music": "musik", "speaking": "speking", "game": "gmae"}.items() for w in ws.split()}
+
+
+def _words(k):
+    """Every misspelled word in a phrase put right ("machne lerning"), then looked up again."""
+    ws = [_MISSPELT.get(w, w) for w in k.split()]
+    if not ws or len(ws) > 5: return None
+    fixed = " ".join(w if w in _ALL_WORDS else (_word(w) or w) for w in ws)
+    return None if fixed == k else (_FORMS.get(fixed) or _shape(fixed) or _loose(fixed))
+
+
 @functools.lru_cache(maxsize=16384)   # pure; the board normalizes the same strings on every page
 def normalize(tag):
     """One canonical spelling for a skill; unknown skills keep their cleaned spelling."""
@@ -212,7 +285,7 @@ def normalize(tag):
 EXPAND = {_clean(k): v for k, v in {   # one written entry that names several skills
     "html/css": ["html", "css"], "html css": ["html", "css"], "html and css": ["html", "css"], "html & css": ["html", "css"],
     "html+css": ["html", "css"], "html、css": ["html", "css"],
-    **{w: ["ui design", "ux design"] for w in ("ui/ux", "ui/ux design", "ui/ux設計", "uiux", "uiux design", "ui ux", "ui ux design", "ui & ux", "ui & ux design", "ui and ux design")}}.items()}
+    **{w: ["ui design", "ux design"] for w in ("ui/ux", "ui/ux design", "ui/ux設計", "uiux", "uiux design", "ui ux", "ui ux design", "ui & ux", "ui & ux design", "ui and ux design", "ui/ux designer", "ui ux designer", "uiux designer", "ux/ui", "ux/ui design", "ux/ui designer", "ux ui", "ux ui design", "desain ui/ux", "ui/ux設計師")}}.items()}
 
 
 def tags(text):

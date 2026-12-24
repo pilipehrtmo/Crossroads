@@ -105,3 +105,190 @@ solidworks | solid works
 photoshop | photo shop | 用photoshop
 capcut | cap cut | 剪映
 google docs | google doc
+
+## second round (2026-12-24): short forms, Indonesian, more role names, frequent misspellings of short words
+programming | programmer | coder | coding | 程式設計 | 寫程式 | 程式設計師 | 工程師寫程式 | pemrograman | ngoding | computer programming | 會寫程式 | 編程
+photography | fotografi | fotografer | foto | taking photos | taking pictures | photo shooting | 拍攝照片
+videography | videografi | shooting videos
+video editing | edit videos | editing video | edit vidio | edit video | penyuntingan video | video cutting | cutting videos | tiktok editing | reels editing | youtube editing | 後製 | 影音後製 | 剪接 | 影片製作剪輯
+graphic design | desain grafis | graphic designing | designing graphics | 平面視覺設計 | 圖像設計
+ui design | desain ui | ui designing | app interface design
+ux design | desain ux
+web design | desain web | web designer | website design | website designer | 網站設計 | 網頁設計師
+web development | webdev | web programming | website programming | web programmer | pengembangan web | make websites | website making | build websites
+illustration | ilustrasi | illustrator artist | illustrating | 繪圖插畫 | 電繪 | digital illustration
+drawing | sketching by hand | menggambar | 素描 | 畫圖
+painting | melukis
+writing | menulis | penulisan | writing articles | 撰寫文章 | 撰稿
+creative writing | 創意寫作 | 小說創作 | story writing | fiction writing
+academic writing | essay writing | paper writing | 論文寫作 | 學術寫作 | writing papers | writing essays
+report writing | writing reports | 寫報告 | 撰寫報告 | 報告撰寫
+translation | translate | terjemahan | penerjemah | menerjemahkan | penerjemahan | 中英翻譯 | document translation
+public speaking | publik speaking | berbicara di depan umum | speaking in public | public speech | speech giving | 演講者
+presentation | presentasi | presenter | present | 報告簡報 | 口頭簡報
+presentation design | slide design | slides design | making slides | make slides | ppt design | 簡報設計 | 簡報製作 | 投影片製作 | 做投影片 | designing slides | slide making | powerpoint design
+leadership | kepemimpinan | team leader | team leadership | leading a team | leading teams | team lead | 團隊領導 | 領導統御 | 組長
+teamwork | kerja sama tim | kerjasama tim | collaboration | 合作 | 協作 | teamworking
+communication | komunikasi | 溝通協調
+project management | manajemen proyek | 專案規劃管理 | project managing | pm專案管理
+time management | manajemen waktu | 時間管理
+event planning | event organizing | organizing events | organising events | planning events | event management | 活動統籌 | 籌辦活動
+social media management | managing instagram | instagram management | kelola media sosial | social media admin | sosial media | media sosial | sosmed | social media handling | 經營社群 | 經營ig | 管理社群
+marketing | pemasaran | 營銷
+digital marketing | pemasaran digital | internet marketing
+content creation | content creator | creating content | 內容創作 | 創作內容 | konten kreator | pembuatan konten | making content | 自媒體
+sales | penjualan | salesman | 推銷
+finance | keuangan | 財務 | 金融 | 財金
+accounting | akuntansi | bookkeeping | 記帳 | 會計學
+economics | econ | ekonomi
+entrepreneurship | kewirausahaan | startups | 創業家
+business | bisnis | 商業 | 商管
+research | riset | penelitian | researching
+data analysis | analisis data | analisa data | data analys | data analyzing | data analyze | data analyses | analyze data | analytics of data
+data science | ilmu data
+data entry | 資料輸入 | 資料鍵入 | entri data
+machine learning | pembelajaran mesin | ml engineer | ai/ml | machinelearning
+artificial intelligence | kecerdasan buatan | 人工智慧 | 人工智能 | ai development | ai開發
+statistics | statistik | statistika | statistical analysis | stat
+mathematics | matematika | mathematic | 數學能力
+calculus | calc | kalkulus | 微積分
+physics | fisika
+chemistry | chem | kimia
+biology | bio | biologi
+psychology | psych | psikologi
+history | sejarah
+law | hukum | 法律知識
+philosophy | 哲學 | filsafat
+sociology | sosiologi | 社會學
+electronics | elektronika | elektronik | elektronics | circuits and electronics
+electrical engineering | 電機工程 | 電機 | teknik elektro | electrical engineer
+mechanical engineering | 機械工程 | 機械 | teknik mesin | mechanical engineer
+civil engineering | teknik sipil | civil engineer
+computer science | 資訊工程 | 資工 | 計算機科學 | 電腦科學 | compsci | comp sci | cs degree | ilmu komputer
+architecture design | 建築設計 | architectural designing
+english | bahasa inggris | speak english | speaking english | inggris | english communication | conversational english | 英語能力 | 英文能力 | 英文溝通 | 英文口說 | 講英文 | 說英文 | esl
+english writing | 英文寫作 | 英語寫作 | writing in english
+chinese | bahasa mandarin | mandarin chinese | speak chinese | speak mandarin | chinese mandarin | speaking mandarin | traditional chinese | 國語 | 漢語 | 普通話 | 中文能力 | 講中文 | 說中文
+japanese | bahasa jepang | speak japanese | 日文能力 | 講日文 | nihongo
+korean | bahasa korea | speak korean | 韓文 | 韓語 | 韓文能力
+indonesian | bahasa indonesia | bahasa | 印尼文 | 印尼語
+french | bahasa prancis | speak french | 法文 | 法語
+german | bahasa jerman | speak german | 德文 | 德語
+spanish | bahasa spanyol | speak spanish | 西班牙文 | 西班牙語 | 西文
+vietnamese | 越南文 | 越南語 | 越文
+thai | 泰文 | 泰語
+excel | exel | excell | ms exel | microsoft exel | excel spreadsheets | excel spreadsheet | 試算表excel | excel表格 | excel試算表 | exce
+powerpoint | ms powerpoint | microsoft powerpoint | ms ppt | pptx
+microsoft word | word document | word documents | msword
+microsoft office | ms office | office suite | office軟體 | office文書處理 | 文書處理
+google sheets | google sheet | google spreadsheet | google spreadsheets | google試算表
+photoshop | fotoshop | potoshop | photosop | adobe photoshop | adobe ps
+premiere pro | adobe premiere | adobe premiere pro | premiere pro editing
+davinci resolve | davinci | da vinci resolve | da vinci | 達文西剪輯
+capcut | capcut editing | cupcut
+canva | canva design | canva設計 | canvas design tool canva
+figma | figma design | figma ui | figma prototyping | fimga | figam | fgma
+react | react js library
+node.js | node js | nodejs backend
+next.js | nextjs | next js
+vue | vuejs | vue.js | vue js
+express | expressjs | express.js | express js
+angular | angularjs | angular js
+tailwind css | tailwind | tailwindcss
+html | html5 | htlm | hmtl
+css | css3 | cascading style sheets
+java | java se | java程式 | core java
+c | c language | c語言 | c程式 | c programming | c程式語言 | c lang
+c++ | c plus plus | c++語言 | c++程式
+sql | sqll | sql資料庫
+matlab | matlap | mathlab | mat lab
+r programming | r語言 | r language | rstats
+git | git version control | version control with git
+github | git hub
+aws | amazon web services
+google cloud | gcp | google cloud platform
+microsoft azure | azure
+kubernetes | k8s
+postgresql | postgres | postgre sql | postgre | psql
+mongodb | mongo db | mongo
+tensorflow | tensor flow
+pytorch | py torch | torch
+scikit learn | sklearn | scikit-learn
+opencv | open cv
+large language models | llm | llms | 大型語言模型
+natural language processing | nlp | 自然語言處理
+computer vision | 電腦視覺 | 計算機視覺
+virtual reality | vr | vr開發
+augmented reality | ar開發
+unreal engine | ue5 | ue4 | unreal | unreal engine 5
+unity | unity3d | unity 3d | unity engine | unity遊戲引擎
+printed circuit board design | pcb layout | pcb
+pcb design | pcb layout | pcb設計 | printed circuit board design | pcb designing | pcb | 電路板設計 | 畫pcb
+3d modeling | 3d model | 3d models | 3d design | 3d modelling and design | 3d modelling | 3d設計 | 3d繪圖
+music production | music producer | beat making | beatmaking | making beats | produksi musik
+guitar | gitar | guitarist | playing guitar | guitar playing | 吉他手 | 吉他 | 彈吉他 | 吉他彈奏 | gitaris
+bass guitar | bass | bassist | 貝斯 | 貝斯手 | playing bass
+drums | drummer | drumming | playing drums | 鼓手 | 爵士鼓 | 打鼓 | 鼓 | drum
+piano | 鋼琴家 | 鋼琴 | 鋼琴手 | pianis
+keyboard playing | keyboardist | 鍵盤手
+singing | menyanyi | penyanyi | 唱歌 | sing
+dance | menari | dancers | 跳舞者 | 街舞舞者
+cooking | memasak | chef | 廚師 | 下廚 | 做菜 | 廚藝
+baking | baker | 烘焙 | 烘培 | 做蛋糕
+teaching | mengajar | teach | guru | 老師 | 教師
+tutoring | tutor | 家教 | 課業輔導 | private tutoring | les privat
+customer service | layanan pelanggan | 客服人員
+human resources | hr | 人力資源 | 人資 | sumber daya manusia
+photo editing | editing photos | edit photos | edit foto | 修照片 | 圖片編輯 | 影像編輯
+animation | animasi | animating
+problem solving | problem solver | solving problems | 解決問題 | 問題解決 | 解決問題能力 | pemecahan masalah
+critical thinking | 批判思考 | 批判性思考 | berpikir kritis
+negotiation | negotiating | 談判 | 協商 | negosiasi
+volunteering | volunteer | 當志工 | relawan | sukarelawan
+game development | making a game | game programming | game programmer | 遊戲開發 | pengembangan game | 寫遊戲
+mobile app development | mobile apps | app programming | making an app | pengembangan aplikasi | mobile app developer | mobile app dev
+android development | android dev | android developer | android app development | android開發
+ios development | ios dev | ios developer | ios app development | ios開發
+backend | back-end programming | backend programming | server side development | server-side programming
+frontend | front-end programming | frontend programming | client side development
+database management | managing databases | 資料庫管理 | database administration | database admin | dba
+cybersecurity | cyber security | keamanan siber | 資安 | 資訊安全 | infosec | information security
+software testing | qa testing | software tester | 軟體測試 | software qa
+quality assurance | qa | 品質保證 | 品保
+prototyping | prototype | prototypes | building prototypes | making prototypes | 原型製作 | 製作原型 | 打樣 | prototype making
+soldering | solder | menyolder
+drone flying | drone pilot | drone piloting | flying drones | 空拍 | 空拍機操作
+e commerce | ecommerce | 電商 | 電子商務
+supply chain management | supply chain | 供應鏈管理 | 供應鏈
+proposal writing | writing proposals | 企劃書撰寫 | 寫企劃 | 企劃撰寫 | 撰寫企劃書 | penulisan proposal
+business plan writing | business plan | business plans | 商業計畫書 | 商業計劃書 | writing business plans
+market research | 市場調查 | 市場研究 | riset pasar | market survey
+financial analysis | 財務分析 | financial analyst | analisis keuangan
+investment | investing | 投資 | investasi
+stock trading | trading stocks | 股票交易
+urban planning | 都市計畫 | 都市規劃 | city planning
+basketball | playing basketball | 打籃球 | basket
+football | soccer | 足球 | sepak bola
+volleyball | 排球 | voli
+badminton | 羽球 | 羽毛球 | bulu tangkis
+table tennis | ping pong | pingpong | 桌球 | 乒乓球
+swimming | 游泳 | renang | swimmer
+chess | 西洋棋 | catur
+gaming | gamer | 打電動 | playing games
+fashion design | 服裝設計 | 時裝設計 | fashion designer | desain busana
+industrial design | 工業設計 | industrial designer
+product design | 產品設計 | product designer | desain produk
+interior design | interior designer | 室內設計師 | desain interior
+logo design | logo designer | logo設計 | desain logo | designing logos | making logos
+poster design | 海報設計 | poster making | making posters | designing posters | 做海報 | desain poster
+storytelling | story telling | 說故事 | 敘事
+note taking | taking notes | 做筆記 | 會議記錄 | meeting minutes | meeting notes
+survey design | questionnaire design | 問卷設計 | making surveys
+interviews | wawancara | interviewer | interview | conducting interviews | 採訪 | 做訪談
+microcontrollers | microcontroller | mcu | 微控制器 | 單晶片 | microcontroller programming
+circuit design | desain sirkuit | circuit designer | 電路設計 | designing circuits
+robotics | robotika | robotic | robots | building robots | 機器人
+driving | 開車 | driver's license | 駕駛 | menyetir
+first aid | 急救 | p3k
+investment analysis | 投資分析
+make-up | makeup | 化妝 | makeup artist | 彩妝 | tata rias
