@@ -1151,6 +1151,8 @@ select:not([multiple]):focus-visible{outline:none;border-color:var(--pri);box-sh
 .ccount,.skillhelp,.emailhelp{margin:.25rem 0 .6rem;font-variant-numeric:tabular-nums}
 .ccount{text-align:right}.ccount.near{color:var(--warn-ink,#9a6b00)}.ccount.bad,.skillhelp.bad{color:var(--bad-ink)}
 .skillhelp .sugg{display:inline-flex;align-items:center;gap:.35rem;margin-right:.9rem}
+.skillhelp .sugg.picks{flex-wrap:wrap;gap:0 .9rem;margin-right:0}.skillhelp .picks .linkbtn{padding:.35rem 0}
+.skillhelp:empty{display:none}.seat-top .skillhelp{grid-column:1/-1;grid-row:auto;order:9;margin:0}
 .skillhelp .linkbtn,.emailhelp .linkbtn{padding:0;min-height:0;font-weight:600}
 .emailhelp{background:var(--pri-soft);color:var(--pri-ink);border-radius:8px;padding:.45rem .7rem}
 .s-begw{margin:.45rem 0 .1rem}

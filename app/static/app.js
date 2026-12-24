@@ -173,14 +173,48 @@
     b.textContent = fmt(D.t.count, { n, max }) + (min && n < min ? " · " + fmt(D.t.need, { min }) : "");
     b.classList.toggle("bad", (min && n > 0 && n < min) || (max && n > max)); b.classList.toggle("near", !!max && n >= max * 0.9 && n <= max);
   }
-  function skillHelp(el) {
+  // The full list of known skills (every spelling), fetched once when a skills field is first used.
+  let SN = null, SNP = null;
+  const flat = v => v.normalize("NFKC").toLowerCase().replace(/[\s_\-]+/g, " ").trim();
+  const skillNames = D => SNP || (SNP = D.names ? fetch(D.names).then(r => r.ok ? r.json() : []).then(l => {
+    SN = { list: l, form: new Map() }; l.forEach(g => g.slice(1).forEach(f => { if (!SN.form.has(f)) SN.form.set(f, g[0]); }));
+  }).catch(() => { SNP = null; }) : Promise.resolve());
+  const skillPick = (v, taken) => {   // skills that start with what is being typed: the name first, then other spellings
+    const k = flat(v); if (!SN || k.length < (/^[\x00-\x7f]*$/.test(k) ? 2 : 1)) return [];
+    const hit = [];
+    SN.list.forEach(g => {
+      if (taken.has(flat(g[0])) || flat(g[0]) === k) return;
+      const n = g[1], r = SN.form.get(k) === g[0] ? 0 : SN.form.has(k) && !n.startsWith(k) ? 9 : n.startsWith(k) ? 1 : n.includes(" " + k) ? 2 : k.length > 2 || !/^[\x00-\x7f]*$/.test(k) ? (g.slice(2).some(f => f.startsWith(k)) ? 3 : 9) : 9;
+      if (r < 9) hit.push([r, n.length, g[0]]);
+    });
+    return hit.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 5).map(h => h[2]);
+  };
+  const skillNear = v => {   // for a skill nobody listed: the closest known one, only when it is clearly closest
+    const k = flat(v); if (!SN || k.length < 5 || !/^[a-z .+#]+$/.test(k) || SN.form.has(k)) return "";
+    const max = k.length < 8 ? 1 : k.length < 12 ? 2 : 3; let bd = 9, best = new Set();
+    SN.form.forEach((name, f) => { if (Math.abs(f.length - k.length) > max || f.length < 4) return; const x = dist(k, f); if (x > max || x > bd) return; if (x < bd) { bd = x; best = new Set(); } best.add(name); });
+    return best.size === 1 ? [...best][0] : "";
+  };
+  function skillHelp(el, done) {
     const D = VD(); if (!D) return;
+    if (!SN && D.names) skillNames(D).then(() => SN && skillHelp(el, done));
     const items = splitSkills(el.value), b = helpBox(el, "skillhelp"); b.replaceChildren();
     const long = items.find(t => t.length > D.max_skill_len);
     if (long) { b.append(fmt(D.t.too_long, { x: long.slice(0, 40), max: D.max_skill_len })); b.classList.add("bad"); return; }
     if (items.length > D.max_skills) { b.append(fmt(D.t.too_many, { max: D.max_skills, extra: items.length - D.max_skills })); b.classList.add("bad"); return; }
     b.classList.remove("bad");
-    items.map(t => [t, skillFix(t, D)]).filter(([t, f]) => f && f.toLowerCase() !== t.toLowerCase()).slice(0, 3).forEach(([t, f]) => {
+    const typing = !done && document.activeElement === el && el.selectionStart === el.value.length && !/[,，、;；\n]\s*$/.test(el.value) ? items[items.length - 1] : "";
+    const picks = typing ? skillPick(typing, new Set(items.slice(0, -1).map(flat))) : [];
+    if (picks.length) {
+      const s = document.createElement("span"); s.className = "sugg picks"; s.append(D.pick + " ");
+      picks.forEach(f => {
+        const u = document.createElement("button"); u.type = "button"; u.className = "linkbtn sm"; u.textContent = f;
+        u.onclick = () => { el.value = [...items.slice(0, -1), f].join(", ") + ", "; el.focus(); el.setSelectionRange(el.value.length, el.value.length); el.dispatchEvent(new Event("input", { bubbles: true })); };
+        s.append(u);
+      });
+      b.append(s);
+    }
+    items.filter(t => !(picks.length && t === typing)).map(t => [t, skillFix(t, D) || skillNear(t)]).filter(([t, f]) => f && f.toLowerCase() !== t.toLowerCase()).slice(0, 3).forEach(([t, f]) => {
       const s = document.createElement("span"); s.className = "sugg"; s.append(fmt(D.t.mean, { x: f }) + " ");
       const u = document.createElement("button"); u.type = "button"; u.className = "linkbtn sm"; u.textContent = fmt(D.t.use, { x: f });
       u.onclick = () => { el.value = splitSkills(el.value).map(x => x.toLowerCase() === t.toLowerCase() ? f : x).join(", "); el.dispatchEvent(new Event("input", { bubbles: true })); el.focus(); };
@@ -198,6 +232,8 @@
     keep.onclick = () => { el.dataset.kept = el.value; b.hidden = true; };
     b.append(use, " · ", keep);
   }
+  // Pressing a suggestion must not take the focus from the field: its "change" event would redraw the buttons before the click lands.
+  document.addEventListener("mousedown", e => { if (e.target.closest && e.target.closest(".skillhelp button, .emailhelp button")) e.preventDefault(); });
   document.addEventListener("input", e => {
     const el = e.target; if (!el.matches) return;
     if (el.matches("[data-counter]")) counter(el);
